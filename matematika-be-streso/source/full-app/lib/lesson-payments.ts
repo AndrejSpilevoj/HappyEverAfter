@@ -96,3 +96,19 @@ export async function lessonWebhook(
   if (notification.status === 'sent' || await deliver(notification)) return reply({ received: true });
   return reply({ error: 'Order email has not been sent.' }, 503);
 }
+
+export async function redeemLessonCode(req: Request, db: D1Database) {
+  const payload = await req.json().catch(() => null) as { code?: unknown } | null;
+  const code = typeof payload?.code === 'string' ? payload.code.trim().toUpperCase() : '';
+  if (!/^[A-F0-9]{32}$/.test(code)) return reply({ error: 'Patikrinkite prieigos kodą.' }, 400);
+  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code))),
+    value => value.toString(16).padStart(2, '0')).join('');
+  const order = await db.prepare('SELECT id, kind, offer_id, expires_at FROM lesson_orders WHERE code_hash=? AND expires_at>?')
+    .bind(hash, Date.now()).first<{ id: string; kind: string; offer_id: string; expires_at: number }>();
+  const offer = order && findOffer(order.kind, order.offer_id);
+  if (!order || !offer) return reply({ error: 'Kodas neteisingas arba jo galiojimas baigėsi.' }, 404);
+  const headers = new Headers({ 'Cache-Control': 'no-store' });
+  const remaining = Math.max(0, Math.floor((order.expires_at - Date.now()) / 1000));
+  headers.append('Set-Cookie', `math_lesson_${order.id}=${code}; Path=/; Max-Age=${remaining}; Secure; HttpOnly; SameSite=Lax`);
+  return Response.json({ destination: offer.destination }, { headers });
+}
