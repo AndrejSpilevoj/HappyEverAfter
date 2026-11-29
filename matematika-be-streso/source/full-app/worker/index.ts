@@ -32,7 +32,9 @@ const worker = {
         return Response.redirect(new URL("/", request.url).href, 302);
       }
     }
-    const path = protectedLessonPath(new URL(request.url).pathname);
+    const path = (env as Cloudflare.Env & { LESSON_SANDBOX_ENABLED?: string }).LESSON_SANDBOX_ENABLED === 'true'
+      ? protectedLessonPath(new URL(request.url).pathname)
+      : undefined;
     if (path && !await canOpenPurchasedLesson(request, path)) {
       return new Response("Šiai pamokai reikia prieigos. Atverkite /prieiga ir įveskite kodą.", {
         status: 403, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store" },
