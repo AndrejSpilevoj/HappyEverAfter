@@ -11,3 +11,17 @@ async function showTeacherPreview() {
   }
 }
 showTeacherPreview();
+
+async function showPurchasedLessons() {
+  try {
+    const response = await fetch('/api/lesson-payments/access', {cache: 'no-store'});
+    if (!response.ok) return;
+    const paths = new Set((await response.json()).paths);
+    document.querySelectorAll('a[data-teacher-link]').forEach(link => {
+      if (!paths.has(new URL(link.href).pathname)) return;
+      link.hidden = false;
+      link.parentElement.querySelectorAll('[data-public-offer]').forEach(offer => { offer.hidden = true; });
+    });
+  } catch {}
+}
+showPurchasedLessons();
