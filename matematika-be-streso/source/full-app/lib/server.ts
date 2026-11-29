@@ -1,3 +1,4 @@
+import { lessonCheckout, lessonWebhook } from './lesson-payments';
 import {powersLessons, renderPowersLesson} from './laipsniu-pamokos';
 import numberSetLessons from './aibiu-pamokos.json';
 import {visitorAnalytics} from './visitor-analytics';
@@ -5,7 +6,7 @@ import { env } from 'cloudflare:workers';
 import { googleRoute, googleTeacher, googleLogout, drivePut, driveStart, driveChunk, driveTaskFolder, driveGet, driveTrash, gmailReady, gmailSend, digest } from './google';
 import type { GoogleEnv } from './google';
 const OWNER = 'andrej.spilevoj@gmail.com';
-type Bindings = Cloudflare.Env & GoogleEnv & { RESEND_API_KEY?:string; EMAIL_FROM?:string; TEACHER_EMAIL?:string };
+type Bindings = Cloudflare.Env & GoogleEnv & { RESEND_API_KEY?:string; EMAIL_FROM?:string; TEACHER_EMAIL?:string; STRIPE_TEST_SECRET_KEY?:string; STRIPE_TEST_WEBHOOK_SECRET?:string };
 type Actor = {role:'teacher';name:string} | {role:'student';id:string;name:string;student_group:'regular'|'remote';service_plan:'homework'|'topics'|null;credits_used:number};
 const e = env as Bindings;
 const db = () => { if(!e.DB) throw new Error('Duomenų bazė dar neprijungta.'); return e.DB; };
@@ -162,12 +163,17 @@ const lessonTextBlocks: Record<string, number> = {
 export async function api(req:Request,path:string[]):Promise<Response>{
  try{
  const url=new URL(req.url); const method=req.method; const key=path.join('/');
+ if(key==='lesson-payments/webhook' && method==='POST')return await lessonWebhook(req,db(),e,deliver);
  if(e.DEPLOYMENT_TARGET==='cloudflare'){
   const google=await googleRoute(req,key,e);if(google)return google;
  }
  if(!['GET','HEAD'].includes(method)){
   if(req.headers.get('origin')!==url.origin || req.headers.get('sec-fetch-site')==='cross-site')fail('Neteisinga užklausos kilmė.',403);
   if(Number(req.headers.get('content-length')||0)>27*1024*1024)fail('Failai per dideli.',413);
+ }
+ if(key==='lesson-payments/checkout' && method==='POST') {
+  if(!await emailReady())return json({error:'Bandomasis mokėjimas dar ruošiamas.'},503);
+  return await lessonCheckout(req,db(),e);
  }
  if(key==='login/options'&&method==='GET')return json({teacherPasswordReady:Boolean(await db().prepare("SELECT 1 FROM app_settings WHERE key='teacher_password'").first())});
  if(key==='teacher/login'&&method==='POST'){
