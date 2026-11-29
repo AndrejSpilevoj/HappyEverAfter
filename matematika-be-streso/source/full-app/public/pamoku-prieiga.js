@@ -175,10 +175,8 @@ const topics = [
 const params = new URLSearchParams(location.search);
 const purchase = document.getElementById('purchase');
 const grade = purchase.elements.namedItem('grade');
-const topicSelect = document.getElementById('topic');
-const lessonSelect = document.getElementById('lesson');
+const topicList = document.getElementById('purchase-topics');
 const selection = document.getElementById('selection');
-const lessonSelection = document.getElementById('lesson-selection');
 const terms = document.getElementById('terms');
 const checkoutFields = document.getElementById('checkout-fields');
 const checkout = document.getElementById('checkout');
@@ -187,82 +185,96 @@ let checkoutAction = 'checkout';
 let checkoutReady = false;
 let submitting = false;
 let offer;
+let selectedOption;
 
 function updateSummary() {
-  const gradeLabel = grade.value + ' klasė';
-  const topic = topics.find(entry => entry.id === topicSelect.value && String(entry.grade) === grade.value);
-  offer = undefined;
-  let summary = '';
-  if (topicSelect.value === 'course' && grade.value) {
-    offer = {kind: 'grade', id: grade.value};
-    summary = 'Pilnas kursas · 20 € · 3 mėn.';
-  } else if (topic && lessonSelect.value === 'topic') {
-    offer = {kind: 'topic', id: topic.id};
-    summary = topic.name + ' · Visa tema · 5 € · 7 dienos';
-  } else if (topic && lessonSelect.value) {
-    offer = {kind: 'lesson', id: lessonSelect.value};
-    summary = topic.name + ' · ' + lessonSelect.selectedOptions[0].textContent + ' · 1 € · 72 val.';
-  }
   terms.hidden = !offer;
-  terms.textContent = offer ? gradeLabel + ' · ' + summary : '';
+  terms.textContent = offer ? grade.value + ' klasė · ' + offer.summary : '';
   checkoutFields.hidden = !(offer && checkoutReady);
   checkout.disabled = checkoutFields.hidden || submitting;
 }
 
-function updateLessons() {
-  const topic = topics.find(entry => entry.id === topicSelect.value && String(entry.grade) === grade.value);
-  lessonSelection.hidden = !topic;
-  lessonSelect.required = Boolean(topic);
-  lessonSelect.replaceChildren(new Option('Pasirink pamoką arba visą temą', ''));
-  if (topic) {
-    lessonSelect.add(new Option('Visa tema · 5 €', 'topic'));
-    const lessons = document.createElement('optgroup');
-    lessons.label = 'Atskiros pamokos · 1 € už pamoką';
-    topic.lessons.forEach((title, index) => {
-      if (title) lessons.append(new Option(title, topic.id + '-' + (index + 1)));
-    });
-    lessonSelect.append(lessons);
-  }
+function selectOffer(option, nextOffer) {
+  selectedOption?.setAttribute('aria-pressed', 'false');
+  selectedOption = option;
+  selectedOption?.setAttribute('aria-pressed', 'true');
+  offer = nextOffer;
   updateSummary();
+}
+
+function offerButton(label, price, nextOffer) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'purchase-option';
+  button.dataset.offer = nextOffer.kind + ':' + nextOffer.id;
+  button.setAttribute('aria-pressed', 'false');
+  const title = document.createElement('span');
+  title.textContent = label;
+  const amount = document.createElement('strong');
+  amount.textContent = price;
+  button.append(title, amount);
+  button.addEventListener('click', () => {
+    if (nextOffer.kind === 'grade') {
+      topicList.querySelectorAll('details[open]').forEach(item => { item.open = false; });
+    }
+    selectOffer(button, nextOffer);
+  });
+  return button;
 }
 
 function updateTopics() {
   selection.hidden = !grade.value;
-  topicSelect.required = Boolean(grade.value);
-  topicSelect.replaceChildren(new Option('Pasirink temą arba visą kursą', ''));
-  if (grade.value) {
-    const gradeTopics = document.createElement('optgroup');
-    gradeTopics.label = grade.value + ' klasės temos';
-    for (const topic of topics.filter(entry => String(entry.grade) === grade.value)) {
-      gradeTopics.append(new Option(topic.name, topic.id));
-    }
-    topicSelect.append(gradeTopics, new Option('Pilnas kursas · 20 €', 'course'));
+  topicList.replaceChildren();
+  selectOffer(undefined, undefined);
+  if (!grade.value) return;
+
+  for (const topic of topics.filter(entry => String(entry.grade) === grade.value)) {
+    const details = document.createElement('details');
+    details.setAttribute('name', 'purchase-topic');
+    details.dataset.topic = topic.id;
+    const heading = document.createElement('summary');
+    heading.textContent = topic.name;
+    const options = document.createElement('div');
+    options.className = 'purchase-options';
+    options.append(offerButton('Visa tema', '5 €', {
+      kind: 'topic', id: topic.id, summary: topic.name + ' · Visa tema · 5 € · 7 dienos',
+    }));
+    topic.lessons.forEach((title, index) => {
+      if (!title) return;
+      options.append(offerButton(title, '1 €', {
+        kind: 'lesson', id: topic.id + '-' + (index + 1), summary: topic.name + ' · ' + title + ' · 1 € · 72 val.',
+      }));
+    });
+    details.append(heading, options);
+    details.addEventListener('toggle', () => {
+      if (details.open && selectedOption && !details.contains(selectedOption)) selectOffer(undefined, undefined);
+    });
+    topicList.append(details);
   }
-  updateLessons();
+  topicList.append(offerButton('Pilnas kursas', '20 €', {
+    kind: 'grade', id: grade.value, summary: 'Pilnas kursas · 20 € · 3 mėn.',
+  }));
 }
 
 document.getElementById('grade-choice').addEventListener('change', updateTopics);
-topicSelect.addEventListener('change', updateLessons);
-lessonSelect.addEventListener('change', updateSummary);
 
-// Existing topic and lesson offers link directly to a preselected choice.
+// Existing topic and lesson links open the corresponding list and restore the choice.
 const linkedTopic = topics.find(topic => topic.id === params.get('tema')) ??
   (!params.has('tema') && (params.has('pamoka') || params.get('planas') === 'tema') ? topics[0] : undefined);
 if (linkedTopic) grade.value = String(linkedTopic.grade);
 else if (['7', '8'].includes(params.get('klase'))) grade.value = params.get('klase');
 updateTopics();
 if (linkedTopic) {
-  topicSelect.value = linkedTopic.id;
-  updateLessons();
+  const details = topicList.querySelector('[data-topic="' + linkedTopic.id + '"]');
+  details.open = true;
   const lessonNumber = Number(params.get('pamoka'));
-  if (params.get('planas') === 'tema') lessonSelect.value = 'topic';
+  if (params.get('planas') === 'tema') details.querySelector('[data-offer^="topic:"]').click();
   else if (Number.isInteger(lessonNumber) && linkedTopic.lessons[lessonNumber - 1]) {
-    lessonSelect.value = linkedTopic.id + '-' + lessonNumber;
+    details.querySelector('[data-offer="lesson:' + linkedTopic.id + '-' + lessonNumber + '"]').click();
   }
 } else if (grade.value && params.get('planas') === 'kursas') {
-  topicSelect.value = 'course';
+  topicList.querySelector('[data-offer^="grade:"]').click();
 }
-updateSummary();
 
 async function paymentRequest(action, body) {
   const response = await fetch('/api/lesson-payments/' + action, {
@@ -312,7 +324,8 @@ purchase.addEventListener('submit', async event => {
   submitting = true;
   updateSummary();
   try {
-    const {url} = await paymentRequest(checkoutAction, {...offer, studentEmail: studentEmail.value.trim()});
+    const {kind, id} = offer;
+    const {url} = await paymentRequest(checkoutAction, {kind, id, studentEmail: studentEmail.value.trim()});
     location.assign(url);
   } catch (error) {
     checkoutStatus.textContent = error.message;
