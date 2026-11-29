@@ -19,6 +19,9 @@ export async function createLessonCheckout(
     const [topic, lesson] = offer.id.split('-');
     cancelUrl.searchParams.set('tema', topic);
     cancelUrl.searchParams.set('pamoka', lesson);
+  } else if (offer.kind === 'lessons') {
+    cancelUrl.searchParams.set('klase', String(offer.grade));
+    cancelUrl.searchParams.set('pamokos', offer.id);
   } else {
     cancelUrl.searchParams.set('klase', offer.id);
     cancelUrl.searchParams.set('planas', 'kursas');
@@ -30,10 +33,14 @@ export async function createLessonCheckout(
     cancel_url: cancelUrl.href,
     client_reference_id: orderId,
     integration_identifier: 'math-lessons-xqjfmwka',
-    'line_items[0][quantity]': '1',
-    'line_items[0][price_data][currency]': 'eur',
-    'line_items[0][price_data][unit_amount]': String(offer.cents),
-    'line_items[0][price_data][product_data][name]': offer.title,
+  });
+  const items = offer.kind === 'lessons' ? offer.lessons : [offer];
+  items.forEach((item, index) => {
+    const prefix = `line_items[${index}]`;
+    form.set(`${prefix}[quantity]`, '1');
+    form.set(`${prefix}[price_data][currency]`, 'eur');
+    form.set(`${prefix}[price_data][unit_amount]`, String(item.cents));
+    form.set(`${prefix}[price_data][product_data][name]`, item.title);
   });
   const response = await fetch(checkoutEndpoint, {
     method: 'POST',

@@ -178,6 +178,7 @@ const grade = purchase.elements.namedItem('grade');
 const topicList = document.getElementById('purchase-topics');
 const selection = document.getElementById('selection');
 const terms = document.getElementById('terms');
+const selectedLessons = document.getElementById('selected-lessons');
 const checkoutFields = document.getElementById('checkout-fields');
 const checkout = document.getElementById('checkout');
 const studentEmail = document.getElementById('student-email');
@@ -186,19 +187,51 @@ let checkoutReady = false;
 let submitting = false;
 let offer;
 let selectedOption;
+const lessonChoices = new Map();
 
 function updateSummary() {
   terms.hidden = !offer;
   terms.textContent = offer ? grade.value + ' klasė · ' + offer.summary : '';
+  selectedLessons.hidden = lessonChoices.size < 2;
+  selectedLessons.replaceChildren();
+  if (!selectedLessons.hidden) {
+    for (const lesson of lessonChoices.values()) {
+      const item = document.createElement('li');
+      item.textContent = lesson.title;
+      selectedLessons.append(item);
+    }
+  }
   checkoutFields.hidden = !(offer && checkoutReady);
   checkout.disabled = checkoutFields.hidden || submitting;
 }
 
 function selectOffer(option, nextOffer) {
+  for (const lesson of lessonChoices.values()) lesson.button.setAttribute('aria-pressed', 'false');
+  lessonChoices.clear();
   selectedOption?.setAttribute('aria-pressed', 'false');
   selectedOption = option;
   selectedOption?.setAttribute('aria-pressed', 'true');
   offer = nextOffer;
+  updateSummary();
+}
+
+function toggleLesson(button, title, choice) {
+  selectedOption?.setAttribute('aria-pressed', 'false');
+  selectedOption = undefined;
+  if (lessonChoices.delete(choice.id)) {
+    button.setAttribute('aria-pressed', 'false');
+  } else {
+    lessonChoices.set(choice.id, {button, title, choice});
+    button.setAttribute('aria-pressed', 'true');
+  }
+  const count = lessonChoices.size;
+  offer = lessonChoices.values().next().value?.choice;
+  if (count > 1) {
+    offer = {
+      kind: 'lessons', id: [...lessonChoices.keys()].join(','),
+      summary: 'Pasirinktos pamokos (' + count + ') · ' + count + ' € · 72 val.',
+    };
+  }
   updateSummary();
 }
 
@@ -214,6 +247,10 @@ function offerButton(label, price, nextOffer) {
   amount.textContent = price;
   button.append(title, amount);
   button.addEventListener('click', () => {
+    if (nextOffer.kind === 'lesson') {
+      toggleLesson(button, label, nextOffer);
+      return;
+    }
     if (nextOffer.kind === 'grade') {
       topicList.querySelectorAll('details[open]').forEach(item => { item.open = false; });
     }
@@ -274,6 +311,14 @@ if (linkedTopic) {
   }
 } else if (grade.value && params.get('planas') === 'kursas') {
   topicList.querySelector('[data-offer^="grade:"]').click();
+} else if (grade.value && params.has('pamokos')) {
+  const ids = new Set(params.get('pamokos').split(','));
+  const matching = [...topicList.querySelectorAll('[data-offer^="lesson:"]')]
+    .filter(button => ids.has(button.dataset.offer.slice('lesson:'.length)));
+  if (matching.length) {
+    matching[0].closest('details').open = true;
+    matching.forEach(button => button.click());
+  }
 }
 
 async function paymentRequest(action, body) {

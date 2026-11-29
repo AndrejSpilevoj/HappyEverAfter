@@ -45,7 +45,7 @@ function validStudentEmail(email: string) {
 }
 
 function expiry(kind: string, stamp: number) {
-  if (kind === 'lesson') return stamp + 72 * hour;
+  if (kind === 'lesson' || kind === 'lessons') return stamp + 72 * hour;
   if (kind === 'topic') return stamp + 168 * hour;
   const date = new Date(stamp);
   const day = date.getUTCDate();
@@ -130,7 +130,8 @@ export async function lessonWebhook(
     recipients.push({ id: `${notificationId}-student`, email: order.student_email });
   }
   const subject = live ? 'Prieiga prie matematikos pamokų' : 'Bandomoji prieiga prie matematikos pamokų';
-  const body = `${offer.title}\n\nAtidaryti: ${link.href}\nPrieigos kodas: ${code}\nGalioja iki ${date} (Lietuvos laiku).\n\nNuorodą arba kodą galite persiųsti mokiniui.`;
+  const lessonList = offer.kind === 'lessons' ? '\n' + offer.lessons.map(lesson => '• ' + lesson.lessonTitle).join('\n') : '';
+  const body = `${offer.title}${lessonList}\n\nAtidaryti: ${link.href}\nPrieigos kodas: ${code}\nGalioja iki ${date} (Lietuvos laiku).\n\nNuorodą arba kodą galite persiųsti mokiniui.`;
   await db.batch([
     db.prepare('UPDATE lesson_orders SET session_id=?, code_hash=?, expires_at=? WHERE id=? AND session_id IS NULL')
       .bind(session.id, hash, expires, order.id),
@@ -181,9 +182,11 @@ export async function purchasedLessonPaths(req: Request, db: D1Database, live = 
   ).bind(Date.now(), live ? 'cs_live_' : 'cs_test_', ...hashes).all<{ kind: string; offer_id: string }>();
   const paths = new Set<string>();
   for (const order of results) {
-    if (order.kind === 'lesson') {
+    if (order.kind === 'lesson' || order.kind === 'lessons') {
       const offer = findOffer(order.kind, order.offer_id);
-      if (offer) paths.add(offer.destination);
+      if (offer?.kind === 'lessons') {
+        for (const lesson of offer.lessons) paths.add(lesson.destination);
+      } else if (offer) paths.add(offer.destination);
       continue;
     }
     for (const topic of topics) {

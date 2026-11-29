@@ -421,7 +421,23 @@ export const topics: Topic[] = [
   }
 ];
 
-export type Offer = { kind: 'lesson' | 'topic' | 'grade'; id: string; title: string; cents: number; destination: string };
+type OfferDetails = { id: string; title: string; cents: number; destination: string };
+export type Offer = OfferDetails & (
+  { kind: 'lesson' | 'topic' | 'grade' } |
+  { kind: 'lessons'; grade: number; lessons: (OfferDetails & { lessonTitle: string })[] }
+);
+
+function findPaidLesson(id: string) {
+  const match = /^([a-z]+)-([1-9][0-9]*)$/.exec(id);
+  if (!match || match[0] !== id) return;
+  const topic = topics.find(topic => topic.id === match[1]);
+  const lesson = topic?.lessons[Number(match[2]) - 1];
+  if (!topic || !lesson || lesson.free) return;
+  return {
+    id, grade: topic.grade, lessonTitle: lesson.title, cents: 100, destination: lesson.path,
+    title: `${topic.grade} klasė · ${lesson.title} · 72 val.`,
+  };
+}
 
 export function findOffer(kind: unknown, id: unknown): Offer | undefined {
   if (typeof id !== 'string') return;
@@ -436,11 +452,20 @@ export function findOffer(kind: unknown, id: unknown): Offer | undefined {
     return { kind, id, title: `${topic.grade} klasė · ${topic.title} · 7 dienos`, cents: 500, destination: `/${topic.id}-tema` };
   }
   if (kind === 'lesson') {
-    const match = /^([a-z]+)-([1-9][0-9]*)$/.exec(id);
-    if (!match) return;
-    const topic = topics.find(topic => topic.id === match[1]);
-    const lesson = topic?.lessons[Number(match[2]) - 1];
-    if (!topic || !lesson || lesson.free) return;
-    return { kind, id, title: `${topic.grade} klasė · ${lesson.title} · 72 val.`, cents: 100, destination: lesson.path };
+    const lesson = findPaidLesson(id);
+    if (lesson) return { kind, ...lesson };
+  }
+  if (kind === 'lessons' && id.length <= 2048) {
+    const ids = id.split(',');
+    if (ids.length < 2 || new Set(ids).size !== ids.length) return;
+    const lessons = ids.map(findPaidLesson).filter(lesson => lesson !== undefined);
+    const grade = lessons[0]?.grade;
+    if (!grade || lessons.length !== ids.length || lessons.some(lesson => lesson.grade !== grade)) return;
+    return {
+      kind, id: ids.join(','), grade, lessons,
+      title: `${grade} klasė · Pasirinktos pamokos (${lessons.length}) · 72 val.`,
+      cents: lessons.reduce((total, lesson) => total + lesson.cents, 0),
+      destination: `/pamokos#${grade}-klase`,
+    };
   }
 }

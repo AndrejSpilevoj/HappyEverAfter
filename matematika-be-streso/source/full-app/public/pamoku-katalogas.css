@@ -57,6 +57,7 @@ label{display:block}input{max-width:100%;padding:8px;border:1px solid #a9bdcf;bo
 #purchase-topics :is(summary,button):focus-visible{outline:3px solid #327eb5;outline-offset:2px}
 #selection{margin-top:24px;border-top:1px solid #d5e5f1;padding-top:20px}
 .order-summary{margin-top:16px;background:#edf5ff;border-radius:10px;padding:12px 16px;overflow-wrap:anywhere}
+.selected-lessons{margin:-6px 0 16px;padding-left:24px;overflow-wrap:anywhere}
 #checkout-status{margin:16px 0 0}
 #checkout-status:empty{display:none}
 #checkout:disabled{opacity:.65}
