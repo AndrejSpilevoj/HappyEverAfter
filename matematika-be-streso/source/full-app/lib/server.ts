@@ -1,4 +1,4 @@
-import { lessonCheckout, lessonWebhook, redeemLessonCode } from './lesson-payments';
+import { lessonCheckout, lessonWebhook, redeemLessonCode, purchasedLessonPaths } from './lesson-payments';
 import {powersLessons, renderPowersLesson} from './laipsniu-pamokos';
 import numberSetLessons from './aibiu-pamokos.json';
 import {visitorAnalytics} from './visitor-analytics';
@@ -160,6 +160,10 @@ const lessonTextBlocks: Record<string, number> = {
   "raidiniai-reiskiniai-su-saknimis": 12
 };
 
+export async function canOpenPurchasedLesson(req: Request, path: string) {
+ return (await actor(req))?.role === 'teacher' || (await purchasedLessonPaths(req, db())).includes(path);
+}
+
 export async function api(req:Request,path:string[]):Promise<Response>{
  try{
  const url=new URL(req.url); const method=req.method; const key=path.join('/');
@@ -171,6 +175,7 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   if(req.headers.get('origin')!==url.origin || req.headers.get('sec-fetch-site')==='cross-site')fail('Neteisinga užklausos kilmė.',403);
   if(Number(req.headers.get('content-length')||0)>27*1024*1024)fail('Failai per dideli.',413);
  }
+ if(key==='lesson-payments/access' && method==='GET')return json({paths:await purchasedLessonPaths(req,db())});
  if(key==='lesson-payments/status' && method==='GET')return json({sandbox:Boolean(e.STRIPE_TEST_SECRET_KEY && e.STRIPE_TEST_WEBHOOK_SECRET && await emailReady())});
  if(key==='lesson-payments/redeem' && method==='POST')return await redeemLessonCode(req,db());
  if(key==='lesson-payments/checkout' && method==='POST') {
