@@ -239,13 +239,13 @@ export async function api(req:Request,path:string[]):Promise<Response>{
  }
  const a=await actor(req);
  if(path[0]==='laipsniu-pamoka' && method==='GET' && path.length===2){
-  if(a?.role!=='teacher')return Response.redirect(new URL('/?area=teacher',req.url),302);
+  if(a?.role!=='teacher' && !(await purchasedLessonPaths(req,db())).includes('/api/'+key))fail('Šiai pamokai reikia prieigos.',403);
   const slug=path[1];
   if(!Object.hasOwn(powersLessons,slug))fail('Pamoka nerasta.',404);
   return new Response(renderPowersLesson(slug as keyof typeof powersLessons),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'}});
  }
  if(path[0]==='aibiu-pamoka' && method==='GET' && path.length===2){
-  if(a?.role!=='teacher')return Response.redirect(new URL('/?area=teacher',req.url),302);
+  if(a?.role!=='teacher' && !(await purchasedLessonPaths(req,db())).includes('/api/'+key))fail('Šiai pamokai reikia prieigos.',403);
   const slug=path[1];
   if(!Object.hasOwn(numberSetLessons,slug))fail('Pamoka nerasta.',404);
   return new Response(numberSetLessons[slug as keyof typeof numberSetLessons],{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'}});
