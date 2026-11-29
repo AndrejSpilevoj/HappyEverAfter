@@ -8,8 +8,9 @@ export async function createLessonCheckout(
   offer: Offer,
   origin: string,
   orderId: string,
+  live = false,
 ): Promise<string> {
-  if (!/^(sk|rk)_test_/.test(key)) throw new Error('Stripe sandbox key required');
+  if (!(live ? /^(sk|rk)_live_/ : /^(sk|rk)_test_/).test(key)) throw new Error('Incorrect Stripe key mode');
   const cancelUrl = new URL('/prieiga', origin);
   if (offer.kind === 'topic') {
     cancelUrl.searchParams.set('tema', offer.id);
@@ -42,9 +43,9 @@ export async function createLessonCheckout(
   });
   if (!response.ok) throw new Error(`Stripe Checkout returned HTTP ${response.status}`);
   const session = await response.json() as { url?: string; livemode?: boolean };
-  if (session.livemode !== false || !session.url ||
+  if (session.livemode !== live || !session.url ||
       new URL(session.url).origin !== 'https://checkout.stripe.com') {
-    throw new Error('Unexpected Stripe sandbox session');
+    throw new Error('Unexpected Stripe Checkout session');
   }
   return session.url;
 }
