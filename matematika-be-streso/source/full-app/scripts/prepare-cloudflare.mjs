@@ -17,5 +17,6 @@ config.d1_databases = [{
 // R2 requires account billing activation. Do not deploy a fake or public bucket.
 config.r2_buckets = [];
 config.services = [];
+if (config.assets) config.assets.run_worker_first = ['/bandymai/*'];
 await writeFile(path, JSON.stringify(config, null, 2) + "\n");
 console.log("Prepared matematika-be-streso with its EU D1 database; private uploads and teacher sign-in use Google OAuth when configured.");

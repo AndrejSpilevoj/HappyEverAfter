@@ -1,9 +1,11 @@
+import { protectedLessonPath } from '../lib/lesson-payments';
+import { canOpenPurchasedLesson } from '../lib/server';
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
 
 const worker = {
-  fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
+  async fetch(request: Request, env: Cloudflare.Env, ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>) {
     // Direct Cloudflare requests do not pass through the Sites identity gateway.
     // Never accept caller-supplied Sites identity headers on the standalone Worker.
     if ((env as Cloudflare.Env & { DEPLOYMENT_TARGET?: string }).DEPLOYMENT_TARGET === "cloudflare") {
@@ -30,6 +32,14 @@ const worker = {
         return Response.redirect(new URL("/", request.url).href, 302);
       }
     }
+    const path = (env as Cloudflare.Env & { LESSON_SANDBOX_ENABLED?: string }).LESSON_SANDBOX_ENABLED === 'true'
+      ? protectedLessonPath(new URL(request.url).pathname)
+      : undefined;
+    if (path && !await canOpenPurchasedLesson(request, path)) {
+      return new Response("Šiai pamokai reikia prieigos. Atverkite /prieiga ir įveskite kodą.", {
+        status: 403, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store" },
+      });
+    }
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and
     // the auxiliary service binding are absent from production builds.
@@ -49,7 +59,11 @@ const worker = {
         },
       };
     }
-    return runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
+    const response = await runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
+    if (!path) return response;
+    const headers = new Headers(response.headers);
+    headers.set("Cache-Control", "private, no-store");
+    return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
   },
 };
 

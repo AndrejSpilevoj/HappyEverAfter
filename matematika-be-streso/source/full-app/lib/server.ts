@@ -1,3 +1,4 @@
+import { lessonCheckout, lessonWebhook, redeemLessonCode, purchasedLessonPaths } from './lesson-payments';
 import {powersLessons, renderPowersLesson} from './laipsniu-pamokos';
 import numberSetLessons from './aibiu-pamokos.json';
 import {visitorAnalytics} from './visitor-analytics';
@@ -5,7 +6,7 @@ import { env } from 'cloudflare:workers';
 import { googleRoute, googleTeacher, googleLogout, drivePut, driveStart, driveChunk, driveTaskFolder, driveGet, driveTrash, gmailReady, gmailSend, digest } from './google';
 import type { GoogleEnv } from './google';
 const OWNER = 'andrej.spilevoj@gmail.com';
-type Bindings = Cloudflare.Env & GoogleEnv & { RESEND_API_KEY?:string; EMAIL_FROM?:string; TEACHER_EMAIL?:string };
+type Bindings = Cloudflare.Env & GoogleEnv & { RESEND_API_KEY?:string; EMAIL_FROM?:string; TEACHER_EMAIL?:string; LESSON_SANDBOX_ENABLED?:string; STRIPE_TEST_SECRET_KEY?:string; STRIPE_TEST_WEBHOOK_SECRET?:string };
 type Actor = {role:'teacher';name:string} | {role:'student';id:string;name:string;student_group:'regular'|'remote';service_plan:'homework'|'topics'|null;credits_used:number};
 const e = env as Bindings;
 const db = () => { if(!e.DB) throw new Error('Duomenų bazė dar neprijungta.'); return e.DB; };
@@ -159,15 +160,27 @@ const lessonTextBlocks: Record<string, number> = {
   "raidiniai-reiskiniai-su-saknimis": 12
 };
 
+export async function canOpenPurchasedLesson(req: Request, path: string) {
+ return (await actor(req))?.role === 'teacher' || (await purchasedLessonPaths(req, db())).includes(path);
+}
+
 export async function api(req:Request,path:string[]):Promise<Response>{
  try{
  const url=new URL(req.url); const method=req.method; const key=path.join('/');
+ if(key==='lesson-payments/webhook' && method==='POST')return await lessonWebhook(req,db(),e,deliver);
  if(e.DEPLOYMENT_TARGET==='cloudflare'){
   const google=await googleRoute(req,key,e);if(google)return google;
  }
  if(!['GET','HEAD'].includes(method)){
   if(req.headers.get('origin')!==url.origin || req.headers.get('sec-fetch-site')==='cross-site')fail('Neteisinga užklausos kilmė.',403);
   if(Number(req.headers.get('content-length')||0)>27*1024*1024)fail('Failai per dideli.',413);
+ }
+ if(key==='lesson-payments/access' && method==='GET')return json({paths:await purchasedLessonPaths(req,db())});
+ if(key==='lesson-payments/status' && method==='GET')return json({sandbox:Boolean(e.LESSON_SANDBOX_ENABLED==='true' && e.STRIPE_TEST_SECRET_KEY && e.STRIPE_TEST_WEBHOOK_SECRET && await emailReady())});
+ if(key==='lesson-payments/redeem' && method==='POST')return await redeemLessonCode(req,db());
+ if(key==='lesson-payments/checkout' && method==='POST') {
+  if(e.LESSON_SANDBOX_ENABLED!=='true' || !await emailReady())return json({error:'Bandomasis mokėjimas dar ruošiamas.'},503);
+  return await lessonCheckout(req,db(),e);
  }
  if(key==='login/options'&&method==='GET')return json({teacherPasswordReady:Boolean(await db().prepare("SELECT 1 FROM app_settings WHERE key='teacher_password'").first())});
  if(key==='teacher/login'&&method==='POST'){
@@ -226,13 +239,13 @@ export async function api(req:Request,path:string[]):Promise<Response>{
  }
  const a=await actor(req);
  if(path[0]==='laipsniu-pamoka' && method==='GET' && path.length===2){
-  if(a?.role!=='teacher')return Response.redirect(new URL('/?area=teacher',req.url),302);
+  if(a?.role!=='teacher' && !(await purchasedLessonPaths(req,db())).includes('/api/'+key))fail('Šiai pamokai reikia prieigos.',403);
   const slug=path[1];
   if(!Object.hasOwn(powersLessons,slug))fail('Pamoka nerasta.',404);
   return new Response(renderPowersLesson(slug as keyof typeof powersLessons),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'}});
  }
  if(path[0]==='aibiu-pamoka' && method==='GET' && path.length===2){
-  if(a?.role!=='teacher')return Response.redirect(new URL('/?area=teacher',req.url),302);
+  if(a?.role!=='teacher' && !(await purchasedLessonPaths(req,db())).includes('/api/'+key))fail('Šiai pamokai reikia prieigos.',403);
   const slug=path[1];
   if(!Object.hasOwn(numberSetLessons,slug))fail('Pamoka nerasta.',404);
   return new Response(numberSetLessons[slug as keyof typeof numberSetLessons],{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'}});
