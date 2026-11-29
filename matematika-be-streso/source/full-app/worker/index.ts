@@ -41,6 +41,18 @@ const worker = {
         status: 403, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store" },
       });
     }
+    // The Worker handles lesson requests before static asset routing.
+    // Keep existing extensionless links working after checking paid access.
+    const lessonUrl = new URL(request.url);
+    if ((request.method === 'GET' || request.method === 'HEAD') &&
+        /^\/bandymai\/[a-z0-9-]+\/?$/.test(lessonUrl.pathname) &&
+        (protectedLessonPath(lessonUrl.pathname) || /^\/bandymai\/saknys\/?$/.test(lessonUrl.pathname))) {
+      lessonUrl.pathname = lessonUrl.pathname.replace(/\/$/, '') + '.html';
+      return new Response(null, {
+        status: 307,
+        headers: { Location: lessonUrl.href, 'Cache-Control': 'private, no-store' },
+      });
+    }
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and
     // the auxiliary service binding are absent from production builds.
