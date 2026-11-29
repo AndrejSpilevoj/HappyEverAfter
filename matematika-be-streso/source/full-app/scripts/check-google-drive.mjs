@@ -1,10 +1,7 @@
+import './check-server-loader.mjs';
 import assert from 'node:assert/strict';
-import {readFileSync,writeFileSync,mkdtempSync,readdirSync} from 'node:fs';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import {readFileSync,readdirSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
-import ts from 'typescript';
 const sql=new DatabaseSync(':memory:');
 for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())sql.exec(readFileSync('drizzle/'+file,'utf8'));
 class Statement{
@@ -15,10 +12,7 @@ class Statement{
  async all(){return {results:sql.prepare(this.query).all(...this.args)};}
 }
 const env={GOOGLE_CLIENT_ID:'client-test',GOOGLE_CLIENT_SECRET:'test-only-not-a-real-credential',DEPLOYMENT_TARGET:'cloudflare',PUBLIC_ORIGIN:'https://math.test',DB:{prepare:s=>new Statement(s),batch:async rows=>{sql.exec('BEGIN');try{const r=[];for(const x of rows)r.push(await x.run());sql.exec('COMMIT');return r;}catch(e){sql.exec('ROLLBACK');throw e;}}}};
-const dir=mkdtempSync(join(tmpdir(),'drive-test-'));
-const compile=s=>ts.transpileModule(s,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;
-writeFileSync(join(dir,'google.mjs'),compile(readFileSync('lib/google.ts','utf8')));
-const g=await import(pathToFileURL(join(dir,'google.mjs')));
+const g=await import('../lib/google.ts');
 const kp=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
 const jwk=await crypto.subtle.exportKey('jwk',kp.publicKey);jwk.kid='test-key';
 const b64=s=>Buffer.from(s).toString('base64url');
@@ -121,9 +115,8 @@ sql.prepare('INSERT INTO teacher_sessions(hash,email,expires) VALUES(?,?,?)').ru
 assert.equal(await g.googleTeacher(req('me','__Host-math_teacher='+expiredCookie),env),null);
 
 // Exercise the real API using Drive, including student isolation before any provider call.
-globalThis.__googleEnv=env;
-writeFileSync(join(dir,'server.mjs'),compile(readFileSync('lib/server.ts','utf8').replace("import { env } from 'cloudflare:workers';","const env=globalThis.__googleEnv;").replace("from './google'","from './google.mjs'")));
-const {api}=await import(pathToFileURL(join(dir,'server.mjs')));
+globalThis.__checkWorkerEnv=env;
+const {api}=await import('../lib/server.ts');
 async function apiCall(path,method='GET',body,headers={}){
  const h={...headers};if(method!=='GET')h.origin=env.PUBLIC_ORIGIN;
  if(body && !(body instanceof FormData))h['content-type']='application/json';

@@ -1,15 +1,12 @@
-import {readFileSync,writeFileSync,mkdtempSync,readdirSync} from 'node:fs';
-import {tmpdir} from 'node:os';
-import {join} from 'node:path';
-import {pathToFileURL} from 'node:url';
+import './check-server-loader.mjs';
+import {readFileSync,readdirSync} from 'node:fs';
 import {DatabaseSync} from 'node:sqlite';
 import assert from 'node:assert/strict';
-import ts from 'typescript';
 const sqlite=new DatabaseSync(':memory:');
 for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())sqlite.exec(readFileSync('drizzle/'+file,'utf8'));
 class Statement {constructor(sql,args=[]){this.sql=sql;this.args=args;}bind(...args){return new Statement(this.sql,args);}async first(){return sqlite.prepare(this.sql).get(...this.args)||null;}async all(){return {results:sqlite.prepare(this.sql).all(...this.args)};}async run(){return sqlite.prepare(this.sql).run(...this.args);}}
-const bucket=new Map();globalThis.__testBindings={DB:{prepare:s=>new Statement(s),batch:async list=>{sqlite.exec('BEGIN');try{const out=[];for(const s of list)out.push(await s.run());sqlite.exec('COMMIT');return out;}catch(e){sqlite.exec('ROLLBACK');throw e;}}},BUCKET:{put:async(id,b)=>bucket.set(id,b),get:async id=>bucket.has(id)?{body:bucket.get(id)}:null,delete:async id=>bucket.delete(id)}};
-const source=readFileSync('lib/server.ts','utf8').replace("import { env } from 'cloudflare:workers';","const env = globalThis.__testBindings;").replace("from './google'","from './google.mjs'");const compiled=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText;const dir=mkdtempSync(join(tmpdir(),'math-test-'));writeFileSync(join(dir,'server.mjs'),compiled);writeFileSync(join(dir,'google.mjs'),ts.transpileModule(readFileSync('lib/google.ts','utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ES2022}}).outputText);const {api}=await import(pathToFileURL(join(dir,'server.mjs')));
+const bucket=new Map();globalThis.__checkWorkerEnv={DB:{prepare:s=>new Statement(s),batch:async list=>{sqlite.exec('BEGIN');try{const out=[];for(const s of list)out.push(await s.run());sqlite.exec('COMMIT');return out;}catch(e){sqlite.exec('ROLLBACK');throw e;}}},BUCKET:{put:async(id,b)=>bucket.set(id,b),get:async id=>bucket.has(id)?{body:bucket.get(id)}:null,delete:async id=>bucket.delete(id)}};
+const {api,creditProgress}=await import('../lib/server.ts');
 const origin='https://math.test';const teacher={'oai-authenticated-user-id':'owner','oai-authenticated-user-email':'andrej.spilevoj@gmail.com'};
 async function call(path,method='GET',body,headers={},expected=200){const h={...headers};if(method!=='GET')h.origin=origin;if(body&&!(body instanceof FormData))h['Content-Type']='application/json';const r=await api(new Request(origin+'/api/'+path,{method,headers:h,body:body instanceof FormData?body:body?JSON.stringify(body):undefined}),path.split('?')[0].split('/'));assert.equal(r.status,expected,await r.clone().text());return r;}
 async function data(...args){return (await call(...args)).json();}
@@ -71,8 +68,8 @@ console.log('PASS: creation, remembered sessions, multi-recipient tasks, image u
 
 // Passwords and credits exercise the real standalone API with synthetic test credentials.
 sqlite.exec('DELETE FROM auth_attempts');
-Object.assign(globalThis.__testBindings,{DEPLOYMENT_TARGET:'cloudflare',GOOGLE_CLIENT_SECRET:'test-only-password-pepper',GOOGLE_CLIENT_ID:'test-client'});
-const google=await import(pathToFileURL(join(dir,'google.mjs')));
+Object.assign(globalThis.__checkWorkerEnv,{DEPLOYMENT_TARGET:'cloudflare',GOOGLE_CLIENT_SECRET:'test-only-password-pepper',GOOGLE_CLIENT_ID:'test-client'});
+const google=await import('../lib/google.ts');
 const ownerSession='t'.repeat(43);
 sqlite.prepare('INSERT INTO teacher_sessions(hash,email,expires) VALUES(?,?,?)').run(await google.digest(ownerSession),'andrej.spilevoj@gmail.com',Date.now()+60000);
 let owner={cookie:'__Host-math_teacher='+ownerSession};
@@ -103,7 +100,7 @@ const followup=new FormData();followup.set('task',thread.id);followup.set('body'
 await data('messages','POST',followup,pupil);await data('messages','POST',followup,pupil);assert.equal(await points(),1,'Follow-ups never consume points');
 await requestHelp('topic');assert.equal(await points(),3);
 await requestHelp('homework');assert.equal(await points(),4);
-const {creditProgress}=await import(pathToFileURL(join(dir,'server.mjs')));assert.equal(creditProgress(await points()),4);
+assert.equal(creditProgress(await points()),4);
 await requestHelp('homework');assert.equal(await points(),5);assert.equal(creditProgress(await points()),1,'Next request starts the next four-point cycle');
 const invalidType=new FormData();invalidType.set('body','invalid');invalidType.set('help_type','free');await call('questions','POST',invalidType,pupil,400);assert.equal(await points(),5);
 await data('students/'+account.id,'PATCH',{name:'Petras',email:'petras@example.test',username:'petras.j',password:'FixtureStudentPass2',student_group:'remote'},owner);

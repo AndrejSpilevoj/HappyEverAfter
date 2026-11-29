@@ -1,9 +1,16 @@
 'use client';
 import {useEffect,useState} from 'react';
 import {BarChart3,Download,RefreshCw,Users,RotateCcw,Eye} from 'lucide-react';
-type Summary={visits:number;uniqueVisitors:number;returningVisitors:number};
-type Row={name:string;visitors:number;visits:number};
-type Stats={days:number;since:string;today:string;started:string;summary:Summary;daily:{day:string;visits:number;visitors:number}[];devices:Row[];cities:Row[];countries:Row[];sources:Row[]};
+import {z} from 'zod';
+const rowSchema=z.object({name:z.string(),visitors:z.number(),visits:z.number()});
+const statsSchema=z.object({
+ days:z.number(),since:z.string(),today:z.string(),started:z.string().optional(),
+ summary:z.object({visits:z.number(),uniqueVisitors:z.number(),returningVisitors:z.number()}),
+ daily:z.array(rowSchema.omit({name:true}).extend({day:z.string()})),
+ devices:z.array(rowSchema),cities:z.array(rowSchema),countries:z.array(rowSchema),sources:z.array(rowSchema),
+});
+type Row=z.infer<typeof rowSchema>;
+type Stats=z.infer<typeof statsSchema>;
 async function postStats(body:unknown){const r=await fetch('/api/visitor-stats',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error('Statistika nepasiekiama.');return r.json();}
 const consentKey='math_stats_consent',idKey='math_stats_visitor',sessionKey='math_stats_session';
 export function VisitorCounting({ready}:{ready:boolean;role?:string}){
@@ -27,7 +34,7 @@ export function VisitorCounting({ready}:{ready:boolean;role?:string}){
     if(!session||!session.id||stamp-session.last>30*60000)session={id:crypto.randomUUID(),last:stamp};
     session.last=stamp;localStorage.setItem(sessionKey,JSON.stringify(session));
     const result=await postStats({visitor:id,session:session.id,referrer:document.referrer});
-    if(!stopped&&result.excluded){localStorage.setItem(consentKey,'denied');setChoice('denied');}
+    if(!stopped&&result&&typeof result==='object'&&'excluded' in result&&result.excluded===true){localStorage.setItem(consentKey,'denied');setChoice('denied');}
    }catch{/* Statistics must never interrupt a lesson or login. */}
   };
   let lastActivity=0;
@@ -49,7 +56,22 @@ function Breakdown({title,rows,device=false}:{title:string;rows:Row[];device?:bo
 }
 export default function VisitorStats(){
  const [days,setDays]=useState(30),[data,setData]=useState<Stats|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true);
- async function load(){setLoading(true);setError('');try{const r=await fetch('/api/visitor-stats?days='+days);const result=await r.json();if(!r.ok)throw new Error(result.error||'Nepavyko įkelti statistikos.');setData(result);}catch(e:any){setError(e.message);}finally{setLoading(false);}}
+ async function load(){
+  setLoading(true);setError('');
+  const fallback='Nepavyko įkelti statistikos.';
+  try{
+   const response=await fetch('/api/visitor-stats?days='+days);
+   const result:unknown=await response.json();
+   if(!response.ok){
+    const message=result && typeof result==='object' && 'error' in result && typeof result.error==='string' ? result.error : '';
+    throw new Error(message||fallback);
+   }
+   const stats=statsSchema.safeParse(result);
+   if(!stats.success)throw new Error(fallback);
+   setData(stats.data);
+  }catch(error){setError(error instanceof Error ? error.message : fallback);}
+  finally{setLoading(false);}
+ }
  useEffect(()=>{void load();},[days]);
  function csv(){
   if(!data)return;const rows=[['Laikotarpis',data.since,data.today],['Rodiklis','Reikšmė'],['Unikalios naršyklės',data.summary.uniqueVisitors],['Apsilankymai',data.summary.visits],['Sugrįžusios naršyklės',data.summary.returningVisitors],[],['Data','Unikalios naršyklės','Apsilankymai'],...data.daily.map(r=>[r.day,r.visitors,r.visits]),...([['Įrenginiai',data.devices],['Miestai',data.cities],['Šalys',data.countries],['Šaltiniai',data.sources]] as const).flatMap(([title,values])=>[[],[title,'Unikalios naršyklės','Apsilankymai'],...values.map(r=>[r.name,r.visitors,r.visits])])];

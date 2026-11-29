@@ -105,8 +105,13 @@ async function uploadReplyVideo(file:File,task:string,student:string){
   const chunk=file.slice(offset,offset+4*1024*1024);
   const response=await fetch('/api/reply-video/'+id,{method:'POST',headers:{'X-Video-Offset':String(offset)},body:chunk});
   const result=await response.json();
-  if(!response.ok)throw new Error(result.error||'Nepavyko įkelti vaizdo įrašo.');
-  if(result.offset!==offset+chunk.size)throw new Error('Nepavyko įkelti viso vaizdo įrašo. Pabandyk dar kartą.');
+  if(!response.ok){
+   const message=result && typeof result==='object' && 'error' in result && typeof result.error==='string' ? result.error : '';
+   throw new Error(message||'Nepavyko įkelti vaizdo įrašo.');
+  }
+  if(!result || typeof result!=='object' || !('offset' in result) || result.offset!==offset+chunk.size){
+   throw new Error('Nepavyko įkelti viso vaizdo įrašo. Pabandyk dar kartą.');
+  }
   offset=result.offset;
  }
  return id;
