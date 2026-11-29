@@ -2,6 +2,8 @@ import { findOffer, topics } from './lesson-offers';
 import { createLessonCheckout, verifyLessonWebhook } from './lesson-stripe';
 
 type PaymentEnv = {
+  STRIPE_LIVE_SECRET_KEY?: string;
+  STRIPE_LIVE_WEBHOOK_SECRET?: string;
   STRIPE_TEST_SECRET_KEY?: string;
   STRIPE_TEST_WEBHOOK_SECRET?: string;
 };
@@ -31,24 +33,25 @@ function expiry(kind: string, stamp: number) {
   return date.getTime();
 }
 
-export async function lessonCheckout(req: Request, db: D1Database, env: PaymentEnv) {
-  const key = env.STRIPE_TEST_SECRET_KEY;
-  if (!key || !env.STRIPE_TEST_WEBHOOK_SECRET) return reply({ error: 'Bandomasis mokėjimas dar ruošiamas.' }, 503);
+export async function lessonCheckout(req: Request, db: D1Database, env: PaymentEnv, live = false) {
+  const key = live ? env.STRIPE_LIVE_SECRET_KEY : env.STRIPE_TEST_SECRET_KEY;
+  if (!key || !(live ? env.STRIPE_LIVE_WEBHOOK_SECRET : env.STRIPE_TEST_WEBHOOK_SECRET)) return reply({ error: 'Bandomasis mokėjimas dar ruošiamas.' }, 503);
   const body = await req.json().catch(() => null) as { kind?: unknown; id?: unknown } | null;
   const offer = findOffer(body?.kind, body?.id);
   if (!offer) return reply({ error: 'Pasirinkite galiojantį pasiūlymą.' }, 400);
-  const order = crypto.randomUUID();
+  const order = (live ? 'live_' : '') + crypto.randomUUID();
   await db.prepare('INSERT INTO lesson_orders (id, kind, offer_id, cents) VALUES (?, ?, ?, ?)')
     .bind(order, offer.kind, offer.id, offer.cents).run();
-  const url = await createLessonCheckout(key, offer, origin, order);
+  const url = await createLessonCheckout(key, offer, origin, order, live);
   return reply({ url });
 }
 
 export async function lessonWebhook(
   req: Request, db: D1Database, env: PaymentEnv,
   deliver: (notification: Notification) => Promise<boolean>,
+  live = false,
 ) {
-  const secret = env.STRIPE_TEST_WEBHOOK_SECRET;
+  const secret = live ? env.STRIPE_LIVE_WEBHOOK_SECRET : env.STRIPE_TEST_WEBHOOK_SECRET;
   if (!secret) return reply({ error: 'Webhook is not configured.' }, 503);
   const raw = await req.text();
   if (!await verifyLessonWebhook(raw, req.headers.get('Stripe-Signature') || '', secret)) {
@@ -56,11 +59,11 @@ export async function lessonWebhook(
   }
   const event = JSON.parse(raw) as { livemode?: boolean; type?: string; data?: { object?: Session } };
   const session = event.data?.object;
-  if (event.livemode !== false || session?.livemode !== false ||
+  if (event.livemode !== live || session?.livemode !== live ||
       !['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type || '') ||
       session.mode !== 'payment' || session.payment_status !== 'paid' ||
-      session.currency !== 'eur' || !session.id?.startsWith('cs_test_') ||
-      !session.client_reference_id) return reply({ received: true });
+      session.currency !== 'eur' || !session.id?.startsWith(live ? 'cs_live_' : 'cs_test_') ||
+      (!session.client_reference_id || session.client_reference_id.startsWith('live_') !== live)) return reply({ received: true });
 
   const order = await db.prepare('SELECT id, kind, offer_id, cents, session_id FROM lesson_orders WHERE id=?')
     .bind(session.client_reference_id).first<Order>();
@@ -82,7 +85,7 @@ export async function lessonWebhook(
     timeZone: 'Europe/Vilnius', dateStyle: 'long', timeStyle: 'short',
   }).format(expires);
   const notificationId = `lesson-${order.id}`;
-  const subject = 'Bandomoji prieiga prie matematikos pamokų';
+  const subject = live ? 'Prieiga prie matematikos pamokų' : 'Bandomoji prieiga prie matematikos pamokų';
   const body = `${offer.title}\n\nAtidaryti: ${link.href}\nPrieigos kodas: ${code}\nGalioja iki ${date} (Lietuvos laiku).\n\nNuorodą arba kodą galite persiųsti mokiniui.`;
   await db.batch([
     db.prepare('UPDATE lesson_orders SET session_id=?, code_hash=?, expires_at=? WHERE id=? AND session_id IS NULL')
@@ -109,11 +112,11 @@ export async function redeemLessonCode(req: Request, db: D1Database) {
   if (!order || !offer) return reply({ error: 'Kodas neteisingas arba jo galiojimas baigėsi.' }, 404);
   const headers = new Headers({ 'Cache-Control': 'no-store' });
   const remaining = Math.max(0, Math.floor((order.expires_at - Date.now()) / 1000));
-  headers.append('Set-Cookie', `math_lesson_${order.id}=${code}; Path=/; Max-Age=${remaining}; Secure; HttpOnly; SameSite=Lax`);
+  headers.append('Set-Cookie', `math_lesson_${order.id.replace(/^live_/, '')}=${code}; Path=/; Max-Age=${remaining}; Secure; HttpOnly; SameSite=Lax`);
   return Response.json({ destination: offer.destination }, { headers });
 }
 
-export async function purchasedLessonPaths(req: Request, db: D1Database): Promise<string[]> {
+export async function purchasedLessonPaths(req: Request, db: D1Database, live = false): Promise<string[]> {
   const cookies = req.headers.get('Cookie') || '';
   const codes = [...cookies.matchAll(/(?:^|;\s*)math_lesson_[0-9a-f-]{36}=([A-F0-9]{32})(?=;|$)/g)]
     .map(match => match[1]);
@@ -123,8 +126,8 @@ export async function purchasedLessonPaths(req: Request, db: D1Database): Promis
       value => value.toString(16).padStart(2, '0')).join('')));
   const placeholders = hashes.map(() => '?').join(',');
   const { results } = await db.prepare(
-    `SELECT kind, offer_id FROM lesson_orders WHERE expires_at>? AND code_hash IN (${placeholders})`,
-  ).bind(Date.now(), ...hashes).all<{ kind: string; offer_id: string }>();
+    `SELECT kind, offer_id FROM lesson_orders WHERE expires_at>? AND substr(session_id, 1, 8) = ? AND code_hash IN (${placeholders})`,
+  ).bind(Date.now(), live ? 'cs_live_' : 'cs_test_', ...hashes).all<{ kind: string; offer_id: string }>();
   const paths = new Set<string>();
   for (const order of results) {
     if (order.kind === 'lesson') {
