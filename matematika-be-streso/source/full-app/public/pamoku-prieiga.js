@@ -204,3 +204,59 @@ if (params.get('planas') === 'tema') {
   plans[1].checked = true;
   showPlan(1);
 }
+
+async function paymentRequest(action, body) {
+  const response = await fetch('/api/lesson-payments/' + action, {
+    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)
+  });
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.error || 'Nepavyko. Bandykite dar kartą.');
+  return data;
+}
+const checkout = document.getElementById('checkout');
+const checkoutStatus = document.getElementById('checkout-status');
+async function showCheckout() {
+  try {
+    const response = await fetch('/api/lesson-payments/status', {cache: 'no-store'});
+    if (response.ok && (await response.json()).sandbox) {
+      checkout.hidden = false;
+      checkoutStatus.textContent = 'Bandomasis režimas. Tikri mokėjimai nepriimami.';
+    }
+  } catch {}
+}
+showCheckout();
+checkout.addEventListener('click', async () => {
+  checkout.disabled = true;
+  try {
+    const kind = ['lesson', 'topic', 'grade'][plans.findIndex(plan => plan.checked)];
+    const {url} = await paymentRequest('checkout', {kind, id: item.value});
+    location.assign(url);
+  } catch (error) {
+    checkoutStatus.textContent = error.message;
+    checkout.disabled = false;
+  }
+});
+if (params.get('mokejimas') === 'laukiama') {
+  document.getElementById('selection').hidden = false;
+  checkoutStatus.textContent = 'Laukiame mokėjimo patvirtinimo. Patvirtinus atsiųsime prieigą el. paštu.';
+}
+const codeInput = document.getElementById('code');
+const redeemStatus = document.getElementById('redeem-status');
+async function redeem() {
+  try {
+    const {destination} = await paymentRequest('redeem', {code: codeInput.value});
+    location.replace(destination);
+  } catch (error) {
+    redeemStatus.textContent = error.message;
+  }
+}
+document.getElementById('redeem').addEventListener('submit', event => {
+  event.preventDefault();
+  redeem();
+});
+const incoming = /^#kodas=([A-F0-9]{32})$/.exec(location.hash);
+if (incoming) {
+  history.replaceState(null, '', location.pathname + location.search + '#kodas');
+  codeInput.value = incoming[1];
+  redeem();
+}
