@@ -1,4 +1,4 @@
-import { findOffer } from './lesson-offers';
+import { findOffer, topics } from './lesson-offers';
 import { createLessonCheckout, verifyLessonWebhook } from './lesson-stripe';
 
 type PaymentEnv = {
@@ -111,4 +111,40 @@ export async function redeemLessonCode(req: Request, db: D1Database) {
   const remaining = Math.max(0, Math.floor((order.expires_at - Date.now()) / 1000));
   headers.append('Set-Cookie', `math_lesson_${order.id}=${code}; Path=/; Max-Age=${remaining}; Secure; HttpOnly; SameSite=Lax`);
   return Response.json({ destination: offer.destination }, { headers });
+}
+
+export async function purchasedLessonPaths(req: Request, db: D1Database): Promise<string[]> {
+  const cookies = req.headers.get('Cookie') || '';
+  const codes = [...cookies.matchAll(/(?:^|;\s*)math_lesson_[0-9a-f-]{36}=([A-F0-9]{32})(?=;|$)/g)]
+    .map(match => match[1]);
+  if (!codes.length) return [];
+  const hashes = await Promise.all([...new Set(codes)].slice(0, 40).map(async code =>
+    Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code))),
+      value => value.toString(16).padStart(2, '0')).join('')));
+  const placeholders = hashes.map(() => '?').join(',');
+  const { results } = await db.prepare(
+    `SELECT kind, offer_id FROM lesson_orders WHERE expires_at>? AND code_hash IN (${placeholders})`,
+  ).bind(Date.now(), ...hashes).all<{ kind: string; offer_id: string }>();
+  const paths = new Set<string>();
+  for (const order of results) {
+    if (order.kind === 'lesson') {
+      const offer = findOffer(order.kind, order.offer_id);
+      if (offer) paths.add(offer.destination);
+      continue;
+    }
+    for (const topic of topics) {
+      if (order.kind === 'topic' && topic.id === order.offer_id ||
+          order.kind === 'grade' && String(topic.grade) === order.offer_id) {
+        for (const lesson of topic.lessons) paths.add(lesson.path);
+      }
+    }
+  }
+  return [...paths];
+}
+
+export function protectedLessonPath(pathname: string): string | undefined {
+  let path: string;
+  try { path = decodeURIComponent(pathname); } catch { return; }
+  path = path.replace(/\/+$/, '').replace(/(?:\/index\.html|\.html|\.js)$/, '');
+  return topics.some(topic => topic.lessons.some(lesson => lesson.path === path && !lesson.free)) ? path : undefined;
 }
