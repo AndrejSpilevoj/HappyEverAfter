@@ -111,6 +111,9 @@ export async function redeemLessonCode(req: Request, db: D1Database) {
     .bind(hash, Date.now()).first<{ id: string; kind: string; offer_id: string; expires_at: number }>();
   const offer = order && findOffer(order.kind, order.offer_id);
   if (!order || !offer) return reply({ error: 'Kodas neteisingas arba jo galiojimas baigėsi.' }, 404);
+  if ((runtimeEnv as { LESSON_LIVE_ENABLED?: string }).LESSON_LIVE_ENABLED === 'true' && !order.id.startsWith('live_')) {
+    return reply({ error: 'Tai bandomasis kodas. Mokamą pamoką atidaro po tikro mokėjimo gautas kodas.' }, 400);
+  }
   const headers = new Headers({ 'Cache-Control': 'no-store' });
   const remaining = Math.max(0, Math.floor((order.expires_at - Date.now()) / 1000));
   headers.append('Set-Cookie', `math_lesson_${order.id.replace(/^live_/, '')}=${code}; Path=/; Max-Age=${remaining}; Secure; HttpOnly; SameSite=Lax`);
