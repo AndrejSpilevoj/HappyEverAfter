@@ -173,7 +173,8 @@ const topics = [
   }
 ];
 const params = new URLSearchParams(location.search);
-const grade = document.getElementById('grade');
+const purchase = document.getElementById('purchase');
+const grade = purchase.elements.namedItem('grade');
 const topicSelect = document.getElementById('topic');
 const lessonSelect = document.getElementById('lesson');
 const selection = document.getElementById('selection');
@@ -188,7 +189,7 @@ let submitting = false;
 let offer;
 
 function updateSummary() {
-  const gradeLabel = grade.selectedOptions[0].textContent;
+  const gradeLabel = grade.value + ' klasė';
   const topic = topics.find(entry => entry.id === topicSelect.value && String(entry.grade) === grade.value);
   offer = undefined;
   let summary = '';
@@ -214,10 +215,13 @@ function updateLessons() {
   lessonSelect.required = Boolean(topic);
   lessonSelect.replaceChildren(new Option('Pasirink pamoką arba visą temą', ''));
   if (topic) {
-    lessonSelect.add(new Option('Visa tema', 'topic'));
+    lessonSelect.add(new Option('Visa tema · 5 €', 'topic'));
+    const lessons = document.createElement('optgroup');
+    lessons.label = 'Atskiros pamokos · 1 € už pamoką';
     topic.lessons.forEach((title, index) => {
-      if (title) lessonSelect.add(new Option(title, topic.id + '-' + (index + 1)));
+      if (title) lessons.append(new Option(title, topic.id + '-' + (index + 1)));
     });
+    lessonSelect.append(lessons);
   }
   updateSummary();
 }
@@ -227,15 +231,17 @@ function updateTopics() {
   topicSelect.required = Boolean(grade.value);
   topicSelect.replaceChildren(new Option('Pasirink temą arba visą kursą', ''));
   if (grade.value) {
+    const gradeTopics = document.createElement('optgroup');
+    gradeTopics.label = grade.value + ' klasės temos';
     for (const topic of topics.filter(entry => String(entry.grade) === grade.value)) {
-      topicSelect.add(new Option(topic.name + ' (' + grade.value + ' klasė)', topic.id));
+      gradeTopics.append(new Option(topic.name, topic.id));
     }
-    topicSelect.add(new Option('Pilnas kursas (' + grade.value + ' klasė)', 'course'));
+    topicSelect.append(gradeTopics, new Option('Pilnas kursas · 20 €', 'course'));
   }
   updateLessons();
 }
 
-grade.addEventListener('change', updateTopics);
+document.getElementById('grade-choice').addEventListener('change', updateTopics);
 topicSelect.addEventListener('change', updateLessons);
 lessonSelect.addEventListener('change', updateSummary);
 
@@ -285,7 +291,7 @@ async function showCheckout() {
     const liveResponse = await fetch('/api/lesson-payments/live-checkout', {cache: 'no-store'});
     if (liveResponse.ok && (await liveResponse.json()).live) {
       checkoutAction = 'live-checkout';
-      checkout.textContent = 'Mokėti per Stripe';
+      checkout.textContent = 'Mokėti';
       checkoutReady = true;
       updateSummary();
       if (!params.has('mokejimas')) checkoutStatus.textContent = '';
@@ -300,7 +306,7 @@ async function showCheckout() {
   } catch {}
 }
 showCheckout();
-document.getElementById('purchase').addEventListener('submit', async event => {
+purchase.addEventListener('submit', async event => {
   event.preventDefault();
   if (!offer || !checkoutReady || submitting) return;
   submitting = true;

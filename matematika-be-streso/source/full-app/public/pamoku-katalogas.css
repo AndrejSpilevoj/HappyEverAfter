@@ -30,7 +30,22 @@ label{display:block}input{max-width:100%;padding:8px;border:1px solid #a9bdcf;bo
 .topic p{margin:0;color:#455e75}.topic h3{margin-bottom:8px}
 .purchase-row{display:flex;justify-content:flex-end;margin:28px 0 0}
 .plans{margin:24px 0}
-.plans select,.plans input{display:block;font:inherit;color:inherit;background:#fff;width:min(100%,28em);margin:8px 0 16px;padding:9px;border:1px solid #a9bdcf;border-radius:8px}
+.plans select,.plans input[type=email]{display:block;font:inherit;color:inherit;background:#fff;width:min(100%,28em);margin:8px 0 16px;padding:9px;border:1px solid #a9bdcf;border-radius:8px}
+#grade-choice{border:0;padding:0;margin:0;min-inline-size:0}
+#grade-choice legend{padding:0;margin-bottom:8px}
+.purchase-grades{display:flex;gap:10px;flex-wrap:wrap}
+.purchase-grades label{display:flex;align-items:center;gap:8px;min-height:44px;padding:7px 12px;border:1px solid #a9bdcf;border-radius:10px;background:#fff;cursor:pointer}
+.purchase-grades input{margin:0;accent-color:#185d38}
+.purchase-grades label:has(:checked){background:#e3f4e9;border-color:#538e70;color:#185d38}
+.plans select{
+  appearance:none;min-height:48px;padding:10px 42px 10px 14px;
+  background-image:linear-gradient(45deg,transparent 50%,#18324c 50%),linear-gradient(135deg,#18324c 50%,transparent 50%);
+  background-position:right 21px center,right 15px center;
+  background-size:6px 6px;background-repeat:no-repeat;
+  text-overflow:ellipsis;
+}
+.plans select:focus-visible{outline:3px solid #327eb5;outline-offset:2px}
+@media(forced-colors:active){.plans select{appearance:auto;background-image:none}}
 #selection{margin-top:24px;border-top:1px solid #d5e5f1;padding-top:20px}
 .order-summary{background:#edf5ff;border-radius:10px;padding:12px 16px;overflow-wrap:anywhere}
 #checkout-status{margin:16px 0 0}

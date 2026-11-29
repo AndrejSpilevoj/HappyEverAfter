@@ -2,17 +2,18 @@
 <html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pamokų prieiga · Matematika be streso</title><link rel="stylesheet" href="/pamoku-katalogas.css"></head>
 <body><header><nav aria-label="Pagrindinė navigacija"><a href="/" class="brand"><img src="/logo.webp" alt="Matematika be streso"></a><a href="/pamokos.html">Pamokos ir testai</a><a class="action secondary" href="/prieiga.html#kodas">Įvesti kodą</a></nav></header><main><a href="/pamokos">← Visos temos</a><h1>Pamokų prieiga</h1><section class="card plans">
 <form id="purchase">
-  <label for="grade">Pasirink klasę</label>
-  <select id="grade" required>
-    <option value="">Pasirink klasę</option>
-    <option value="7">7 klasė</option>
-    <option value="8">8 klasė</option>
-  </select>
+  <fieldset id="grade-choice">
+    <legend>Pasirink klasę</legend>
+    <div class="purchase-grades">
+      <label><input type="radio" name="grade" value="7" required> 7 klasė</label>
+      <label><input type="radio" name="grade" value="8"> 8 klasė</label>
+    </div>
+  </fieldset>
   <div id="selection" hidden>
-    <label for="topic">Pasirink temą arba visą kursą</label>
+    <label for="topic">Kuri tema?</label>
     <select id="topic" required></select>
     <div id="lesson-selection" hidden>
-      <label for="lesson">Pasirink pamoką arba visą temą</label>
+      <label for="lesson">Kuri pamoka?</label>
       <select id="lesson"></select>
     </div>
     <p id="terms" class="order-summary" role="status" hidden></p>
