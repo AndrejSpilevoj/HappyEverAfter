@@ -214,9 +214,18 @@ async function paymentRequest(action, body) {
   return data;
 }
 const checkout = document.getElementById('checkout');
+let checkoutAction = 'checkout';
 const checkoutStatus = document.getElementById('checkout-status');
 async function showCheckout() {
   try {
+    const liveResponse = await fetch('/api/lesson-payments/live-checkout', {cache: 'no-store'});
+    if (liveResponse.ok && (await liveResponse.json()).live) {
+      checkoutAction = 'live-checkout';
+      checkout.textContent = 'Mokėti per Stripe';
+      checkout.hidden = false;
+      if (!params.has('mokejimas')) checkoutStatus.textContent = '';
+      return;
+    }
     const response = await fetch('/api/lesson-payments/status', {cache: 'no-store'});
     if (response.ok && (await response.json()).sandbox) {
       checkout.hidden = false;
@@ -229,7 +238,7 @@ checkout.addEventListener('click', async () => {
   checkout.disabled = true;
   try {
     const kind = ['lesson', 'topic', 'grade'][plans.findIndex(plan => plan.checked)];
-    const {url} = await paymentRequest('checkout', {kind, id: item.value});
+    const {url} = await paymentRequest(checkoutAction, {kind, id: item.value});
     location.assign(url);
   } catch (error) {
     checkoutStatus.textContent = error.message;
