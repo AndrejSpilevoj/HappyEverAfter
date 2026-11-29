@@ -1,3 +1,4 @@
+import { env as runtimeEnv } from 'cloudflare:workers';
 import { findOffer, topics } from './lesson-offers';
 import { createLessonCheckout, verifyLessonWebhook } from './lesson-stripe';
 
@@ -116,7 +117,7 @@ export async function redeemLessonCode(req: Request, db: D1Database) {
   return Response.json({ destination: offer.destination }, { headers });
 }
 
-export async function purchasedLessonPaths(req: Request, db: D1Database, live = false): Promise<string[]> {
+export async function purchasedLessonPaths(req: Request, db: D1Database, live = (runtimeEnv as { LESSON_LIVE_ENABLED?: string }).LESSON_LIVE_ENABLED === 'true'): Promise<string[]> {
   const cookies = req.headers.get('Cookie') || '';
   const codes = [...cookies.matchAll(/(?:^|;\s*)math_lesson_[0-9a-f-]{36}=([A-F0-9]{32})(?=;|$)/g)]
     .map(match => match[1]);
