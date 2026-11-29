@@ -433,13 +433,14 @@ export function findOffer(kind: unknown, id: unknown): Offer | undefined {
   if (kind === 'topic') {
     const topic = topics.find(topic => topic.id === id);
     if (!topic) return;
-    return { kind, id, title: `${topic.title} · 7 dienos`, cents: 500, destination: `/${topic.id}-tema` };
+    return { kind, id, title: `${topic.grade} klasė · ${topic.title} · 7 dienos`, cents: 500, destination: `/${topic.id}-tema` };
   }
   if (kind === 'lesson') {
     const match = /^([a-z]+)-([1-9][0-9]*)$/.exec(id);
     if (!match) return;
-    const lesson = topics.find(topic => topic.id === match[1])?.lessons[Number(match[2]) - 1];
-    if (!lesson || lesson.free) return;
-    return { kind, id, title: `${lesson.title} · 72 val.`, cents: 100, destination: lesson.path };
+    const topic = topics.find(topic => topic.id === match[1]);
+    const lesson = topic?.lessons[Number(match[2]) - 1];
+    if (!topic || !lesson || lesson.free) return;
+    return { kind, id, title: `${topic.grade} klasė · ${lesson.title} · 72 val.`, cents: 100, destination: lesson.path };
   }
 }

@@ -9,7 +9,10 @@ type PaymentEnv = {
   STRIPE_TEST_WEBHOOK_SECRET?: string;
 };
 type Notification = { id: string; recipient: string; subject: string; body: string };
-type Order = { id: string; kind: string; offer_id: string; cents: number; session_id: string | null };
+type Order = {
+  id: string; kind: string; offer_id: string; cents: number;
+  session_id: string | null; student_email: string | null;
+};
 type Session = {
   id?: string; livemode?: boolean; client_reference_id?: string; mode?: string;
   payment_status?: string; currency?: string; amount_total?: number;
@@ -21,6 +24,25 @@ const hour = 3_600_000;
 const reply = (data: unknown, status = 200) => Response.json(data, {
   status, headers: { 'Cache-Control': 'no-store' },
 });
+
+// An additive table lets the Worker use the existing production orders without a schema cutover.
+const initializedRecipientTables = new WeakSet<D1Database>();
+async function ensureStudentRecipients(db: D1Database) {
+  if (initializedRecipientTables.has(db)) return;
+  await db.prepare(`CREATE TABLE IF NOT EXISTS lesson_order_student_recipients (
+    order_id TEXT PRIMARY KEY REFERENCES lesson_orders(id) ON DELETE CASCADE,
+    email TEXT NOT NULL
+  )`).run();
+  initializedRecipientTables.add(db);
+}
+
+function validStudentEmail(email: string) {
+  if (email.length > 254) return false;
+  const [local, domain, extra] = email.split('@');
+  return extra === undefined && Boolean(domain) && local.length <= 64 &&
+    /^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(?:\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*$/i.test(local) &&
+    /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(domain);
+}
 
 function expiry(kind: string, stamp: number) {
   if (kind === 'lesson') return stamp + 72 * hour;
@@ -37,12 +59,27 @@ function expiry(kind: string, stamp: number) {
 export async function lessonCheckout(req: Request, db: D1Database, env: PaymentEnv, live = false) {
   const key = live ? env.STRIPE_LIVE_SECRET_KEY : env.STRIPE_TEST_SECRET_KEY;
   if (!key || !(live ? env.STRIPE_LIVE_WEBHOOK_SECRET : env.STRIPE_TEST_WEBHOOK_SECRET)) return reply({ error: 'Bandomasis mokėjimas dar ruošiamas.' }, 503);
-  const body = await req.json().catch(() => null) as { kind?: unknown; id?: unknown } | null;
+  const body = await req.json().catch(() => null) as { kind?: unknown; id?: unknown; studentEmail?: unknown } | null;
   const offer = findOffer(body?.kind, body?.id);
   if (!offer) return reply({ error: 'Pasirinkite galiojantį pasiūlymą.' }, 400);
+  const input = body?.studentEmail;
+  const studentEmail = typeof input === 'string' ? input.trim() : '';
+  if ((input !== undefined && typeof input !== 'string') || (studentEmail && !validStudentEmail(studentEmail))) {
+    return reply({ error: 'Patikrinkite mokinio el. pašto adresą.' }, 400);
+  }
   const order = (live ? 'live_' : '') + crypto.randomUUID();
-  await db.prepare('INSERT INTO lesson_orders (id, kind, offer_id, cents) VALUES (?, ?, ?, ?)')
-    .bind(order, offer.kind, offer.id, offer.cents).run();
+  const insertOrder = db.prepare('INSERT INTO lesson_orders (id, kind, offer_id, cents) VALUES (?, ?, ?, ?)')
+    .bind(order, offer.kind, offer.id, offer.cents);
+  if (studentEmail) {
+    await ensureStudentRecipients(db);
+    await db.batch([
+      insertOrder,
+      db.prepare('INSERT INTO lesson_order_student_recipients (order_id, email) VALUES (?, ?)')
+        .bind(order, studentEmail),
+    ]);
+  } else {
+    await insertOrder.run();
+  }
   const url = await createLessonCheckout(key, offer, origin, order, live);
   return reply({ url });
 }
@@ -66,7 +103,9 @@ export async function lessonWebhook(
       session.currency !== 'eur' || !session.id?.startsWith(live ? 'cs_live_' : 'cs_test_') ||
       (!session.client_reference_id || session.client_reference_id.startsWith('live_') !== live)) return reply({ received: true });
 
-  const order = await db.prepare('SELECT id, kind, offer_id, cents, session_id FROM lesson_orders WHERE id=?')
+  await ensureStudentRecipients(db);
+  const order = await db.prepare(`SELECT o.id, o.kind, o.offer_id, o.cents, o.session_id, r.email AS student_email
+    FROM lesson_orders o LEFT JOIN lesson_order_student_recipients r ON r.order_id=o.id WHERE o.id=?`)
     .bind(session.client_reference_id).first<Order>();
   if (!order) return reply({ received: true });
   const offer = findOffer(order.kind, order.offer_id);
@@ -86,18 +125,26 @@ export async function lessonWebhook(
     timeZone: 'Europe/Vilnius', dateStyle: 'long', timeStyle: 'short',
   }).format(expires);
   const notificationId = `lesson-${order.id}`;
+  const recipients = [{ id: notificationId, email: recipient }];
+  if (order.student_email && order.student_email.toLowerCase() !== recipient.trim().toLowerCase()) {
+    recipients.push({ id: `${notificationId}-student`, email: order.student_email });
+  }
   const subject = live ? 'Prieiga prie matematikos pamokų' : 'Bandomoji prieiga prie matematikos pamokų';
   const body = `${offer.title}\n\nAtidaryti: ${link.href}\nPrieigos kodas: ${code}\nGalioja iki ${date} (Lietuvos laiku).\n\nNuorodą arba kodą galite persiųsti mokiniui.`;
   await db.batch([
     db.prepare('UPDATE lesson_orders SET session_id=?, code_hash=?, expires_at=? WHERE id=? AND session_id IS NULL')
       .bind(session.id, hash, expires, order.id),
-    db.prepare("INSERT INTO notifications (id,recipient,subject,body,status,created) SELECT ?,?,?,?,'pending',? FROM lesson_orders WHERE id=? AND code_hash=? ON CONFLICT(id) DO NOTHING")
-      .bind(notificationId, recipient, subject, body, new Date(confirmedAt).toISOString(), order.id, hash),
+    ...recipients.map(({ id, email }) =>
+      db.prepare("INSERT INTO notifications (id,recipient,subject,body,status,created) SELECT ?,?,?,?,'pending',? FROM lesson_orders WHERE id=? AND session_id=? AND code_hash=? ON CONFLICT(id) DO NOTHING")
+        .bind(id, email, subject, body, new Date(confirmedAt).toISOString(), order.id, session.id, hash)),
   ]);
-  const notification = await db.prepare('SELECT id,recipient,subject,body,status FROM notifications WHERE id=?')
-    .bind(notificationId).first<Notification & { status: string }>();
-  if (!notification) return reply({ error: 'Order email is missing.' }, 503);
-  if (notification.status === 'sent' || await deliver(notification)) return reply({ received: true });
+  const { results: notifications } = await db.prepare(`SELECT n.id,n.recipient,n.subject,n.body,n.status
+    FROM notifications n JOIN lesson_orders o ON o.id=? AND o.session_id=? WHERE n.id IN (?,?)`)
+    .bind(order.id, session.id, notificationId, `${notificationId}-student`)
+    .all<Notification & { status: string }>();
+  if (notifications.length !== recipients.length) return reply({ error: 'Order email is missing.' }, 503);
+  const sent = await Promise.all(notifications.map(notification => notification.status === 'sent' || deliver(notification)));
+  if (sent.every(Boolean)) return reply({ received: true });
   return reply({ error: 'Order email has not been sent.' }, 503);
 }
 

@@ -7,27 +7,29 @@ const topics = [
       "Kubinė šaknis",
       "Iracionalieji skaičiai",
       "Šaknų palyginimas",
-      "Šaknų sudėtis ir atimtis",
+      null,
       "Šaknis iš sandaugos",
       "Šaknis iš trupmenos",
       "Dauginamojo iškėlimas ir įkėlimas",
       "Skaitiniai reiškiniai su šaknimis",
       "Raidiniai reiškiniai su šaknimis"
-    ]
+    ],
+    "grade": 8
   },
   {
     "id": "aibiu",
     "name": "Skaičių aibės",
     "lessons": [
-      "Skaičių aibės",
-      "Skaičių aibės poaibis",
-      "Realieji skaičiai",
-      "Veiksmai su realiaisiais skaičiais"
-    ]
+      "2.1. Skaičių aibės",
+      "2.2. Skaičių aibės poaibis",
+      "2.3. Realieji skaičiai",
+      "2.4. Veiksmai su realiaisiais skaičiais"
+    ],
+    "grade": 8
   },
   {
     "id": "laipsniu",
-    "name": "Laipsniai (7 klasė)",
+    "name": "Laipsniai",
     "lessons": [
       "2.1. Keliame kvadratu ir kubu",
       "2.2. Laipsnis su natūraliuoju rodikliu",
@@ -37,22 +39,24 @@ const topics = [
       "2.6. Laipsnis su sveikuoju neigiamuoju rodikliu",
       "2.7. Laipsnio su sveikuoju neigiamuoju rodikliu savybės",
       "2.8. Standartinė skaičiaus išraiška"
-    ]
+    ],
+    "grade": 7
   },
   {
     "id": "procentai",
-    "name": "Procentai (7 klasė)",
+    "name": "Procentai",
     "lessons": [
       "3.1. Ieškome, kiek procentų pakito dydis",
       "3.2. Ieškome dydžio, kai žinoma jo pradinė vertė ir pokytis procentais",
       "3.3. Paprastosios palūkanos",
       "3.4. Sudėtinės palūkanos",
       "3.5. Sudėtiniai procentai"
-    ]
+    ],
+    "grade": 7
   },
   {
     "id": "nelygybes",
-    "name": "Nelygybės (7 klasė)",
+    "name": "Nelygybės",
     "lessons": [
       "4.1. Skaičių palyginimas",
       "4.2. Skaičių intervalai",
@@ -65,32 +69,35 @@ const topics = [
       "4.9. Dviejų nelygybių su vienu nežinomuoju sistema",
       "4.10. Dvigubųjų nelygybių sprendimas",
       "4.11. Sprendžiame tekstinius uždavinius"
-    ]
+    ],
+    "grade": 7
   },
   {
     "id": "priklausomybes",
-    "name": "Atvirkštinis proporcingumas (7 klasė)",
+    "name": "Atvirkštinis proporcingumas",
     "lessons": [
       "5.1. Tarpusavyje susiję dydžiai",
       "5.2. Atvirkščiai proporcingi dydžiai",
       "5.3. Atvirkščiai proporcingų dydžių priklausomybės grafikas",
       "5.4. Tekstinių uždavinių sprendimas"
-    ]
+    ],
+    "grade": 7
   },
   {
     "id": "tieses",
-    "name": "Tiesės (7 klasė)",
+    "name": "Tiesės",
     "lessons": [
       "6.1. Taškas ir tiesė",
       "6.2. Susikertančiosios tiesės",
       "6.3. Lygiagrečiosios tiesės",
       "6.4. Dviejų tiesių lygiagretumo požymiai",
       "6.5. Kampų, susidariusių dvi lygiagrečiąsias tieses perkirtus kirstine, savybės"
-    ]
+    ],
+    "grade": 7
   },
   {
     "id": "daugiakampiai",
-    "name": "Trikampiai ir keturkampiai (7 klasė)",
+    "name": "Trikampiai ir keturkampiai",
     "lessons": [
       "Trikampių rūšys",
       "Trikampio aukštinės",
@@ -103,107 +110,153 @@ const topics = [
       "Trapecija",
       "Lygiašonė ir stačioji trapecijos",
       "Daugiakampių postūmis koordinačių plokštumoje"
-    ]
+    ],
+    "grade": 7
   },
   {
     "id": "plotai",
-    "name": "Daugiakampių plotai (7 klasė)",
+    "name": "Daugiakampių plotai",
     "lessons": [
       "Stačiakampio, kvadrato ir stačiojo trikampio plotas",
       "Trikampio ploto formulė",
       "Lygiagretainio plotas",
       "Rombo plotas",
       "Trapecijos plotas"
-    ]
+    ],
+    "grade": 7
   },
   {
     "id": "apskritimai",
-    "name": "Apskritimas ir skritulys (7 klasė)",
+    "name": "Apskritimas ir skritulys",
     "lessons": [
       "Apskritimas, spindulys, styga ir skersmuo",
       "Apskritimo ilgis",
       "Apskritimo lankas ir jo ilgis",
       "Skritulys ir jo dalių plotas"
-    ]
+    ],
+    "grade": 7
   },
   {
     "id": "briaunainiai",
-    "name": "Prizmės ir piramidės (7 klasė)",
+    "name": "Prizmės ir piramidės",
     "lessons": [
       "Tiesės ir plokštumos erdvėje",
       "Stačioji prizmė ir jos paviršius",
       "Stačiosios prizmės tūris",
       "Piramidė ir jos sandara",
       "Taisyklingoji piramidė"
-    ]
+    ],
+    "grade": 7
   },
   {
     "id": "sukiniai",
-    "name": "Ritinys ir kūgis (7 klasė)",
+    "name": "Ritinys ir kūgis",
     "lessons": [
       "Ritinys",
       "Ritinio paviršiaus plotas ir tūris",
       "Kūgis",
       "Kūgio paviršiaus plotas ir tūris"
-    ]
+    ],
+    "grade": 7
   },
   {
     "id": "statistika",
-    "name": "Statistinis tyrimas (7 klasė)",
+    "name": "Statistinis tyrimas",
     "lessons": [
       "Populiacija ir tyrimo klausimas",
       "Imtis ir paprastoji atsitiktinė atranka",
       "Sisteminė ir sluoksninė atranka",
       "Statistinis kintamasis",
       "Skritulinė diagrama"
-    ]
+    ],
+    "grade": 7
   }
 ];
 const params = new URLSearchParams(location.search);
-const selectedTopic = topics.find(topic => topic.id === params.get('tema')) || topics[0];
-const item = document.getElementById('item');
+const grade = document.getElementById('grade');
+const topicSelect = document.getElementById('topic');
+const lessonSelect = document.getElementById('lesson');
+const selection = document.getElementById('selection');
+const lessonSelection = document.getElementById('lesson-selection');
 const terms = document.getElementById('terms');
-function showPlan(plan) {
-  document.getElementById('selection').hidden = false;
-  item.replaceChildren();
-  document.getElementById('item-label').textContent = ['Pasirink pamoką','Pasirink temą','Pasirink klasę'][plan];
-  if (plan === 0) {
-    for (const topic of topics) {
-      const group = document.createElement('optgroup');
-      group.label = topic.name;
-      topic.lessons.forEach((lesson,index) => {
-        if (topic.id !== 'saknu' || index !== 4) group.append(new Option(lesson, topic.id + '-' + (index+1)));
-      });
-      item.append(group);
-    }
-    item.value = selectedTopic.id + '-1';
-  } else if (plan === 1) {
-    for (const topic of topics) item.add(new Option(topic.name,topic.id));
-    item.value = selectedTopic.id;
-  } else {
-    item.add(new Option('7 klasė','7'));
-    item.add(new Option('8 klasė','8'));
-    item.value = !['saknu', 'aibiu'].includes(selectedTopic.id) ? '7' : '8';
+const checkoutFields = document.getElementById('checkout-fields');
+const checkout = document.getElementById('checkout');
+const studentEmail = document.getElementById('student-email');
+let checkoutAction = 'checkout';
+let checkoutReady = false;
+let submitting = false;
+let offer;
+
+function updateSummary() {
+  const gradeLabel = grade.selectedOptions[0].textContent;
+  const topic = topics.find(entry => entry.id === topicSelect.value && String(entry.grade) === grade.value);
+  offer = undefined;
+  let summary = '';
+  if (topicSelect.value === 'course' && grade.value) {
+    offer = {kind: 'grade', id: grade.value};
+    summary = 'Pilnas kursas · 20 € · 3 mėn.';
+  } else if (topic && lessonSelect.value === 'topic') {
+    offer = {kind: 'topic', id: topic.id};
+    summary = topic.name + ' · Visa tema · 5 € · 7 dienos';
+  } else if (topic && lessonSelect.value) {
+    offer = {kind: 'lesson', id: lessonSelect.value};
+    summary = topic.name + ' · ' + lessonSelect.selectedOptions[0].textContent + ' · 1 € · 72 val.';
   }
-  function showTerms() {
-    terms.textContent = plan === 0 ? '1 € · 72 val.' : plan === 1 ? '5 € · 7 dienos' : '20 € / 3 mėn.';
-  }
-  item.onchange = showTerms;
-  showTerms();
-}
-const plans = [...document.querySelectorAll('[name="plan"]')];
-plans.forEach((radio,index) => radio.addEventListener('change', () => showPlan(index)));
-const legacy = Number(params.get('pamoka'));
-if (Number.isInteger(legacy) && legacy >= 1 && legacy <= selectedTopic.lessons.length && (selectedTopic.id !== 'saknu' || legacy !== 5)) {
-  plans[0].checked = true;
-  showPlan(0);
-  item.value = selectedTopic.id + '-' + legacy;
+  terms.hidden = !offer;
+  terms.textContent = offer ? gradeLabel + ' · ' + summary : '';
+  checkoutFields.hidden = !(offer && checkoutReady);
+  checkout.disabled = checkoutFields.hidden || submitting;
 }
 
-if (params.get('planas') === 'tema') {
-  plans[1].checked = true;
-  showPlan(1);
+function updateLessons() {
+  const topic = topics.find(entry => entry.id === topicSelect.value && String(entry.grade) === grade.value);
+  lessonSelection.hidden = !topic;
+  lessonSelect.required = Boolean(topic);
+  lessonSelect.replaceChildren(new Option('Pasirink pamoką arba visą temą', ''));
+  if (topic) {
+    lessonSelect.add(new Option('Visa tema', 'topic'));
+    topic.lessons.forEach((title, index) => {
+      if (title) lessonSelect.add(new Option(title, topic.id + '-' + (index + 1)));
+    });
+  }
+  updateSummary();
 }
+
+function updateTopics() {
+  selection.hidden = !grade.value;
+  topicSelect.required = Boolean(grade.value);
+  topicSelect.replaceChildren(new Option('Pasirink temą arba visą kursą', ''));
+  if (grade.value) {
+    for (const topic of topics.filter(entry => String(entry.grade) === grade.value)) {
+      topicSelect.add(new Option(topic.name + ' (' + grade.value + ' klasė)', topic.id));
+    }
+    topicSelect.add(new Option('Pilnas kursas (' + grade.value + ' klasė)', 'course'));
+  }
+  updateLessons();
+}
+
+grade.addEventListener('change', updateTopics);
+topicSelect.addEventListener('change', updateLessons);
+lessonSelect.addEventListener('change', updateSummary);
+
+// Existing topic and lesson offers link directly to a preselected choice.
+const linkedTopic = topics.find(topic => topic.id === params.get('tema')) ??
+  (!params.has('tema') && (params.has('pamoka') || params.get('planas') === 'tema') ? topics[0] : undefined);
+if (linkedTopic) grade.value = String(linkedTopic.grade);
+else if (['7', '8'].includes(params.get('klase'))) grade.value = params.get('klase');
+updateTopics();
+if (linkedTopic) {
+  topicSelect.value = linkedTopic.id;
+  updateLessons();
+  const lessonNumber = Number(params.get('pamoka'));
+  if (params.get('planas') === 'tema') lessonSelect.value = 'topic';
+  else if (Number.isInteger(lessonNumber) && linkedTopic.lessons[lessonNumber - 1]) {
+    lessonSelect.value = linkedTopic.id + '-' + lessonNumber;
+  }
+} else if (grade.value && params.get('planas') === 'kursas') {
+  topicSelect.value = 'course';
+}
+updateSummary();
 
 async function paymentRequest(action, body) {
   const response = await fetch('/api/lesson-payments/' + action, {
@@ -213,8 +266,6 @@ async function paymentRequest(action, body) {
   if (!response.ok) throw new Error(data.error || 'Nepavyko. Bandykite dar kartą.');
   return data;
 }
-const checkout = document.getElementById('checkout');
-let checkoutAction = 'checkout';
 const checkoutStatus = document.getElementById('checkout-status');
 async function showCheckout() {
   try {
@@ -223,7 +274,8 @@ async function showCheckout() {
       if (response.ok && (await response.json()).sandbox) {
         checkoutAction = 'live-checkout?sandbox=1';
         checkout.textContent = 'Bandomasis mokėjimas';
-        checkout.hidden = false;
+        checkoutReady = true;
+        updateSummary();
         checkoutStatus.textContent = 'Stripe bandymas. Pinigai nenuskaičiuojami.';
       } else {
         checkoutStatus.textContent = 'Bandomasis mokėjimas pasiekiamas prisijungus mokytojui ir prijungus el. paštą.';
@@ -234,31 +286,41 @@ async function showCheckout() {
     if (liveResponse.ok && (await liveResponse.json()).live) {
       checkoutAction = 'live-checkout';
       checkout.textContent = 'Mokėti per Stripe';
-      checkout.hidden = false;
+      checkoutReady = true;
+      updateSummary();
       if (!params.has('mokejimas')) checkoutStatus.textContent = '';
       return;
     }
     const response = await fetch('/api/lesson-payments/status', {cache: 'no-store'});
     if (response.ok && (await response.json()).sandbox) {
-      checkout.hidden = false;
+      checkoutReady = true;
+      updateSummary();
       checkoutStatus.textContent = 'Bandomasis režimas. Tikri mokėjimai nepriimami.';
     }
   } catch {}
 }
 showCheckout();
-checkout.addEventListener('click', async () => {
-  checkout.disabled = true;
+document.getElementById('purchase').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!offer || !checkoutReady || submitting) return;
+  submitting = true;
+  updateSummary();
   try {
-    const kind = ['lesson', 'topic', 'grade'][plans.findIndex(plan => plan.checked)];
-    const {url} = await paymentRequest(checkoutAction, {kind, id: item.value});
+    const {url} = await paymentRequest(checkoutAction, {...offer, studentEmail: studentEmail.value.trim()});
     location.assign(url);
   } catch (error) {
     checkoutStatus.textContent = error.message;
-    checkout.disabled = false;
+    submitting = false;
+    updateSummary();
+  }
+});
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    submitting = false;
+    updateSummary();
   }
 });
 if (params.get('mokejimas') === 'laukiama') {
-  document.getElementById('selection').hidden = false;
   checkoutStatus.textContent = 'Laukiame mokėjimo patvirtinimo. Patvirtinus atsiųsime prieigą el. paštu.';
 }
 const codeInput = document.getElementById('code');

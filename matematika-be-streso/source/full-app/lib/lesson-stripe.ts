@@ -19,6 +19,9 @@ export async function createLessonCheckout(
     const [topic, lesson] = offer.id.split('-');
     cancelUrl.searchParams.set('tema', topic);
     cancelUrl.searchParams.set('pamoka', lesson);
+  } else {
+    cancelUrl.searchParams.set('klase', offer.id);
+    cancelUrl.searchParams.set('planas', 'kursas');
   }
   const form = new URLSearchParams({
     mode: 'payment',
