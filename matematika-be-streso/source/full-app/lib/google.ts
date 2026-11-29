@@ -151,7 +151,7 @@ export async function driveTrash(e: GoogleEnv,key: string){
 export async function gmailReady(e: GoogleEnv) {return config(e)&&Boolean(await settings(e,'google_gmail'));}
 // Only this fixed Gmail send endpoint is used; inbox access is never requested.
 export async function gmailSend(e: GoogleEnv,n: {id:string;recipient:string;subject:string;body:string}) {
- if(!/^[^\s@<>;,]+@[^\s@<>;,]+\.[^\s@<>;,]+$/.test(n.recipient)||/[\r\n]/.test(n.recipient)||!/^[a-zA-Z0-9-]+$/.test(n.id))throw new Error('Invalid email envelope');
+ if(!/^[^\s@<>;,]+@[^\s@<>;,]+\.[^\s@<>;,]+$/.test(n.recipient)||/[\r\n]/.test(n.recipient)||!/^[a-zA-Z0-9_-]+$/.test(n.id))throw new Error('Invalid email envelope');
  const base64=(text:string)=>btoa(String.fromCharCode(...enc.encode(text)));
  // Fold encoded words to meet MIME header limits while preserving Lithuanian text.
  const subject=Array.from(n.subject).reduce<string[]>((parts,c)=>{
