@@ -218,6 +218,18 @@ let checkoutAction = 'checkout';
 const checkoutStatus = document.getElementById('checkout-status');
 async function showCheckout() {
   try {
+    if (params.get('sandbox') === '1') {
+      const response = await fetch('/api/lesson-payments/live-checkout?sandbox=1', {cache: 'no-store'});
+      if (response.ok && (await response.json()).sandbox) {
+        checkoutAction = 'live-checkout?sandbox=1';
+        checkout.textContent = 'Bandomasis mokėjimas';
+        checkout.hidden = false;
+        checkoutStatus.textContent = 'Stripe bandymas. Pinigai nenuskaičiuojami.';
+      } else {
+        checkoutStatus.textContent = 'Bandomasis mokėjimas pasiekiamas prisijungus mokytojui ir prijungus el. paštą.';
+      }
+      return;
+    }
     const liveResponse = await fetch('/api/lesson-payments/live-checkout', {cache: 'no-store'});
     if (liveResponse.ok && (await liveResponse.json()).live) {
       checkoutAction = 'live-checkout';
