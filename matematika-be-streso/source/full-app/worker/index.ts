@@ -32,7 +32,8 @@ const worker = {
         return Response.redirect(new URL("/", request.url).href, 302);
       }
     }
-    const path = (env as Cloudflare.Env & { LESSON_SANDBOX_ENABLED?: string }).LESSON_SANDBOX_ENABLED === 'true'
+    const payments = env as Cloudflare.Env & { LESSON_SANDBOX_ENABLED?: string; LESSON_LIVE_ENABLED?: string };
+    const path = payments.LESSON_LIVE_ENABLED === 'true' || payments.LESSON_SANDBOX_ENABLED === 'true'
       ? protectedLessonPath(new URL(request.url).pathname)
       : undefined;
     if (path && !await canOpenPurchasedLesson(request, path)) {
