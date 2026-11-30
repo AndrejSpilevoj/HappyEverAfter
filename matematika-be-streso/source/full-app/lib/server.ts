@@ -204,7 +204,7 @@ export async function api(req:Request,path:string[]):Promise<Response>{
  }
  if(key==='lesson-payments/access' && method==='GET')return json({paths:await purchasedLessonPaths(req,db())});
  if(key==='lesson-payments/status' && method==='GET')return json({sandbox:Boolean(e.LESSON_SANDBOX_ENABLED==='true' && e.STRIPE_TEST_SECRET_KEY && e.STRIPE_TEST_WEBHOOK_SECRET && await emailReady())});
- if(key==='lesson-payments/redeem' && method==='POST')return await redeemLessonCode(req,db());
+ if(key==='lesson-payments/redeem' && method==='POST')return await redeemLessonCode(req,db(),deliver);
  if(key==='lesson-payments/checkout' && method==='POST') {
   if(e.LESSON_SANDBOX_ENABLED!=='true' || !await emailReady())return json({error:'Bandomasis mokėjimas dar ruošiamas.'},503);
   return await lessonCheckout(req,db(),e);

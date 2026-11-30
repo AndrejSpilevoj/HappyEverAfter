@@ -207,3 +207,72 @@ try {
   globalThis.fetch = originalFetch;
 }
 console.log('PASS: lesson publication migration, teacher authorization and preview, public visibility, checkout filtering, and legacy and new paid access.');
+
+const {lessonWebhook, redeemLessonCode} = await import('../lib/lesson-payments.ts');
+const {createHmac} = await import('node:crypto');
+let cartOrder;
+let stripeCart;
+globalThis.fetch = async (url, options) => {
+  assert.equal(url,'https://api.stripe.com/v1/checkout/sessions');
+  stripeCart = options.body;
+  cartOrder = stripeCart.get('client_reference_id');
+  return Response.json({livemode:false,url:'https://checkout.stripe.com/test'});
+};
+try {
+  const cart = quantities => lessonCheckout(new Request(origin+'/api/lesson-payments/checkout',{
+    method:'POST',body:JSON.stringify({kind:'codes',quantities}),
+  }),globalThis.__checkWorkerEnv.DB,settings);
+  assert.equal((await cart({lesson:0})).status,400);
+  assert.equal((await cart({topic:30,grade:1})).status,400);
+  assert.equal((await cart({lesson:2,topic:1,grade:1})).status,200);
+  assert.equal(stripeCart.get('line_items[0][quantity]'),'2');
+  assert.equal(stripeCart.get('line_items[1][price_data][unit_amount]'),'500');
+  assert.equal(stripeCart.get('line_items[2][price_data][unit_amount]'),'2000');
+} finally {
+  globalThis.fetch = originalFetch;
+}
+const notifications = [];
+const send = async notification => {
+  notifications.push(notification);
+  sqlite.prepare("UPDATE notifications SET status='sent' WHERE id=?").run(notification.id);
+  return true;
+};
+const completed = (cents,validSignature=true) => {
+  const body = JSON.stringify({type:'checkout.session.completed',livemode:false,data:{object:{
+    id:'cs_test_codes',livemode:false,client_reference_id:cartOrder,mode:'payment',
+    payment_status:'paid',currency:'eur',amount_total:cents,customer_details:{email:'buyer@example.test'},
+  }}});
+  const timestamp = Math.floor(Date.now()/1000);
+  const signature = createHmac('sha256',settings.STRIPE_TEST_WEBHOOK_SECRET).update(timestamp+'.'+body).digest('hex');
+  const headers = {'Stripe-Signature':'t='+timestamp+',v1='+(validSignature?signature:'0'.repeat(64))};
+  return lessonWebhook(new Request(origin+'/api/lesson-payments/webhook',{method:'POST',body,headers}),
+    globalThis.__checkWorkerEnv.DB,settings,send);
+};
+assert.equal((await completed(2700,false)).status,400);
+assert.equal((await completed(2600)).status,409);
+assert.equal((await completed(2700)).status,200);
+assert.equal((await completed(2700)).status,200);
+assert.equal(notifications.length,1);
+assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM lesson_access_codes').get().count,4);
+const [firstCode,secondCode,topicCode] = notifications[0].body.match(/[A-F0-9]{32}/g);
+assert.notEqual(firstCode,secondCode);
+const redeemCode = (code,target) => redeemLessonCode(new Request(origin+'/api/lesson-payments/redeem',{
+  method:'POST',body:JSON.stringify({code,target}),
+}),globalThis.__checkWorkerEnv.DB,send);
+assert.deepEqual((await (await redeemCode(firstCode)).json()).choices.map(choice=>choice.id),['saknu-2']);
+assert.equal((await redeemCode(firstCode,'saknu-1')).status,409);
+const activated = await redeemCode(firstCode,'saknu-2');
+assert.equal(activated.status,200);
+assert.equal((await activated.json()).destination,unpublishedLesson);
+assert.match(notifications[1].body,/Kubinė šaknis/);
+const activatedCookie = activated.headers.get('set-cookie').split(';')[0];
+assert.equal(await lessonAccessStatus(requestFor(unpublishedLesson,{cookie:activatedCookie}),unpublishedLesson),200);
+assert.equal(await lessonAccessStatus(requestFor(paidLesson,{cookie:activatedCookie}),paidLesson),404);
+assert.equal((await redeemCode(firstCode,'saknu-1')).status,409);
+assert.equal((await redeemCode(firstCode)).status,200);
+assert.equal(notifications.length,2);
+assert.equal((await redeemCode(topicCode,'saknu')).status,200);
+await data(publicationRoute,'PUT',{path:unpublishedLesson,active:false},owner);
+assert.equal(await lessonAccessStatus(requestFor(unpublishedLesson,{cookie:activatedCookie}),unpublishedLesson),200);
+assert.equal((await redeemCode(secondCode,'saknu-2')).status,409);
+console.log('PASS: mixed code checkout, Stripe signature and amount, replay-safe issuance, activation email, permanent code binding and paid access.');

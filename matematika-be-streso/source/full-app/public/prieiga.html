@@ -1,27 +1,43 @@
 <!doctype html>
-<html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pamokų prieiga · Matematika be streso</title><link rel="stylesheet" href="/pamoku-katalogas.css"></head>
-<body><header><nav aria-label="Pagrindinė navigacija"><a href="/" class="brand"><img src="/logo.webp" alt="Matematika be streso"></a><a href="/pamokos.html">Pamokos ir testai</a><a class="action secondary" href="/prieiga.html#kodas">Įvesti kodą</a></nav></header><main><a href="/pamokos">← Visos temos</a><h1>Pamokų prieiga</h1><section class="card plans">
-<form id="purchase">
-  <fieldset id="grade-choice" hidden>
-    <legend>Pasirink klasę</legend>
-    <div class="purchase-grades">
-      <label><input type="radio" name="grade" value="7" required> 7 klasė</label>
-      <label><input type="radio" name="grade" value="8"> 8 klasė</label>
+<html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pamokų prieiga · Matematika be streso</title><link rel="stylesheet" href="/pamoku-katalogas.css"></head>
+<body>
+<header><nav aria-label="Pagrindinė navigacija"><a href="/" class="brand"><img src="/logo.webp" alt="Matematika be streso"></a><a href="/pamokos">Pamokos ir testai</a><a class="action secondary" href="#kodas">Įvesti kodą</a></nav></header>
+<main>
+  <a href="/pamokos">← Visos temos</a>
+  <h1>Įsigyk prieigos kodą</h1>
+  <p>Pamoką, temą ar klasę pasirinksi aktyvuodamas kodą.</p>
+  <form id="purchase">
+    <div class="code-checkout">
+      <div class="card code-options">
+        <div class="code-option" data-kind="lesson">
+          <div><strong>Visa pamoka</strong><span>72 val. nuo aktyvavimo</span></div><b>1 €</b>
+          <div class="code-quantity" role="group" aria-label="Visa pamoka · kiekis"><button type="button" data-step="-1" aria-label="Sumažinti kiekį">−</button><output aria-label="Kiekis">1</output><button type="button" data-step="1" aria-label="Padidinti kiekį">+</button></div>
+        </div>
+        <div class="code-option" data-kind="topic">
+          <div><strong>Visos vienos temos pamokos</strong><span>7 dienos nuo aktyvavimo</span></div><b>5 €</b>
+          <div class="code-quantity" role="group" aria-label="Visos vienos temos pamokos · kiekis"><button type="button" data-step="-1" aria-label="Sumažinti kiekį" disabled>−</button><output aria-label="Kiekis">0</output><button type="button" data-step="1" aria-label="Padidinti kiekį">+</button></div>
+        </div>
+        <div class="code-option" data-kind="grade">
+          <div><strong>Visos klasės pamokos</strong><span>3 mėnesiai nuo aktyvavimo</span></div><b>20 €</b>
+          <div class="code-quantity" role="group" aria-label="Visos klasės pamokos · kiekis"><button type="button" data-step="-1" aria-label="Sumažinti kiekį" disabled>−</button><output aria-label="Kiekis">0</output><button type="button" data-step="1" aria-label="Padidinti kiekį">+</button></div>
+        </div>
+      </div>
+      <section class="card offer code-summary" aria-labelledby="code-summary-title">
+        <h2 id="code-summary-title">Užsakymas</h2><ul id="code-order"></ul>
+        <div role="status">Iš viso <strong class="price" id="code-total">1 €</strong></div>
+        <button class="action" type="submit" id="checkout" disabled>Mokėti</button>
+      </section>
     </div>
-  </fieldset>
-  <div id="selection" hidden>
-    <h2 id="purchase-topic-heading">Kuri tema?</h2>
-    <p class="muted">Gali pasirinkti kelias pamokas iš skirtingų temų.</p>
-    <div id="purchase-topics" aria-labelledby="purchase-topic-heading" role="group"></div>
-    <p id="terms" class="order-summary" role="status" hidden></p>
-    <ul id="selected-lessons" class="selected-lessons" aria-label="Pasirinktos pamokos" hidden></ul>
-    <div id="checkout-fields" hidden>
-      <label for="student-email">Mokinio el. paštas (neprivaloma)</label>
-      <input id="student-email" type="email" maxlength="254" autocomplete="off" aria-describedby="student-email-help">
-      <p id="student-email-help" class="muted">Patvirtinus mokėjimą, prieigos kodą gaus mokėtojas ir nurodytas mokinys.</p>
-      <button class="action" id="checkout" type="submit" disabled>Bandomasis mokėjimas</button>
-    </div>
-  </div>
-  <p class="notice" id="checkout-status" role="status">Įkeliamos pamokos…</p>
-</form>
-</section><section id="kodas" class="card"><h2>Turite prieigos kodą?</h2><form id="redeem"><label for="code">Prieigos kodas</label><input id="code" required maxlength="32" autocomplete="off"><button class="action" type="submit">Atidaryti</button><p id="redeem-status" role="status"></p></form></section><script src="/pamoku-prieiga.js" defer></script></main></body></html>
+    <p class="code-help">Po apmokėjimo kodus atsiųsime el. paštu. Vienas kodas skirtas vienam pasirinkimui.</p>
+    <p id="checkout-status" role="status">Įkeliama…</p>
+  </form>
+  <section id="kodas" class="card code-redeem">
+    <h2>Įveskite kodą</h2>
+    <form id="redeem">
+      <label for="code">Prieigos kodas</label><input id="code" required maxlength="32" autocomplete="off" spellcheck="false">
+      <div id="code-target" hidden><label for="code-choice">Ką norite atidaryti?</label><select id="code-choice"></select><p>Aktyvavus kodą pasirinkimo pakeisti negalėsite.</p></div>
+      <button class="action" id="redeem-button" type="submit">Atidaryti</button><p id="redeem-status" role="status"></p>
+    </form>
+  </section>
+</main><script src="/pamoku-prieiga.js" defer></script></body></html>
