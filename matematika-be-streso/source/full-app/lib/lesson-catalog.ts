@@ -38,9 +38,8 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
     return `<li><span>${escape(lesson.title)}</span><span class="lesson-actions">${action}</span></li>`;
   }).join('')}</ul>`;
   const topicCards = (grade: number) => listed.filter(topic => topic.grade === grade).map(topic => {
-    const forSale = topic.lessons.some(lesson => !lesson.free && active.has(lesson.path));
     return `<article class="card topic"><div class="topic-summary"><div><h3>${escape(topic.title)}</h3>
-      <p>${status(topic.lessons)}</p></div>${!teacher && forSale ? '<p class="topic-price"><span>Paskelbtos temos pamokos</span><strong>5 € / 7 dienoms</strong></p>' : ''}</div>
+      <p>${status(topic.lessons)}</p></div></div>
       <a class="action secondary" href="/${topic.id}-tema">Pamokų sąrašas</a></article>`;
   }).join('');
   const body = topic
@@ -48,8 +47,8 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
        <div class="columns"><section class="card"><h2>Pamokos ir testai</h2>
        ${listLessons(topic)}</section>
        ${!teacher && topic.lessons.some(lesson => !lesson.free && active.has(lesson.path))
-         ? `<section class="card offer"><h2>Paskelbtos temos pamokos</h2><strong class="price">5 € · 7 dienos</strong>
-            <a class="action" href="/prieiga?tema=${topic.id}&amp;planas=tema">Peržiūrėti pasiūlymą</a></section>` : ''}</div>`
+         ? `<section class="card offer"><h2>Prieiga prie visos temos</h2>
+            <a class="action" href="/prieiga">Įsigyti kodą</a></section>` : ''}</div>`
     : `<section class="intro"><h1>${escape(title)}</h1>${teacher ? '' : '<p>Trumpi paaiškinimai, pavyzdžiai ir testai su patarimais.</p>'}</section>
        <div class="grades" aria-label="Klasės">${grades.map(grade => `<a class="card" href="#${grade}-klase"><strong>${grade} klasė</strong></a>`).join('')}</div>
        ${grades.map(grade => `<section class="catalog-grade" id="${grade}-klase"><h2>${grade} klasės temos</h2><div class="topic-grid">${topicCards(grade)}</div></section>`).join('')}

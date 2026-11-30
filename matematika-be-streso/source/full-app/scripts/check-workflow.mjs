@@ -300,5 +300,6 @@ const full = await call('aibiu-pamoka/skaiciu-aibes','GET',null,owner);
 assert.match(await full.text(),/id="questions"/);
 const listing = await show('/aibiu-tema');
 assert.match(await listing.clone().text(),/href="\/api\/aibiu-pamoka\/skaiciu-aibes">Peržiūrėti pamoką/);
-assert.doesNotMatch(await listing.text(),/1 € · 72 val/);
+assert.doesNotMatch(await listing.text(),/€/);
+assert.doesNotMatch(await (await show('/pamokos')).text(),/€/);
 console.log('PASS: each paid lesson has two sample passages and five self-check tasks. Private content and preview stay on separate response paths.');
