@@ -308,7 +308,7 @@
           const response = await fetch(endpoint + '/' + block.dataset.lessonText, {
             method: 'PUT',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({text: input.value})
+            body: JSON.stringify({text, runs})
           });
           if (!response.ok) throw new Error('Save failed');
           const saved = await response.json();
