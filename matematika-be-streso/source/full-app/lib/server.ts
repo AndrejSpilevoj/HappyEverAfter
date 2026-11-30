@@ -1,3 +1,4 @@
+import { renderLockedLesson } from './locked-lesson';
 import { activeLessonPaths, lessonByPath, setLessonPublication } from './lesson-publication';
 import { renderCatalog } from './lesson-catalog';
 import { topics } from './lesson-offers';
@@ -170,6 +171,11 @@ export async function lessonAccessStatus(req: Request, path: string) {
  return lessonByPath.get(path)?.free ? 200 : 403;
 }
 
+export async function lockedLesson(req: Request, path: string) {
+ const response = renderLockedLesson(path);
+ return req.method === 'HEAD' ? new Response(null,response) : response;
+}
+
 export async function lessonCatalog(req: Request, route: string) {
  const isTeacher = (await actor(req))?.role === 'teacher';
  const [active, purchased] = await Promise.all([activeLessonPaths(db()), purchasedLessonPaths(req, db())]);
@@ -271,14 +277,16 @@ export async function api(req:Request,path:string[]):Promise<Response>{
  }
  if(path[0]==='laipsniu-pamoka' && method==='GET' && path.length===2){
   const status = await lessonAccessStatus(req, '/api/'+key);
-  if(status!==200)fail('Šiai pamokai reikia prieigos.',status);
+  if(status===403)return lockedLesson(req,'/api/'+key);
+  if(status!==200)fail('Pamoka nerasta.',status);
   const slug=path[1];
   if(!Object.hasOwn(powersLessons,slug))fail('Pamoka nerasta.',404);
   return new Response(renderPowersLesson(slug as keyof typeof powersLessons),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'}});
  }
  if(path[0]==='aibiu-pamoka' && method==='GET' && path.length===2){
   const status = await lessonAccessStatus(req, '/api/'+key);
-  if(status!==200)fail('Šiai pamokai reikia prieigos.',status);
+  if(status===403)return lockedLesson(req,'/api/'+key);
+  if(status!==200)fail('Pamoka nerasta.',status);
   const slug=path[1];
   if(!Object.hasOwn(numberSetLessons,slug))fail('Pamoka nerasta.',404);
   return new Response(numberSetLessons[slug as keyof typeof numberSetLessons],{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'}});

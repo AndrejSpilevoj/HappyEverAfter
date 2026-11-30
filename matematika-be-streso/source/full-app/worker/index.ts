@@ -1,5 +1,5 @@
 import { catalogLessonPath } from '../lib/lesson-payments';
-import { lessonAccessStatus, lessonCatalog } from '../lib/server';
+import { lessonAccessStatus, lessonCatalog, lockedLesson } from '../lib/server';
 import { catalogRoute } from '../lib/lesson-catalog';
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
@@ -42,6 +42,10 @@ const worker = {
     const path = catalogLessonPath(pathname);
     if (path && !pathname.startsWith('/api/')) {
       const status = await lessonAccessStatus(request, path);
+      if (status === 403 && (request.method === 'GET' || request.method === 'HEAD') &&
+          !decodeURIComponent(pathname).replace(/\/+$/, '').endsWith('.js')) {
+        return lockedLesson(request,path);
+      }
       if (status !== 200) return new Response(
         status === 404 ? 'Pamoka nerasta.' : 'Šiai pamokai reikia prieigos. Atverkite /prieiga ir įveskite kodą.',
         { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store" } },

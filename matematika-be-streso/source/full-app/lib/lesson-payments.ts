@@ -170,11 +170,15 @@ export async function lessonWebhook(
 }
 
 export async function redeemLessonCode(req: Request, db: D1Database, deliver: (notification:Notification)=>Promise<boolean>) {
-  const payload = await req.json().catch(() => null) as { code?: unknown; target?: unknown } | null;
+  const payload = await req.json().catch(() => null) as { code?: unknown; target?: unknown; lesson?: unknown } | null;
   const code = typeof payload?.code === 'string' ? payload.code.trim().toUpperCase() : '';
   if (!/^[A-F0-9]{32}$/.test(code)) return reply({ error: 'Patikrinkite prieigos kodą.' }, 400);
   const live = (runtimeEnv as {LESSON_LIVE_ENABLED?:string}).LESSON_LIVE_ENABLED === 'true';
-  const unbound = await redeemAccessCode(db,code,payload?.target,live,expiry,deliver);
+  const lesson = payload?.lesson;
+  if (lesson !== undefined && (typeof lesson !== 'string' || !lessonByPath.has(lesson))) {
+    return reply({error:'Pamoka nerasta.'},404);
+  }
+  const unbound = await redeemAccessCode(db,code,payload?.target,live,expiry,deliver,lesson);
   if (unbound) return unbound;
   const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code))),
     value => value.toString(16).padStart(2, '0')).join('');
@@ -187,8 +191,13 @@ export async function redeemLessonCode(req: Request, db: D1Database, deliver: (n
   }
   const headers = new Headers({ 'Cache-Control': 'no-store' });
   const remaining = Math.max(0, Math.floor((order.expires_at - Date.now()) / 1000));
-  headers.append('Set-Cookie', `math_lesson_${order.id.replace(/^live_/, '')}=${code}; Path=/; Max-Age=${remaining}; Secure; HttpOnly; SameSite=Lax`);
-  return Response.json({ destination: offer.destination }, { headers });
+  const cookie = `math_lesson_${order.id.replace(/^live_/, '')}=${code}`;
+  if (lesson) {
+    const access = await purchasedLessonPaths(new Request(origin,{headers:{Cookie:cookie}}),db,live);
+    if (!access.includes(lesson)) return reply({error:'Šis kodas nesuteikia prieigos prie šios pamokos.'},409);
+  }
+  headers.append('Set-Cookie', `${cookie}; Path=/; Max-Age=${remaining}; Secure; HttpOnly; SameSite=Lax`);
+  return Response.json({ destination: lesson ?? offer.destination }, { headers });
 }
 
 export async function purchasedLessonPaths(req: Request, db: D1Database, live = (runtimeEnv as { LESSON_LIVE_ENABLED?: string }).LESSON_LIVE_ENABLED === 'true'): Promise<string[]> {

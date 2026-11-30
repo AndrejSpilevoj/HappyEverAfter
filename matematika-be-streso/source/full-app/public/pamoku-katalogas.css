@@ -102,3 +102,23 @@ label{display:block}input{max-width:100%;padding:8px;border:1px solid #a9bdcf;bo
 .code-redeem .action{display:block}
 @media(max-width:750px){.code-checkout{grid-template-columns:1fr}}
 @media(max-width:400px){.code-option{gap:7px;padding-inline:10px}}
+
+.locked-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+.locked-unlock{margin-top:12px}
+.locked-unlock label{font-weight:650;margin-bottom:6px}
+.locked-actions{display:flex;gap:8px;flex-wrap:wrap}
+.locked-actions input{min-width:0;flex:1 1 155px}
+.locked-unlock .secondary{margin-top:10px}
+.locked-actions .action,#lesson-self-check .action{border:0;font:inherit;cursor:pointer;min-height:44px}
+.locked-fade{display:grid;gap:11px;padding:12px 4px 4px}
+.locked-fade i{height:7px;border-radius:20px;background:#455e75;width:92%;opacity:.36;filter:blur(2px)}
+.locked-fade i:nth-child(2){width:82%;opacity:.27;filter:blur(3px)}
+.locked-fade i:nth-child(3){width:88%;opacity:.18;filter:blur(4px)}
+.locked-fade i:nth-child(4){width:62%;opacity:.12;filter:blur(5px)}
+#lesson-self-check{display:grid;gap:8px}
+#lesson-self-check label{display:grid;grid-template-columns:minmax(0,1fr) 90px;align-items:center;gap:8px}
+#lesson-self-check input[aria-invalid=true]{border-color:#a84133}
+.locked-message{margin:8px 0 0}
+.locked-message:empty{display:none}
+.locked-message[data-passed=true]{color:#185d38;font-weight:650}
+@media(max-width:720px){.locked-grid{grid-template-columns:1fr}}

@@ -24,7 +24,7 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
   const status = (items: {path: string}[]) => teacher
     ? `${count(items)} iš ${items.length} paskelbta`
     : `Pamokų su testais: ${items.filter(lesson => visible(lesson.path)).length}`;
-  const listLessons = (group: (typeof topics)[number]) => `<ul class="lessons">${group.lessons.map((lesson, index) => {
+  const listLessons = (group: (typeof topics)[number]) => `<ul class="lessons">${group.lessons.map((lesson) => {
     if (!visible(lesson.path)) return '';
     const path = escape(lesson.path);
     const published = active.has(lesson.path);
@@ -34,7 +34,7 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
          <button class="action secondary" type="button" data-publication-path="${path}" aria-pressed="${published}">${published ? 'Paslėpti' : 'Paskelbti'}</button>`
       : lesson.free || purchased.has(lesson.path)
         ? `<a class="action free" href="${path}">Atidaryti pamoką</a>`
-        : `<a class="action secondary" href="/prieiga?tema=${group.id}&amp;pamoka=${index + 1}">1 € · 72 val.</a>`;
+        : `<a class="action secondary" href="${path}">Peržiūrėti pamoką</a>`;
     return `<li><span>${escape(lesson.title)}</span><span class="lesson-actions">${action}</span></li>`;
   }).join('')}</ul>`;
   const topicCards = (grade: number) => listed.filter(topic => topic.grade === grade).map(topic => {

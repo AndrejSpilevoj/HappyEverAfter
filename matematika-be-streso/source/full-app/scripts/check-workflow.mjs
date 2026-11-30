@@ -256,12 +256,15 @@ assert.equal(notifications.length,1);
 assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM lesson_access_codes').get().count,4);
 const [firstCode,secondCode,topicCode] = notifications[0].body.match(/[A-F0-9]{32}/g);
 assert.notEqual(firstCode,secondCode);
-const redeemCode = (code,target) => redeemLessonCode(new Request(origin+'/api/lesson-payments/redeem',{
-  method:'POST',body:JSON.stringify({code,target}),
+const redeemCode = (code,target,lesson) => redeemLessonCode(new Request(origin+'/api/lesson-payments/redeem',{
+  method:'POST',body:JSON.stringify({code,target,lesson}),
 }),globalThis.__checkWorkerEnv.DB,send);
 assert.deepEqual((await (await redeemCode(firstCode)).json()).choices.map(choice=>choice.id),['saknu-2']);
 assert.equal((await redeemCode(firstCode,'saknu-1')).status,409);
-const activated = await redeemCode(firstCode,'saknu-2');
+assert.deepEqual((await (await redeemCode(firstCode,undefined,unpublishedLesson)).json()).choices.map(choice=>choice.id),['saknu-2']);
+assert.deepEqual((await (await redeemCode(firstCode,undefined,paidLesson)).json()).choices,[]);
+assert.equal((await redeemCode(firstCode,'saknu-2',paidLesson)).status,409);
+const activated = await redeemCode(firstCode,'saknu-2',unpublishedLesson);
 assert.equal(activated.status,200);
 assert.equal((await activated.json()).destination,unpublishedLesson);
 assert.match(notifications[1].body,/Kubinė šaknis/);
@@ -271,8 +274,31 @@ assert.equal(await lessonAccessStatus(requestFor(paidLesson,{cookie:activatedCoo
 assert.equal((await redeemCode(firstCode,'saknu-1')).status,409);
 assert.equal((await redeemCode(firstCode)).status,200);
 assert.equal(notifications.length,2);
-assert.equal((await redeemCode(topicCode,'saknu')).status,200);
+const topicActivation = await redeemCode(topicCode,'saknu',unpublishedLesson);
+assert.equal(topicActivation.status,200);
+assert.equal((await topicActivation.json()).destination,unpublishedLesson);
 await data(publicationRoute,'PUT',{path:unpublishedLesson,active:false},owner);
 assert.equal(await lessonAccessStatus(requestFor(unpublishedLesson,{cookie:activatedCookie}),unpublishedLesson),200);
 assert.equal((await redeemCode(secondCode,'saknu-2')).status,409);
 console.log('PASS: mixed code checkout, Stripe signature and amount, replay-safe issuance, activation email, permanent code binding and paid access.');
+
+const {topics:lessonTopics} = await import('../lib/lesson-offers.ts');
+const {renderLockedLesson} = await import('../lib/locked-lesson.ts');
+for (const lesson of lessonTopics.flatMap(topic=>topic.lessons).filter(lesson=>!lesson.free)) {
+  const preview = renderLockedLesson(lesson.path);
+  assert.equal(preview.status,200,lesson.path);
+  assert.equal(preview.headers.get('cache-control'),'private, no-store');
+  const content = await preview.text();
+  assert.equal([...content.matchAll(/data-answer="/g)].length,5,lesson.path);
+  assert.equal([...content.matchAll(/<p>.*?<\/p>/g)].length,3,lesson.path);
+  assert.doesNotMatch(content,/id="questions"|data-lesson-text|temu-testas|solution/);
+}
+await data(publicationRoute,'PUT',{path:'/api/aibiu-pamoka/skaiciu-aibes',active:true},owner);
+const locked = await call('aibiu-pamoka/skaiciu-aibes');
+assert.match(await locked.text(),/Įveskite kodą/);
+const full = await call('aibiu-pamoka/skaiciu-aibes','GET',null,owner);
+assert.match(await full.text(),/id="questions"/);
+const listing = await show('/aibiu-tema');
+assert.match(await listing.clone().text(),/href="\/api\/aibiu-pamoka\/skaiciu-aibes">Peržiūrėti pamoką/);
+assert.doesNotMatch(await listing.text(),/1 € · 72 val/);
+console.log('PASS: each paid lesson has two sample passages and five self-check tasks. Private content and preview stay on separate response paths.');

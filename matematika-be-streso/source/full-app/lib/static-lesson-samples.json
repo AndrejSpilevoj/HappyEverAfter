@@ -1,0 +1,254 @@
+{
+  "dauginamasis-ir-posaknis": {
+    "lines": [
+      "Kaip iškelti dauginamąjį prieš šaknies ženklą?",
+      "Kvadratas sudėtas iš keturių plytelių, kurių kiekvienos plotas 3 cm². Kaip jo kraštinę užrašytum dviem būdais?"
+    ],
+    "tasks": [
+      [
+        "√18 = □√2",
+        "3"
+      ],
+      [
+        "∛16 = □∛2",
+        "2"
+      ],
+      [
+        "∛(−128) = □∛2",
+        "−4"
+      ],
+      [
+        "3√2 = √□",
+        "18"
+      ],
+      [
+        "−2√2 = −√□",
+        "8"
+      ]
+    ]
+  },
+  "iracionalieji-skaiciai": {
+    "lines": [
+      "Kur skaičių tiesėje yra √6?",
+      "Įsivaizduok, kad pažymėjai 2 ir 3. Kurioje šios atkarpos pusėje dėtum tašką √6?"
+    ],
+    "tasks": [
+      [
+        "Ar √11 yra racionalusis skaičius? (Taip arba ne)",
+        "ne"
+      ],
+      [
+        "Ar ∛(−27) yra iracionalusis skaičius? (Taip arba ne)",
+        "ne"
+      ],
+      [
+        "□ < √10 < 4. Įrašyk gretimą sveikąjį skaičių.",
+        "3"
+      ],
+      [
+        "□ < −√12 < −3. Įrašyk gretimą sveikąjį skaičių.",
+        "−4"
+      ],
+      [
+        "3 < ∛34 < □. Įrašyk gretimą sveikąjį skaičių.",
+        "4"
+      ]
+    ]
+  },
+  "kubine-saknis": {
+    "lines": [
+      "Kaip iš tūrio rasti kubo briauną?",
+      "Sudėk kubą iš trijų tokių sluoksnių. Kiek mažų kubelių bus palei vieną briauną? Kiek jų bus iš viso?"
+    ],
+    "tasks": [
+      [
+        "∛64 = □",
+        "4"
+      ],
+      [
+        "∛(−27) = □",
+        "−3"
+      ],
+      [
+        "∛0,027 = □",
+        "0,3"
+      ],
+      [
+        "∛(−8/27) = □",
+        "-2/3"
+      ],
+      [
+        "∛□ = −6",
+        "−216"
+      ]
+    ]
+  },
+  "kvadratine-saknis": {
+    "lines": [
+      "Kvadratinė šaknis iš skaičiaus yra neneigiamas skaičius, kurio kvadratas lygus tam skaičiui.",
+      "Pavyzdžiui, √25 = 5, nes 5² = 25."
+    ],
+    "tasks": [
+      [
+        "√36 =",
+        "6"
+      ],
+      [
+        "√81 =",
+        "9"
+      ],
+      [
+        "√0 =",
+        "0"
+      ],
+      [
+        "√144 =",
+        "12"
+      ],
+      [
+        "√49 + √16 =",
+        "11"
+      ]
+    ]
+  },
+  "raidiniai-reiskiniai-su-saknimis": {
+    "lines": [
+      "Ką galima apskaičiuoti nežinant x reikšmės?",
+      "Dvi vienodo ilgio juostelės sudėtos galais. Kiekvienos ilgis yra 3√x. Kaip užrašytum bendrą ilgį, kai x ≥ 0?"
+    ],
+    "tasks": [
+      [
+        "3√x + 4√x = □√x, kai x ≥ 0.",
+        "7"
+      ],
+      [
+        "2∛y − 4∛y = □∛y",
+        "−2"
+      ],
+      [
+        "√(9x) − √(4x) = □√x, kai x ≥ 0.",
+        "1"
+      ],
+      [
+        "∛(−27y) + 4∛y = □∛y",
+        "1"
+      ],
+      [
+        "3√x · 2√x = □x, kai x ≥ 0.",
+        "6"
+      ]
+    ]
+  },
+  "saknis-is-sandaugos": {
+    "lines": [
+      "Kaip šaknį iš sandaugos ištraukti dalimis?",
+      "Kvadratas sudėtas iš keturių vienodų kvadratinių plytelių. Vienos plytelės plotas 9 cm². Koks viso kvadrato kraštinės ilgis?"
+    ],
+    "tasks": [
+      [
+        "√(9 · 16) = □",
+        "12"
+      ],
+      [
+        "√(0,09 · 400) = □",
+        "6"
+      ],
+      [
+        "√2 · √18 = □",
+        "6"
+      ],
+      [
+        "∛(−27 · 8) = □",
+        "−6"
+      ],
+      [
+        "∛2 · ∛108 = □",
+        "6"
+      ]
+    ]
+  },
+  "saknis-is-trupmenos": {
+    "lines": [
+      "Kaip ištraukti šaknį iš trupmenos?",
+      "Kvadratas padalytas į 25 vienodus langelius. Nuspalvintas kvadratas užima 9 langelius. Kokią didžiojo kvadrato kraštinės dalį sudaro mažojo kraštinė?"
+    ],
+    "tasks": [
+      [
+        "√(9/36) = □",
+        "3/6"
+      ],
+      [
+        "∛(−8/64) = □",
+        "-2/4"
+      ],
+      [
+        "√(2/16) = √2/□",
+        "4"
+      ],
+      [
+        "∛(2/27) = ∛2/□",
+        "3"
+      ],
+      [
+        "√8 / √2 = □",
+        "2"
+      ]
+    ]
+  },
+  "saknu-palyginimas": {
+    "lines": [
+      "Kuri šaknis skaičių tiesėje yra dešiniau?",
+      "Du taškai yra į kairę nuo nulio. Vienas nuo nulio nutolęs per √2, kitas – per √8. Kuris žymi didesnį skaičių?"
+    ],
+    "tasks": [
+      [
+        "√3 □ √2. Įrašyk <, > arba =.",
+        ">"
+      ],
+      [
+        "−√12 □ −√11. Įrašyk <, > arba =.",
+        "<"
+      ],
+      [
+        "∛(−5) □ −∛5. Įrašyk <, > arba =.",
+        "="
+      ],
+      [
+        "∛(−13) □ ∛(−15). Įrašyk <, > arba =.",
+        ">"
+      ],
+      [
+        "√6 □ 2. Įrašyk <, > arba =.",
+        ">"
+      ]
+    ]
+  },
+  "skaitiniai-reiskiniai-su-saknimis": {
+    "lines": [
+      "Kaip supaprastinti reiškinį su skirtingais pošakniais?",
+      "Ant vienos kortelės parašyta √75, ant kitos – 2√3. Pabandyk abi reikšmes išreikšti tuo pačiu vienetu – šaknimi √3. Kokia jų suma?"
+    ],
+    "tasks": [
+      [
+        "√18 + 2√2 = □√2",
+        "5"
+      ],
+      [
+        "2√2 − √32 = □√2",
+        "−2"
+      ],
+      [
+        "∛54 + ∛(−16) = □∛2",
+        "1"
+      ],
+      [
+        "√18 − √8 + √32 = □√2",
+        "5"
+      ],
+      [
+        "(3√2 − √8) · √2 = □",
+        "2"
+      ]
+    ]
+  }
+}

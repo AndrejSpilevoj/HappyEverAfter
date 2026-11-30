@@ -87,21 +87,30 @@ export async function sendCodeOrder(
   return codeReply({error:'Order email has not been sent.'},503);
 }
 
-type Code = { id:string; kind:Kind; recipient:string; target:string|null; expires:number|null };
+type Code = { id:string; kind:Kind; recipient:string; target:string|null; expires:number|null; paths:string|null };
 export async function redeemAccessCode(
   db:D1Database, code:string, selected:unknown, live:boolean,
-  expiry:(kind:string,stamp:number)=>number, deliver:(notification:CodeNotification)=>Promise<boolean>,
+  expiry:(kind:string,stamp:number)=>number, deliver:(notification:CodeNotification)=>Promise<boolean>, lesson?:string,
 ) {
   await ensureAccessCodes(db);
   const hash = await codeHash(code);
-  const row = await db.prepare(`SELECT c.id,c.kind,c.recipient,c.target,c.expires FROM lesson_access_codes c
+  const row = await db.prepare(`SELECT c.id,c.kind,c.recipient,c.target,c.expires,c.paths FROM lesson_access_codes c
     JOIN lesson_orders o ON o.id=c.order_id WHERE c.hash=? AND substr(o.session_id,1,8)=?`)
     .bind(hash,live?'cs_live_':'cs_test_').first<Code>();
   if (!row) return;
   const now = Date.now();
   if (row.expires !== null && row.expires <= now) return codeReply({error:'Kodo galiojimas baigėsi.'},404);
+  if (lesson && row.target && !(JSON.parse(row.paths ?? '[]') as string[]).includes(lesson)) {
+    return codeReply({error:'Šis kodas nesuteikia prieigos prie šios pamokos.'},409);
+  }
   if (!row.target && typeof selected !== 'string') {
-    return codeReply({kind:row.kind, choices:targets(row.kind,await activeLessonPaths(db))});
+    const active = await activeLessonPaths(db);
+    const choices = targets(row.kind,active).filter(choice => {
+      if (!lesson) return true;
+      const offer = findOffer(row.kind,choice.id);
+      return offer && checkoutPaths(offer,active).includes(lesson);
+    });
+    return codeReply({kind:row.kind,choices});
   }
   const offer = findOffer(row.kind,row.target ?? selected);
   if (!offer) return codeReply({error:'Nepavyko rasti pasirinkimo.'},400);
@@ -113,7 +122,7 @@ export async function redeemAccessCode(
     const active = await activeLessonPaths(db);
     const target = targets(row.kind,active).find(item => item.id === offer.id);
     const paths = checkoutPaths(offer,active);
-    if (!target || !paths.length) return codeReply({error:'Šis pasirinkimas šiuo metu nepasiekiamas.'},409);
+    if (!target || !paths.length || (lesson && !paths.includes(lesson))) return codeReply({error:'Šis pasirinkimas šiuo metu nepasiekiamas.'},409);
     const notification = 'access-activated-'+row.id;
     const date = new Intl.DateTimeFormat('lt-LT',{dateStyle:'long',timeStyle:'short',timeZone:'Europe/Vilnius'}).format(ends);
     await db.batch([
@@ -134,7 +143,7 @@ export async function redeemAccessCode(
     .bind('access-activated-'+row.id).first<CodeNotification>();
   if (notification) await deliver(notification);
   const remaining = Math.max(0,Math.floor((ends-now)/1000));
-  return codeReply({destination:offer.destination},200,{
+  return codeReply({destination:lesson ?? offer.destination},200,{
     'Set-Cookie':`math_lesson_${row.id}=${code}; Path=/; Max-Age=${remaining}; Secure; HttpOnly; SameSite=Lax`,
   });
 }
