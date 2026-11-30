@@ -358,11 +358,13 @@
     controls.className = 'lesson-edit-controls';
     const edit = document.createElement('button');
     edit.type = 'button';
-    edit.textContent = '✎ Redaguoti';
+    const isSummary = block.tagName === 'SUMMARY';
+    edit.textContent = isSummary ? 'Redaguoti išskleidžiamą antraštę' : '✎ Redaguoti';
     controls.append(edit);
 
-    // Keep the control outside the summary so it does not toggle the disclosure.
-    imageList(block).before(controls);
+    // Keep the heading editor beside the disclosure, outside its clickable label.
+    if (isSummary) block.parentElement.before(controls);
+    else imageList(block).before(controls);
     addImageEditor(block, controls);
 
     edit.onclick = () => {
