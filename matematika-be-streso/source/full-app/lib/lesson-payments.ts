@@ -1,5 +1,6 @@
 import { env as runtimeEnv } from 'cloudflare:workers';
 import { findOffer, topics } from './lesson-offers';
+import { activeLessonPaths, checkoutPaths, ensureLessonPublication, lessonByPath } from './lesson-publication';
 import { createLessonCheckout, verifyLessonWebhook } from './lesson-stripe';
 
 type PaymentEnv = {
@@ -67,19 +68,22 @@ export async function lessonCheckout(req: Request, db: D1Database, env: PaymentE
   if ((input !== undefined && typeof input !== 'string') || (studentEmail && !validStudentEmail(studentEmail))) {
     return reply({ error: 'Patikrinkite mokinio el. pašto adresą.' }, 400);
   }
+  const paths = checkoutPaths(offer, await activeLessonPaths(db));
+  if (!paths.length) return reply({ error: 'Šis pasiūlymas šiuo metu nepasiekiamas.' }, 409);
   const order = (live ? 'live_' : '') + crypto.randomUUID();
   const insertOrder = db.prepare('INSERT INTO lesson_orders (id, kind, offer_id, cents) VALUES (?, ?, ?, ?)')
     .bind(order, offer.kind, offer.id, offer.cents);
+  const statements = [
+    insertOrder,
+    db.prepare('INSERT INTO lesson_order_publication (order_id, paths) VALUES (?, ?)')
+      .bind(order, JSON.stringify(paths)),
+  ];
   if (studentEmail) {
     await ensureStudentRecipients(db);
-    await db.batch([
-      insertOrder,
-      db.prepare('INSERT INTO lesson_order_student_recipients (order_id, email) VALUES (?, ?)')
-        .bind(order, studentEmail),
-    ]);
-  } else {
-    await insertOrder.run();
+    statements.push(db.prepare('INSERT INTO lesson_order_student_recipients (order_id, email) VALUES (?, ?)')
+      .bind(order, studentEmail));
   }
+  await db.batch(statements);
   const url = await createLessonCheckout(key, offer, origin, order, live);
   return reply({ url });
 }
@@ -176,12 +180,17 @@ export async function purchasedLessonPaths(req: Request, db: D1Database, live = 
   const hashes = await Promise.all([...new Set(codes)].slice(0, 40).map(async code =>
     Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code))),
       value => value.toString(16).padStart(2, '0')).join('')));
+  await ensureLessonPublication(db);
   const placeholders = hashes.map(() => '?').join(',');
   const { results } = await db.prepare(
-    `SELECT kind, offer_id FROM lesson_orders WHERE expires_at>? AND substr(session_id, 1, 8) = ? AND code_hash IN (${placeholders})`,
-  ).bind(Date.now(), live ? 'cs_live_' : 'cs_test_', ...hashes).all<{ kind: string; offer_id: string }>();
+    `SELECT o.kind, o.offer_id, p.paths FROM lesson_orders o LEFT JOIN lesson_order_publication p ON p.order_id=o.id WHERE o.expires_at>? AND substr(o.session_id, 1, 8) = ? AND o.code_hash IN (${placeholders})`,
+  ).bind(Date.now(), live ? 'cs_live_' : 'cs_test_', ...hashes).all<{ kind: string; offer_id: string; paths: string | null }>();
   const paths = new Set<string>();
   for (const order of results) {
+    if (order.paths !== null) {
+      for (const path of JSON.parse(order.paths) as string[]) paths.add(path);
+      continue;
+    }
     if (order.kind === 'lesson' || order.kind === 'lessons') {
       const offer = findOffer(order.kind, order.offer_id);
       if (offer?.kind === 'lessons') {
@@ -199,9 +208,9 @@ export async function purchasedLessonPaths(req: Request, db: D1Database, live = 
   return [...paths];
 }
 
-export function protectedLessonPath(pathname: string): string | undefined {
+export function catalogLessonPath(pathname: string): string | undefined {
   let path: string;
   try { path = decodeURIComponent(pathname); } catch { return; }
   path = path.replace(/\/+$/, '').replace(/(?:\/index\.html|\.html|\.js)$/, '');
-  return topics.some(topic => topic.lessons.some(lesson => lesson.path === path && !lesson.free)) ? path : undefined;
+  return lessonByPath.has(path) ? path : undefined;
 }

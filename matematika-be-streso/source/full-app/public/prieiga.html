@@ -2,7 +2,7 @@
 <html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Pamokų prieiga · Matematika be streso</title><link rel="stylesheet" href="/pamoku-katalogas.css"></head>
 <body><header><nav aria-label="Pagrindinė navigacija"><a href="/" class="brand"><img src="/logo.webp" alt="Matematika be streso"></a><a href="/pamokos.html">Pamokos ir testai</a><a class="action secondary" href="/prieiga.html#kodas">Įvesti kodą</a></nav></header><main><a href="/pamokos">← Visos temos</a><h1>Pamokų prieiga</h1><section class="card plans">
 <form id="purchase">
-  <fieldset id="grade-choice">
+  <fieldset id="grade-choice" hidden>
     <legend>Pasirink klasę</legend>
     <div class="purchase-grades">
       <label><input type="radio" name="grade" value="7" required> 7 klasė</label>
@@ -22,6 +22,6 @@
       <button class="action" id="checkout" type="submit" disabled>Bandomasis mokėjimas</button>
     </div>
   </div>
-  <p class="notice" id="checkout-status" role="status">Apmokėjimas dar ruošiamas.</p>
+  <p class="notice" id="checkout-status" role="status">Įkeliamos pamokos…</p>
 </form>
 </section><section id="kodas" class="card"><h2>Turite prieigos kodą?</h2><form id="redeem"><label for="code">Prieigos kodas</label><input id="code" required maxlength="32" autocomplete="off"><button class="action" type="submit">Atidaryti</button><p id="redeem-status" role="status"></p></form></section><script src="/pamoku-prieiga.js" defer></script></main></body></html>

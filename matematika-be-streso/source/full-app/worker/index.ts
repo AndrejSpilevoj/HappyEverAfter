@@ -1,5 +1,6 @@
-import { protectedLessonPath } from '../lib/lesson-payments';
-import { canOpenPurchasedLesson } from '../lib/server';
+import { catalogLessonPath } from '../lib/lesson-payments';
+import { lessonAccessStatus, lessonCatalog } from '../lib/server';
+import { catalogRoute } from '../lib/lesson-catalog';
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
 import type { ConnectorBinding } from "../lib/connector-contract.mjs";
@@ -32,14 +33,19 @@ const worker = {
         return Response.redirect(new URL("/", request.url).href, 302);
       }
     }
-    const payments = env as Cloudflare.Env & { LESSON_SANDBOX_ENABLED?: string; LESSON_LIVE_ENABLED?: string };
-    const path = payments.LESSON_LIVE_ENABLED === 'true' || payments.LESSON_SANDBOX_ENABLED === 'true'
-      ? protectedLessonPath(new URL(request.url).pathname)
-      : undefined;
-    if (path && !await canOpenPurchasedLesson(request, path)) {
-      return new Response("Šiai pamokai reikia prieigos. Atverkite /prieiga ir įveskite kodą.", {
-        status: 403, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store" },
-      });
+    const pathname = new URL(request.url).pathname;
+    const route = catalogRoute(pathname);
+    if (route && (request.method === 'GET' || request.method === 'HEAD')) {
+      const response = await lessonCatalog(request, route);
+      return request.method === 'HEAD' ? new Response(null, response) : response;
+    }
+    const path = catalogLessonPath(pathname);
+    if (path && !pathname.startsWith('/api/')) {
+      const status = await lessonAccessStatus(request, path);
+      if (status !== 200) return new Response(
+        status === 404 ? 'Pamoka nerasta.' : 'Šiai pamokai reikia prieigos. Atverkite /prieiga ir įveskite kodą.',
+        { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store" } },
+      );
     }
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and

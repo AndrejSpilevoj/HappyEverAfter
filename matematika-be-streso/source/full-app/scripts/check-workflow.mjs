@@ -116,3 +116,94 @@ sqlite.exec('DELETE FROM auth_attempts');
 for(let n=0;n<12;n++)await call('login','POST',{username:'rate.test',password:'incorrect'},{'cf-connecting-ip':'192.0.2.'+n},401);
 await call('login','POST',{username:'rate.test',password:'incorrect'},{'cf-connecting-ip':'192.0.2.99'},429);
 console.log('PASS: manual usernames/passwords, owner password bootstrap/change, salted password hashes, old-session revocation, throttling, 1/2-point new threads, free follow-ups and cycle rollover.');
+
+// Publication is separate from lesson content and historical purchases.
+const publicationRoute = 'lesson-publication';
+const freeLesson = '/bandymai/saknys';
+const paidLesson = '/bandymai/kvadratine-saknis';
+const unpublishedLesson = '/bandymai/kubine-saknis';
+const {hash, lessonAccessStatus, lessonCatalog} = await import('../lib/server.ts');
+const {lessonCheckout} = await import('../lib/lesson-payments.ts');
+const {catalogRoute} = await import('../lib/lesson-catalog.ts');
+const {catalogLessonPath} = await import('../lib/lesson-payments.ts');
+const requestFor = (path, headers) => new Request(origin + path, {headers});
+const show = (path, headers) => lessonCatalog(requestFor(path, headers), catalogRoute(path));
+const publicationMigration = readFileSync('drizzle/0005_lesson_publication.sql','utf8');
+sqlite.exec('DROP TABLE lesson_order_publication; DROP TABLE lesson_publication;');
+const legacyCode = 'A'.repeat(32);
+sqlite.prepare('INSERT INTO lesson_orders VALUES (?,?,?,?,?,?,?)').run(
+  '00000000-0000-4000-8000-000000000001', 'topic', 'saknu', 500,
+  'cs_test_legacy', await hash(legacyCode), Date.now() + 60_000,
+);
+sqlite.exec(publicationMigration);
+assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM lesson_publication').get().count, 0);
+assert.deepEqual(await data(publicationRoute + '/booking'), {topics: []});
+assert.equal((await show('/saknu-tema.html')).status, 404);
+assert.doesNotMatch(await (await show('/pamokos.html')).text(), /saknu-tema/);
+assert.match(await (await show('/saknu-tema', owner)).text(), /Nepaskelbta/);
+assert.equal(catalogLessonPath(freeLesson+'.html'), freeLesson);
+assert.equal(catalogLessonPath(freeLesson+'/index.html'), freeLesson);
+assert.equal(catalogLessonPath(freeLesson+'.js'), freeLesson);
+assert.equal(await lessonAccessStatus(requestFor(freeLesson), freeLesson), 404);
+assert.equal(await lessonAccessStatus(requestFor(freeLesson, owner), freeLesson), 200);
+await call('aibiu-pamoka/skaiciu-aibes','GET',null,{},404);
+await call('aibiu-pamoka/skaiciu-aibes','GET',null,owner);
+await call('lesson-text/saknys','GET',null,{},404);
+assert.deepEqual((await data('lesson-text/saknys','GET',null,owner)).publication, {path:freeLesson,active:false});
+await call(publicationRoute,'PUT',{path:freeLesson,active:true},pupil,403);
+await call(publicationRoute,'PUT',{path:freeLesson,active:true},teacher,403);
+await call(publicationRoute,'PUT',{path:'/bad-lesson',active:true},owner,400);
+const legacyCookie = (await call('lesson-payments/redeem','POST',{code:legacyCode})).headers.get('set-cookie').split(';')[0];
+assert.equal(await lessonAccessStatus(requestFor(paidLesson,{cookie:legacyCookie}),paidLesson),200);
+assert.match(await (await show('/saknu-tema',{cookie:legacyCookie})).text(), /Kubinė šaknis/);
+
+const settings = {STRIPE_TEST_SECRET_KEY:'sk_test_fixture',STRIPE_TEST_WEBHOOK_SECRET:'whsec_fixture'};
+const checkoutLesson = (kind,id) => lessonCheckout(new Request(origin+'/api/lesson-payments/checkout',{
+  method:'POST',body:JSON.stringify({kind,id}),
+}),globalThis.__checkWorkerEnv.DB,settings);
+let stripeCalls = 0;
+const originalFetch = globalThis.fetch;
+globalThis.fetch = async (url, options) => {
+  assert.equal(url,'https://api.stripe.com/v1/checkout/sessions');
+  assert.equal(options.method,'POST');
+  stripeCalls++;
+  return Response.json({livemode:false,url:'https://checkout.stripe.com/test'});
+};
+try {
+  for (const [kind,id] of [['lesson','saknu-1'],['lessons','saknu-1,saknu-2'],['topic','saknu'],['grade','8']]) {
+    assert.equal((await checkoutLesson(kind,id)).status,409);
+  }
+  assert.equal(stripeCalls,0);
+  await data(publicationRoute,'PUT',{path:freeLesson,active:true},owner);
+  assert.equal(await lessonAccessStatus(requestFor(freeLesson),freeLesson),200);
+  assert.deepEqual(await data(publicationRoute+'/booking'),{topics:[]});
+  assert.equal((await checkoutLesson('topic','saknu')).status,409);
+  await data(publicationRoute,'PUT',{path:paidLesson,active:true},owner);
+  sqlite.exec(publicationMigration);
+  assert.equal(await lessonAccessStatus(requestFor(paidLesson),paidLesson),403);
+  const booking = await data(publicationRoute+'/booking');
+  assert.equal(booking.topics.length,1);
+  assert.equal(booking.topics[0].lessons[0],'Kvadratinė šaknis');
+  assert.equal(booking.topics[0].lessons[1],null);
+  assert.doesNotMatch(await (await show('/saknu-tema')).text(), /Kubinė šaknis/);
+  assert.equal((await checkoutLesson('lessons','saknu-1,saknu-2')).status,409);
+  assert.equal((await checkoutLesson('topic','saknu')).status,200);
+  const snapshot = sqlite.prepare('SELECT order_id,paths FROM lesson_order_publication').get();
+  assert.deepEqual(JSON.parse(snapshot.paths),[paidLesson,freeLesson]);
+  await data(publicationRoute,'PUT',{path:unpublishedLesson,active:true},owner);
+  assert.equal((await checkoutLesson('lessons','saknu-1,saknu-2')).status,200);
+  await data(publicationRoute,'PUT',{path:paidLesson,active:false},owner);
+  assert.equal((await checkoutLesson('lesson','saknu-1')).status,409);
+  assert.equal(await lessonAccessStatus(requestFor(paidLesson),paidLesson),404);
+  assert.equal(await lessonAccessStatus(requestFor(paidLesson,{cookie:legacyCookie}),paidLesson),200);
+  const newCode = 'B'.repeat(32);
+  sqlite.prepare('UPDATE lesson_orders SET session_id=?,code_hash=?,expires_at=? WHERE id=?')
+    .run('cs_test_new',await hash(newCode),Date.now()+60_000,snapshot.order_id);
+  const newCookie = (await call('lesson-payments/redeem','POST',{code:newCode})).headers.get('set-cookie').split(';')[0];
+  assert.equal(await lessonAccessStatus(requestFor(paidLesson,{cookie:newCookie}),paidLesson),200);
+  assert.equal(await lessonAccessStatus(requestFor(unpublishedLesson,{cookie:newCookie}),unpublishedLesson),403);
+  assert.equal(stripeCalls,2);
+} finally {
+  globalThis.fetch = originalFetch;
+}
+console.log('PASS: lesson publication migration, teacher authorization and preview, public visibility, checkout filtering, and legacy and new paid access.');

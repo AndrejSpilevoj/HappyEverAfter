@@ -71,14 +71,25 @@
     if (!response.ok) throw new Error('Read failed');
     return response.json();
   };
-  read(endpoint).then(({blocks: saved}) => {
+  read(endpoint).then(async ({blocks: saved, publication}) => {
     for (const block of blocks) {
       const text = saved[block.dataset.lessonText];
       if (typeof text === 'string') render(block, text);
     }
-    return read('/api/me');
-  }).then(({user}) => {
-    if (user?.role === 'teacher') blocks.forEach(addEditor);
+    if (!publication) return;
+    blocks.forEach(addEditor);
+    const {bindPublication} = await import('/lesson-publication.js');
+    const controls = document.createElement('div');
+    controls.className = 'lesson-edit-controls';
+    const status = document.createElement('span');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.dataset.publicationPath = publication.path;
+    const message = document.createElement('p');
+    message.setAttribute('role', 'status');
+    controls.append(status, ' ', button, message);
+    document.querySelector('main h1')?.after(controls);
+    bindPublication(button, status, message, publication.active);
   }).catch(() => {
     // The original lesson stays readable when the API is unavailable.
   });

@@ -1,3 +1,6 @@
+import { activeLessonPaths, lessonByPath, setLessonPublication } from './lesson-publication';
+import { renderCatalog } from './lesson-catalog';
+import { topics } from './lesson-offers';
 import { lessonCheckout, lessonWebhook, redeemLessonCode, purchasedLessonPaths } from './lesson-payments';
 import {powersLessons, renderPowersLesson} from './laipsniu-pamokos';
 import numberSetLessons from './aibiu-pamokos.json';
@@ -160,8 +163,17 @@ const lessonTextBlocks: Record<string, number> = {
   "raidiniai-reiskiniai-su-saknimis": 12
 };
 
-export async function canOpenPurchasedLesson(req: Request, path: string) {
- return (await actor(req))?.role === 'teacher' || (await purchasedLessonPaths(req, db())).includes(path);
+export async function lessonAccessStatus(req: Request, path: string) {
+ if ((await actor(req))?.role === 'teacher' || (await purchasedLessonPaths(req, db())).includes(path)) return 200;
+ const active = await activeLessonPaths(db());
+ if (!active.has(path)) return 404;
+ return lessonByPath.get(path)?.free ? 200 : 403;
+}
+
+export async function lessonCatalog(req: Request, route: string) {
+ const isTeacher = (await actor(req))?.role === 'teacher';
+ const [active, purchased] = await Promise.all([activeLessonPaths(db()), purchasedLessonPaths(req, db())]);
+ return renderCatalog(route, isTeacher, active, new Set(purchased));
 }
 
 export async function api(req:Request,path:string[]):Promise<Response>{
@@ -174,6 +186,21 @@ export async function api(req:Request,path:string[]):Promise<Response>{
  if(!['GET','HEAD'].includes(method)){
   if(req.headers.get('origin')!==url.origin || req.headers.get('sec-fetch-site')==='cross-site')fail('Neteisinga užklausos kilmė.',403);
   if(Number(req.headers.get('content-length')||0)>27*1024*1024)fail('Failai per dideli.',413);
+ }
+ if(key==='lesson-publication' && method==='PUT'){
+  teacher(await actor(req));
+  const data = await req.json().catch(() => null) as {path?: unknown; active?: unknown} | null;
+  if(typeof data?.path!=='string' || !lessonByPath.has(data.path) || typeof data.active!=='boolean')fail('Neteisinga pamoka arba būsena.');
+  const {path: lessonPath, active} = data;
+  await setLessonPublication(db(), lessonPath, active);
+  return json({active});
+ }
+ if(key==='lesson-publication/booking' && method==='GET'){
+  const active = await activeLessonPaths(db());
+  return json({topics: topics.map(topic => ({
+   id: topic.id, name: topic.title, grade: topic.grade,
+   lessons: topic.lessons.map(lesson => !lesson.free && active.has(lesson.path) ? lesson.title : null),
+  })).filter(topic => topic.lessons.some(Boolean))});
  }
  if(key==='lesson-payments/access' && method==='GET')return json({paths:await purchasedLessonPaths(req,db())});
  if(key==='lesson-payments/status' && method==='GET')return json({sandbox:Boolean(e.LESSON_SANDBOX_ENABLED==='true' && e.STRIPE_TEST_SECRET_KEY && e.STRIPE_TEST_WEBHOOK_SECRET && await emailReady())});
@@ -219,8 +246,13 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   if(!Object.hasOwn(lessonTextBlocks,lesson))fail('Pamoka nerasta.',404);
   const setting='lesson_text:'+lesson;
   if(method==='GET' && path.length===2){
+   const lessonPath = ['/bandymai/', '/api/laipsniu-pamoka/', '/api/aibiu-pamoka/'].map(prefix => prefix + lesson).find(candidate => lessonByPath.has(candidate));
+   const status = lessonPath ? await lessonAccessStatus(req, lessonPath) : 404;
+   if(status!==200)fail('Pamoka nepasiekiama.',status);
    const {results}=await db().prepare("SELECT key,value FROM app_settings WHERE key LIKE ?").bind(setting+':%').all<{key:string;value:string}>();
-   return json({blocks:Object.fromEntries(results.map(row=>[row.key.slice(setting.length+1),row.value]))});
+   const publication = (await actor(req))?.role === 'teacher' && lessonPath
+    ? {path: lessonPath, active: (await activeLessonPaths(db())).has(lessonPath)} : undefined;
+   return json({blocks:Object.fromEntries(results.map(row=>[row.key.slice(setting.length+1),row.value])),publication});
   }
   if(method==='PUT' && path.length===3){
    const editor=await actor(req);
@@ -237,19 +269,21 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   }
   fail('Neteisinga užklausa.',405);
  }
- const a=await actor(req);
  if(path[0]==='laipsniu-pamoka' && method==='GET' && path.length===2){
-  if(a?.role!=='teacher' && !(await purchasedLessonPaths(req,db())).includes('/api/'+key))fail('Šiai pamokai reikia prieigos.',403);
+  const status = await lessonAccessStatus(req, '/api/'+key);
+  if(status!==200)fail('Šiai pamokai reikia prieigos.',status);
   const slug=path[1];
   if(!Object.hasOwn(powersLessons,slug))fail('Pamoka nerasta.',404);
   return new Response(renderPowersLesson(slug as keyof typeof powersLessons),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'}});
  }
  if(path[0]==='aibiu-pamoka' && method==='GET' && path.length===2){
-  if(a?.role!=='teacher' && !(await purchasedLessonPaths(req,db())).includes('/api/'+key))fail('Šiai pamokai reikia prieigos.',403);
+  const status = await lessonAccessStatus(req, '/api/'+key);
+  if(status!==200)fail('Šiai pamokai reikia prieigos.',status);
   const slug=path[1];
   if(!Object.hasOwn(numberSetLessons,slug))fail('Pamoka nerasta.',404);
   return new Response(numberSetLessons[slug as keyof typeof numberSetLessons],{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'}});
  }
+ const a=await actor(req);
  if(key==='visitor-stats'&&['GET','POST'].includes(method))return await visitorAnalytics(req,e,a?.role);
  if(key==='me')return json({user:a,emailReady:a?.role==='teacher'?await emailReady():undefined,teacherPasswordReady:a?.role==='teacher'?Boolean(await db().prepare("SELECT 1 FROM app_settings WHERE key='teacher_password'").first()):undefined});
  if(!a)fail('Prisijunk, kad atidarytum savo erdvę.',401);

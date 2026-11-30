@@ -77,8 +77,8 @@ label{display:block}input{max-width:100%;padding:8px;border:1px solid #a9bdcf;bo
 .grade-price{padding-left:12px;border-left:2px solid #bed8e8}.grade-price b{white-space:nowrap}
 @media (min-width:401px) and (max-width:650px){.grades{grid-template-columns:1fr}}
 
-.grade-topics { display: none; }
-.grades:has([href="#7-klase"]:target) ~ #grade-7-topics,
-.grades:has([href="#8-klase"]:target) ~ #grade-8-topics { display: block; }
-.grade-choice:target { background: #e3f4e9; color: #185d38; border-color: #89bb9a; }
-.grade-choice:hover { border-color: #89bb9a; }
+.catalog-grade + .catalog-grade { margin-top: 28px; }
+.lesson-actions { align-items: center; }
+.lesson-actions button { border: 1px solid #a9bdcf; font: inherit; cursor: pointer; }
+.lesson-actions button:disabled { opacity: .65; cursor: wait; }
+#publication-message:empty { display: none; }
