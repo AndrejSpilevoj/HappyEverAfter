@@ -164,6 +164,22 @@ const lessonTextBlocks: Record<string, number> = {
   "raidiniai-reiskiniai-su-saknimis": 12
 };
 
+function editableLessonPath(lesson: string) {
+ return ['/bandymai/', '/api/laipsniu-pamoka/', '/api/aibiu-pamoka/']
+  .map(prefix => prefix + lesson).find(candidate => lessonByPath.has(candidate));
+}
+
+let lessonImageTable: Promise<unknown> | undefined;
+function ensureLessonImages() {
+ return lessonImageTable ??= db().prepare(`CREATE TABLE IF NOT EXISTS lesson_images (
+  id TEXT PRIMARY KEY, lesson TEXT NOT NULL, block INTEGER NOT NULL,
+  alt TEXT NOT NULL, mime TEXT NOT NULL, image BLOB NOT NULL, created TEXT NOT NULL
+ )`).run().catch(error => {
+  lessonImageTable = undefined;
+  throw error;
+ });
+}
+
 export async function lessonAccessStatus(req: Request, path: string) {
  if ((await actor(req))?.role === 'teacher' || (await purchasedLessonPaths(req, db())).includes(path)) return 200;
  const active = await activeLessonPaths(db());
@@ -246,13 +262,71 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   if(teacherCookie)result.headers.append('Set-Cookie',teacherCookie);
   return result;
  }
+ if(path[0]==='lesson-images'){
+  const [,lesson,block,id]=path;
+  const lessonPath = editableLessonPath(lesson);
+  if(!lessonPath || !Object.hasOwn(lessonTextBlocks,lesson))fail('Pamoka nerasta.',404);
+  if(method==='GET'){
+   const status = await lessonAccessStatus(req,lessonPath);
+   if(status!==200)fail('Pamoka nepasiekiama.',status);
+  } else if((await actor(req))?.role!=='teacher'){
+   fail('Vaizdus tvarkyti gali tik mokytojas.',403);
+  }
+  if(method==='GET' && path.length===2){
+   await ensureLessonImages();
+   const {results} = await db().prepare('SELECT id,block,alt FROM lesson_images WHERE lesson=? ORDER BY created,id')
+    .bind(lesson).all<{id:string;block:number;alt:string}>();
+   return json({images:results});
+  }
+  if(!/^[1-9][0-9]*$/.test(block) || Number(block)>lessonTextBlocks[lesson])fail('Teksto blokas nerastas.',404);
+  if(method==='POST' && path.length===3){
+   const limit = 1_500_000;
+   if(Number(req.headers.get('content-length')||0)>limit+16_384)fail('Vaizdas turi būti iki 1,5 MB.',413);
+   const data = await req.formData().catch(() => fail('Nepavyko perskaityti vaizdo.'));
+   const file = data.get('image');
+   if(!(file instanceof File) || !file.size)fail('Pasirinkite vaizdą.');
+   if(file.size>limit)fail('Vaizdas turi būti iki 1,5 MB.',413);
+   const image = await file.arrayBuffer();
+   const bytes = new Uint8Array(image);
+   const signature = String.fromCharCode(...bytes.subarray(0,12));
+   let mime: string;
+   if(signature.startsWith('\x89PNG\r\n\x1a\n'))mime='image/png';
+   else if(bytes[0]===255 && bytes[1]===216 && bytes[2]===255)mime='image/jpeg';
+   else if(signature.startsWith('RIFF') && signature.slice(8)==='WEBP')mime='image/webp';
+   else if(signature.startsWith('GIF87a') || signature.startsWith('GIF89a'))mime='image/gif';
+   else fail('Rinkitės JPG, PNG, WebP arba GIF vaizdą.');
+   const alt = clean(data.get('alt'),300);
+   const id = uid();
+   await ensureLessonImages();
+   await db().prepare('INSERT INTO lesson_images(id,lesson,block,alt,mime,image,created) VALUES(?,?,?,?,?,?,?)')
+    .bind(id,lesson,Number(block),alt,mime,image,now()).run();
+   return json({id,block:Number(block),alt},201);
+  }
+  if(path.length===4 && /^[a-f0-9-]{36}$/.test(id)){
+   await ensureLessonImages();
+   if(method==='DELETE'){
+    await db().prepare('DELETE FROM lesson_images WHERE lesson=? AND block=? AND id=?')
+     .bind(lesson,Number(block),id).run();
+    return json({ok:true});
+   }
+   if(method==='GET'){
+    const saved = await db().prepare('SELECT mime,image FROM lesson_images WHERE lesson=? AND block=? AND id=?')
+     .bind(lesson,Number(block),id).first<{mime:string;image:number[]}>();
+    if(!saved)fail('Vaizdas nerastas.',404);
+    return new Response(Uint8Array.from(saved.image),{headers:{
+     'Content-Type':saved.mime,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',
+    }});
+   }
+  }
+  fail('Neteisinga užklausa.',405);
+ }
  if(path[0]==='lesson-text' && (method==='GET'||method==='PUT')){
   const [,lesson,block]=path;
   const count=lessonTextBlocks[lesson];
   if(!Object.hasOwn(lessonTextBlocks,lesson))fail('Pamoka nerasta.',404);
   const setting='lesson_text:'+lesson;
   if(method==='GET' && path.length===2){
-   const lessonPath = ['/bandymai/', '/api/laipsniu-pamoka/', '/api/aibiu-pamoka/'].map(prefix => prefix + lesson).find(candidate => lessonByPath.has(candidate));
+   const lessonPath = editableLessonPath(lesson);
    const status = lessonPath ? await lessonAccessStatus(req, lessonPath) : 404;
    if(status!==200)fail('Pamoka nepasiekiama.',status);
    const {results}=await db().prepare("SELECT key,value FROM app_settings WHERE key LIKE ?").bind(setting+':%').all<{key:string;value:string}>();
