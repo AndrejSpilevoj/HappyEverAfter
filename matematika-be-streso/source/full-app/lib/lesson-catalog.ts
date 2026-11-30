@@ -1,4 +1,4 @@
-import { topics } from './lesson-offers';
+import { publicLessonUrl, topics } from './lesson-offers';
 
 const escape = (value: string) => value.replace(/[&<>"']/g, character =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
@@ -26,12 +26,12 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
     : `Pamokų su testais: ${items.filter(lesson => visible(lesson.path)).length}`;
   const listLessons = (group: (typeof topics)[number]) => `<ul class="lessons">${group.lessons.map((lesson) => {
     if (!visible(lesson.path)) return '';
-    const path = escape(lesson.path);
+    const path = escape(publicLessonUrl(lesson.path));
     const published = active.has(lesson.path);
     const action = teacher
       ? `<a class="action secondary" href="${path}">Peržiūrėti pamoką</a>
          <span data-publication-status>${published ? 'Paskelbta' : 'Nepaskelbta'}</span>
-         <button class="action secondary" type="button" data-publication-path="${path}" aria-pressed="${published}">${published ? 'Paslėpti' : 'Paskelbti'}</button>`
+         <button class="action secondary" type="button" data-publication-path="${escape(lesson.path)}" aria-pressed="${published}">${published ? 'Paslėpti' : 'Paskelbti'}</button>`
       : lesson.free || purchased.has(lesson.path)
         ? `<a class="action free" href="${path}">Atidaryti pamoką</a>`
         : `<a class="action secondary" href="${path}">Peržiūrėti pamoką</a>`;

@@ -1,4 +1,4 @@
-import { findOffer, topics } from './lesson-offers';
+import { findOffer, publicLessonUrl, topics } from './lesson-offers';
 import { activeLessonPaths, checkoutPaths } from './lesson-publication';
 
 export const codeProducts = {
@@ -143,7 +143,7 @@ export async function redeemAccessCode(
     .bind('access-activated-'+row.id).first<CodeNotification>();
   if (notification) await deliver(notification);
   const remaining = Math.max(0,Math.floor((ends-now)/1000));
-  return codeReply({destination:lesson ?? offer.destination},200,{
+  return codeReply({destination:publicLessonUrl(lesson ?? offer.destination)},200,{
     'Set-Cookie':`math_lesson_${row.id}=${code}; Path=/; Max-Age=${remaining}; Secure; HttpOnly; SameSite=Lax`,
   });
 }

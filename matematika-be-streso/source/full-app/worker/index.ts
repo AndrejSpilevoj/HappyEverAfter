@@ -1,3 +1,4 @@
+import { publicLessonUrl } from '../lib/lesson-offers';
 import { catalogLessonPath } from '../lib/lesson-payments';
 import { lessonAccessStatus, lessonCatalog, lockedLesson } from '../lib/server';
 import { catalogRoute } from '../lib/lesson-catalog';
@@ -40,8 +41,15 @@ const worker = {
       return request.method === 'HEAD' ? new Response(null, response) : response;
     }
     const path = catalogLessonPath(pathname);
+    const readPage = request.method === 'GET' || request.method === 'HEAD';
+    const pageUrl = new URL(request.url);
+    const staticLesson = path?.startsWith('/bandymai/') && !decodeURIComponent(pathname).replace(/\/+$/, '').endsWith('.js');
     if (path && !pathname.startsWith('/api/')) {
       const status = await lessonAccessStatus(request, path);
+      if (status !== 404 && readPage && staticLesson && pathname !== publicLessonUrl(path)) {
+        pageUrl.pathname = publicLessonUrl(path);
+        return new Response(null, {status: 308, headers: {Location: pageUrl.toString(), 'Cache-Control': 'private, no-store'}});
+      }
       if (status === 403 && (request.method === 'GET' || request.method === 'HEAD') &&
           !decodeURIComponent(pathname).replace(/\/+$/, '').endsWith('.js')) {
         return lockedLesson(request,path);
@@ -72,8 +80,12 @@ const worker = {
     }
     // Assets routed to the Worker first must be served through the asset binding.
     const assets = (env as Cloudflare.Env & { ASSETS?: Fetcher }).ASSETS;
+    if (staticLesson && path && readPage) {
+      pageUrl.pathname = path;
+      request = new Request(pageUrl, request);
+    }
     const lessonAsset = new URL(request.url).pathname.startsWith('/bandymai/');
-    const response = assets && lessonAsset && (request.method === 'GET' || request.method === 'HEAD')
+    const response = assets && lessonAsset && readPage
       ? await assets.fetch(request)
       : await runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
     if (!path) return response;

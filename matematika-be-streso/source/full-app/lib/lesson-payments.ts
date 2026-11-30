@@ -1,6 +1,6 @@
 import { parseCodeCart, sendCodeOrder, redeemAccessCode, purchasedCodePaths, codeHash } from './access-codes';
 import { env as runtimeEnv } from 'cloudflare:workers';
-import { findOffer, topics } from './lesson-offers';
+import { findOffer, publicLessonUrl, topics } from './lesson-offers';
 import { activeLessonPaths, checkoutPaths, ensureLessonPublication, lessonByPath } from './lesson-publication';
 import { createLessonCheckout, verifyLessonWebhook } from './lesson-stripe';
 
@@ -189,7 +189,7 @@ export async function redeemLessonCode(req: Request, db: D1Database, deliver: (n
   }
   if (await validPreviewCode(code)) {
     const remaining = Math.max(0, Math.floor((previewExpiresAt - Date.now()) / 1000));
-    return Response.json({ destination: lesson ?? '/pamokos' }, {
+    return Response.json({ destination: publicLessonUrl(lesson ?? '/pamokos') }, {
       headers: {
         'Cache-Control': 'no-store',
         'Set-Cookie': `${previewCookie}=${code}; Path=/; Max-Age=${remaining}; Secure; HttpOnly; SameSite=Lax`,
@@ -215,7 +215,7 @@ export async function redeemLessonCode(req: Request, db: D1Database, deliver: (n
     if (!access.includes(lesson)) return reply({error:'Šis kodas nesuteikia prieigos prie šios pamokos.'},409);
   }
   headers.append('Set-Cookie', `${cookie}; Path=/; Max-Age=${remaining}; Secure; HttpOnly; SameSite=Lax`);
-  return Response.json({ destination: lesson ?? offer.destination }, { headers });
+  return Response.json({ destination: publicLessonUrl(lesson ?? offer.destination) }, { headers });
 }
 
 export async function purchasedLessonPaths(req: Request, db: D1Database, live = (runtimeEnv as { LESSON_LIVE_ENABLED?: string }).LESSON_LIVE_ENABLED === 'true'): Promise<string[]> {
@@ -260,5 +260,6 @@ export function catalogLessonPath(pathname: string): string | undefined {
   let path: string;
   try { path = decodeURIComponent(pathname); } catch { return; }
   path = path.replace(/\/+$/, '').replace(/(?:\/index\.html|\.html|\.js)$/, '');
+  path = path.replace(/^\/pamokos\//, '/bandymai/');
   return lessonByPath.has(path) ? path : undefined;
 }

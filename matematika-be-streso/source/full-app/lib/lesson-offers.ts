@@ -469,3 +469,7 @@ export function findOffer(kind: unknown, id: unknown): Offer | undefined {
     };
   }
 }
+
+export function publicLessonUrl(path: string) {
+  return path.replace(/^\/bandymai\//, '/pamokos/');
+}
