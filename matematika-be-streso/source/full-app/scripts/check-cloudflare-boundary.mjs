@@ -8,6 +8,11 @@ const { outputText } = ts.transpileModule(isolated, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
 });
 const stubs = `
+const catalogRoute = pathname => pathname === '/pamokos' ? 'catalog' : undefined;
+const lessonCatalog = async () => new Response('catalog');
+const catalogLessonPath = pathname => ['/bandymai/lesson.html','/bandymai/lesson.js'].includes(pathname) ? '/bandymai/lesson' : undefined;
+const lessonAccessStatus = async request => request.headers.has('oai-authenticated-user-id') ? 200 : request.headers.has('published-fixture') ? 403 : 404;
+const lockedLesson = async () => new Response('teaser');
 const handler = { fetch: async request => Response.json(Object.fromEntries(request.headers)) };
 const runWithConnectorBinding = (binding, callback) => callback();
 `;
@@ -33,3 +38,14 @@ for (const path of ["/signin-with-chatgpt", "/signout-with-chatgpt"]) {
 const sites = await worker.fetch(request(), {}, {});
 assert.equal((await sites.json())["oai-authenticated-user-id"], "forged-owner");
 console.log("Cloudflare boundary: forged identity stripped, student cookies preserved, teacher sign-in redirects to server-side Google authorization, Sites path preserved.");
+
+const catalog = await worker.fetch(new Request("https://example.com/pamokos"), {}, {});
+assert.equal(await catalog.text(), "catalog");
+const hidden = await worker.fetch(new Request("https://example.com/bandymai/lesson.html", {headers: forged}), {DEPLOYMENT_TARGET:"cloudflare"}, {});
+assert.equal(hidden.status, 404);
+assert.equal(hidden.headers.get("cache-control"), "private, no-store");
+
+const locked = await worker.fetch(new Request("https://example.com/bandymai/lesson.html", {headers:{"published-fixture":"yes"}}), {}, {});
+assert.equal(await locked.text(), "teaser");
+const lockedScript = await worker.fetch(new Request("https://example.com/bandymai/lesson.js", {headers:{"published-fixture":"yes"}}), {}, {});
+assert.equal(lockedScript.status, 403);

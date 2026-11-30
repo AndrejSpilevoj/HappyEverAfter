@@ -1,3 +1,4 @@
+import type { CodeLine } from './access-codes';
 import type { Offer } from './lesson-offers';
 
 const stripeVersion = '2026-11-18.endive';
@@ -5,7 +6,7 @@ const checkoutEndpoint = 'https://api.stripe.com/v1/checkout/sessions';
 
 export async function createLessonCheckout(
   key: string,
-  offer: Offer,
+  offer: Offer | {kind: 'codes'; lines:CodeLine[]},
   origin: string,
   orderId: string,
   live = false,
@@ -22,7 +23,7 @@ export async function createLessonCheckout(
   } else if (offer.kind === 'lessons') {
     cancelUrl.searchParams.set('klase', String(offer.grade));
     cancelUrl.searchParams.set('pamokos', offer.id);
-  } else {
+  } else if (offer.kind === 'grade') {
     cancelUrl.searchParams.set('klase', offer.id);
     cancelUrl.searchParams.set('planas', 'kursas');
   }
@@ -34,10 +35,11 @@ export async function createLessonCheckout(
     client_reference_id: orderId,
     integration_identifier: 'math-lessons-xqjfmwka',
   });
-  const items = offer.kind === 'lessons' ? offer.lessons : [offer];
+  const items = offer.kind === 'codes' ? offer.lines :
+    (offer.kind === 'lessons' ? offer.lessons : [offer]).map(item => ({...item,quantity:1}));
   items.forEach((item, index) => {
     const prefix = `line_items[${index}]`;
-    form.set(`${prefix}[quantity]`, '1');
+    form.set(`${prefix}[quantity]`, String(item.quantity));
     form.set(`${prefix}[price_data][currency]`, 'eur');
     form.set(`${prefix}[price_data][unit_amount]`, String(item.cents));
     form.set(`${prefix}[price_data][product_data][name]`, item.title);
