@@ -85,29 +85,29 @@
   },
   "kvadratine-saknis": {
     "lines": [
-      "Kvadratinė šaknis iš skaičiaus yra neneigiamas skaičius, kurio kvadratas lygus tam skaičiui.",
-      "Pavyzdžiui, √25 = 5, nes 5² = 25."
+      "Įsivaizduok, kad kvadratinį sklypą suskirstei į 1 m² kvadratėlius. Iš viso jų yra 144. Kiek kvadratėlių telpa palei vieną kraštinę?",
+      "Kadangi 12 · 12 = 144, palei kraštinę telpa 12 kvadratėlių. Vadinasi, kraštinė yra 12 m. Trumpai rašome √144 = 12."
     ],
     "tasks": [
       [
-        "√36 =",
-        "6"
+        "√0 =",
+        "0"
+      ],
+      [
+        "√9 =",
+        "3"
+      ],
+      [
+        "√25 =",
+        "5"
       ],
       [
         "√81 =",
         "9"
       ],
       [
-        "√0 =",
-        "0"
-      ],
-      [
         "√144 =",
         "12"
-      ],
-      [
-        "√49 + √16 =",
-        "11"
       ]
     ]
   },

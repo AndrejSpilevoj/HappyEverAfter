@@ -140,3 +140,17 @@ test('flat banks still use one variant per original skill and saved rotation', (
  const app = loadQuiz(flat, storage);
  assert.deepEqual(JSON.parse(app.evaluate('JSON.stringify(round().map(q=>q.answer))')), flat.slice(10).map(q=>q.answer));
 });
+
+test('locked preview excerpt and all five typed tasks match the current lesson and quiz', () => {
+ const excerpt = lesson.match(/data-lesson-text="2">([^<]+)</)[1];
+ const preview = JSON.parse(read('../lib/static-lesson-samples.json'))['kvadratine-saknis'];
+ assert.equal(preview.lines.join(' '), excerpt);
+ assert.equal(preview.tasks.length, 5);
+ const radicands = preview.tasks.map(([expression, answer], i) => {
+  const [,radicand] = expression.match(/^√(\d+) =$/);
+  const tier = i < 3 ? 0 : 1;
+  assert.ok(data.tiers[tier].questions.some(q => q.expression === expression + ' □' && q.answer === answer));
+  return Number(radicand);
+ });
+ assert.ok(radicands.every((value, i) => i === 0 || value > radicands[i - 1]));
+});
