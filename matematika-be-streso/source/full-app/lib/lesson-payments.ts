@@ -1,4 +1,4 @@
-import { parseCodeCart, sendCodeOrder, redeemAccessCode, purchasedCodePaths } from './access-codes';
+import { parseCodeCart, sendCodeOrder, redeemAccessCode, purchasedCodePaths, codeHash } from './access-codes';
 import { env as runtimeEnv } from 'cloudflare:workers';
 import { findOffer, topics } from './lesson-offers';
 import { activeLessonPaths, checkoutPaths, ensureLessonPublication, lessonByPath } from './lesson-publication';
@@ -23,6 +23,15 @@ type Session = {
 
 const origin = 'https://matematikabestreso.lt';
 const hour = 3_600_000;
+
+// Temporary review access. Keep only the hash in source and enforce expiry on every request.
+const previewCodeHash = '069ed922bafde8136ac4e2c07d0abce8e947a600dce337b1eec39fb6f6ec9498';
+const previewExpiresAt = 1796114615938;
+const previewCookie = 'math_lesson_preview';
+async function validPreviewCode(code: string) {
+  return Date.now() < previewExpiresAt && /^[A-F0-9]{32}$/.test(code) &&
+    await codeHash(code) === previewCodeHash;
+}
 const reply = (data: unknown, status = 200) => Response.json(data, {
   status, headers: { 'Cache-Control': 'no-store' },
 });
@@ -178,6 +187,15 @@ export async function redeemLessonCode(req: Request, db: D1Database, deliver: (n
   if (lesson !== undefined && (typeof lesson !== 'string' || !lessonByPath.has(lesson))) {
     return reply({error:'Pamoka nerasta.'},404);
   }
+  if (await validPreviewCode(code)) {
+    const remaining = Math.max(0, Math.floor((previewExpiresAt - Date.now()) / 1000));
+    return Response.json({ destination: lesson ?? '/pamokos' }, {
+      headers: {
+        'Cache-Control': 'no-store',
+        'Set-Cookie': `${previewCookie}=${code}; Path=/; Max-Age=${remaining}; Secure; HttpOnly; SameSite=Lax`,
+      },
+    });
+  }
   const unbound = await redeemAccessCode(db,code,payload?.target,live,expiry,deliver,lesson);
   if (unbound) return unbound;
   const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code))),
@@ -202,6 +220,8 @@ export async function redeemLessonCode(req: Request, db: D1Database, deliver: (n
 
 export async function purchasedLessonPaths(req: Request, db: D1Database, live = (runtimeEnv as { LESSON_LIVE_ENABLED?: string }).LESSON_LIVE_ENABLED === 'true'): Promise<string[]> {
   const cookies = req.headers.get('Cookie') || '';
+  const preview = cookies.match(/(?:^|;\s*)math_lesson_preview=([A-F0-9]{32})(?=;|$)/)?.[1];
+  if (preview && await validPreviewCode(preview)) return [...lessonByPath.keys()];
   const codes = [...cookies.matchAll(/(?:^|;\s*)math_lesson_[0-9a-f-]{36}=([A-F0-9]{32})(?=;|$)/g)]
     .map(match => match[1]);
   if (!codes.length) return [];
