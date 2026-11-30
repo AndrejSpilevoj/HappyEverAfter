@@ -5,9 +5,70 @@
   const imageLists = new Map();
   const blocks = [...document.querySelectorAll('[data-lesson-text]')];
 
-  function render(block, text) {
-    block.textContent = text;
+  const styles = [
+    ['strong','bold','Paryškinti'],
+    ['em','italic','Kursyvas'],
+    ['u','underline','Pabraukti'],
+    ['s','strikeThrough','Perbraukti'],
+  ];
+
+  function renderRuns(element, runs) {
+    element.replaceChildren(...runs.map(([text, mask]) => {
+      return styles.reduce((node, [tag], index) => {
+        if (!(mask & (1 << index))) return node;
+        const mark = document.createElement(tag);
+        mark.append(node);
+        return mark;
+      }, document.createTextNode(text));
+    }));
+  }
+
+  function readRuns(element) {
+    const runs = [];
+    function add(text, mask) {
+      if (!text) return;
+      const previous = runs.at(-1);
+      if (previous?.[1] === mask) previous[0] += text;
+      else runs.push([text, mask]);
+    }
+    function visit(node, mask) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        add(node.data, mask);
+        return;
+      }
+      if (!(node instanceof HTMLElement)) return;
+      if (node.tagName === 'BR') {
+        if (node.parentNode.childNodes.length > 1) add('\n', mask);
+        return;
+      }
+      const tagMask = {B:1, STRONG:1, I:2, EM:2, U:4, S:8, STRIKE:8, DEL:8}[node.tagName] || 0;
+      if (node.matches('div,p') && runs.length && !runs.at(-1)[0].endsWith('\n')) add('\n', 0);
+      for (const child of node.childNodes) visit(child, mask | tagMask);
+    }
+    for (const node of element.childNodes) visit(node, 0);
+    return runs;
+  }
+
+  function render(block, text, runs) {
+    renderRuns(block, runs || [[text, 0]]);
     block.hidden = !text;
+  }
+
+  function widthControl(value) {
+    const label = document.createElement('label');
+    label.className = 'lesson-image-width';
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.name = 'width';
+    input.min = 20;
+    input.max = 100;
+    input.value = value;
+    const meter = document.createElement('output');
+    const refresh = () => { meter.textContent = input.value + ' %'; };
+    input.addEventListener('input', refresh);
+    refresh();
+    label.append('Vaizdo plotis ', meter, input);
+    return {label, input};
   }
 
   function imageList(block) {
@@ -30,6 +91,7 @@
     picture.src = url;
     picture.alt = image.alt;
     picture.loading = 'lazy';
+    picture.style.maxWidth = (image.width ?? 100) + '%';
     figure.append(picture);
     if (editable) {
       const remove = document.createElement('button');
@@ -51,7 +113,34 @@
           remove.disabled = false;
         }
       };
-      figure.append(remove, status);
+      const size = widthControl(image.width ?? 100);
+      const saveWidth = document.createElement('button');
+      saveWidth.type = 'button';
+      saveWidth.textContent = 'Išsaugoti plotį';
+      saveWidth.disabled = true;
+      size.input.addEventListener('input', () => {
+        picture.style.maxWidth = size.input.value + '%';
+        saveWidth.disabled = Number(size.input.value) === (image.width ?? 100);
+        status.textContent = '';
+      });
+      saveWidth.onclick = async () => {
+        size.input.disabled = saveWidth.disabled = remove.disabled = true;
+        try {
+          const response = await fetch(url, {
+            method:'PATCH', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({width:Number(size.input.value)}),
+          });
+          if (!response.ok) throw new Error();
+          image.width = (await response.json()).width;
+          status.textContent = 'Vaizdo plotis išsaugotas.';
+        } catch {
+          status.textContent = 'Nepavyko išsaugoti vaizdo pločio.';
+          saveWidth.disabled = false;
+        } finally {
+          size.input.disabled = remove.disabled = false;
+        }
+      };
+      figure.append(size.label, saveWidth, remove, status);
     }
     list.append(figure);
   }
@@ -82,7 +171,23 @@
       cancel.textContent = 'Atšaukti';
       const status = document.createElement('p');
       status.setAttribute('role', 'status');
+      const size = widthControl(70);
+      const preview = document.createElement('img');
+      preview.className = 'lesson-upload-preview';
+      preview.alt = '';
+      preview.hidden = true;
+      let previewUrl;
+      file.addEventListener('change', () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        previewUrl = file.files[0] ? URL.createObjectURL(file.files[0]) : undefined;
+        preview.hidden = !previewUrl;
+        if (previewUrl) preview.src = previewUrl;
+      });
+      const previewWidth = () => { preview.style.maxWidth = size.input.value + '%'; };
+      size.input.addEventListener('input', previewWidth);
+      previewWidth();
       const close = () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
         form.remove();
         add.hidden = false;
         add.focus();
@@ -95,7 +200,7 @@
           return;
         }
         const body = new FormData(form);
-        save.disabled = cancel.disabled = file.disabled = alt.disabled = true;
+        save.disabled = cancel.disabled = file.disabled = alt.disabled = size.input.disabled = true;
         status.textContent = 'Įkeliama…';
         try {
           const response = await fetch(imageEndpoint + '/' + block.dataset.lessonText, {method: 'POST', body});
@@ -105,11 +210,11 @@
           close();
         } catch (error) {
           status.textContent = error.message || 'Nepavyko įkelti vaizdo.';
-          save.disabled = cancel.disabled = file.disabled = alt.disabled = false;
+          save.disabled = cancel.disabled = file.disabled = alt.disabled = size.input.disabled = false;
         }
       };
       add.hidden = true;
-      form.append(fileLabel, altLabel, save, cancel, status);
+      form.append(fileLabel, altLabel, size.label, preview, save, cancel, status);
       controls.append(form);
       file.focus();
     };
@@ -129,11 +234,50 @@
 
     edit.onclick = () => {
       const form = document.createElement('form');
-      const input = document.createElement('textarea');
+      const input = document.createElement('div');
+      input.className = 'lesson-rich-input';
+      input.contentEditable = 'true';
+      input.setAttribute('role', 'textbox');
+      input.setAttribute('aria-multiline', 'true');
       input.setAttribute('aria-label', 'Pamokos tekstas');
-      input.maxLength = 4000;
-      input.rows = 4;
-      input.value = block.textContent;
+      renderRuns(input, readRuns(block));
+      const toolbar = document.createElement('div');
+      toolbar.className = 'lesson-format-toolbar';
+      toolbar.setAttribute('role','group');
+      toolbar.setAttribute('aria-label','Teksto formatavimas');
+      const selection = window.getSelection();
+      let range;
+      const remember = () => {
+        const current = selection.rangeCount ? selection.getRangeAt(0) : null;
+        if (current && input.contains(current.commonAncestorContainer)) range = current.cloneRange();
+      };
+      document.addEventListener('selectionchange', remember);
+      styles.forEach(([tag, command, label], index) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('aria-label', label);
+        button.title = label;
+        const symbol = document.createElement(tag);
+        symbol.textContent = ['B','I','U','S'][index];
+        button.append(symbol);
+        button.onmousedown = event => event.preventDefault();
+        button.onclick = () => {
+          input.focus();
+          if (range && input.contains(range.commonAncestorContainer)) {
+            selection.removeAllRanges();
+            selection.addRange(range);
+          }
+          document.execCommand('styleWithCSS', false, 'false');
+          document.execCommand(command);
+          remember();
+        };
+        toolbar.append(button);
+      });
+      input.onpaste = event => {
+        event.preventDefault();
+        document.execCommand('insertText',false,event.clipboardData.getData('text/plain'));
+      };
+      input.ondrop = event => event.preventDefault();
       const save = document.createElement('button');
       save.textContent = 'Išsaugoti';
       const cancel = document.createElement('button');
@@ -142,6 +286,7 @@
       const status = document.createElement('p');
       status.setAttribute('role', 'status');
       const close = () => {
+        document.removeEventListener('selectionchange',remember);
         form.remove();
         edit.hidden = false;
         edit.focus();
@@ -149,7 +294,15 @@
       cancel.onclick = close;
       form.onsubmit = async event => {
         event.preventDefault();
-        save.disabled = cancel.disabled = input.readOnly = true;
+        const runs = readRuns(input);
+        const text = runs.map(run => run[0]).join('');
+        if (text.length > 4000) {
+          status.textContent = 'Įrašykite iki 4000 simbolių.';
+          return;
+        }
+        save.disabled = cancel.disabled = true;
+        for (const button of toolbar.children) button.disabled = true;
+        input.contentEditable = 'false';
         status.textContent = 'Išsaugoma…';
         try {
           const response = await fetch(endpoint + '/' + block.dataset.lessonText, {
@@ -158,16 +311,18 @@
             body: JSON.stringify({text: input.value})
           });
           if (!response.ok) throw new Error('Save failed');
-          const {text} = await response.json();
-          render(block, text);
+          const saved = await response.json();
+          render(block, saved.text, saved.runs);
           close();
         } catch {
           status.textContent = 'Nepavyko išsaugoti. Pabandykite dar kartą.';
-          save.disabled = cancel.disabled = input.readOnly = false;
+          save.disabled = cancel.disabled = false;
+          for (const button of toolbar.children) button.disabled = false;
+          input.contentEditable = 'true';
         }
       };
       edit.hidden = true;
-      form.append(input, save, cancel, status);
+      form.append(toolbar, input, save, cancel, status);
       controls.append(form);
       input.focus();
     };
@@ -178,10 +333,10 @@
     if (!response.ok) throw new Error('Read failed');
     return response.json();
   };
-  read(endpoint).then(async ({blocks: saved, publication}) => {
+  read(endpoint).then(async ({blocks: saved, formatting, publication}) => {
     for (const block of blocks) {
       const text = saved[block.dataset.lessonText];
-      if (typeof text === 'string') render(block, text);
+      if (typeof text === 'string') render(block, text, formatting?.[block.dataset.lessonText]);
     }
     if (publication) blocks.forEach(addEditor);
     read(imageEndpoint).then(({images}) => {

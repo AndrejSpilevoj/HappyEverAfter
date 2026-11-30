@@ -169,12 +169,31 @@ function editableLessonPath(lesson: string) {
   .map(prefix => prefix + lesson).find(candidate => lessonByPath.has(candidate));
 }
 
+type LessonTextRun = [string, number];
+
+function validTextRuns(value: unknown, text: string): value is LessonTextRun[] {
+ return Array.isArray(value) && value.length<=4000 && value.every(run =>
+  Array.isArray(run) && run.length===2 && typeof run[0]==='string' && run[0].length>0 &&
+  Number.isInteger(run[1]) && run[1]>=0 && run[1]<=15
+ ) && value.map(run=>run[0]).join('')===text;
+}
+
+function validImageWidth(value: unknown): value is number {
+ return typeof value==='number' && Number.isInteger(value) && value>=20 && value<=100;
+}
+
 let lessonImageTable: Promise<unknown> | undefined;
 function ensureLessonImages() {
- return lessonImageTable ??= db().prepare(`CREATE TABLE IF NOT EXISTS lesson_images (
-  id TEXT PRIMARY KEY, lesson TEXT NOT NULL, block INTEGER NOT NULL,
-  alt TEXT NOT NULL, mime TEXT NOT NULL, image BLOB NOT NULL, created TEXT NOT NULL
- )`).run().catch(error => {
+ return lessonImageTable ??= db().batch([
+  db().prepare(`CREATE TABLE IF NOT EXISTS lesson_images (
+   id TEXT PRIMARY KEY, lesson TEXT NOT NULL, block INTEGER NOT NULL,
+   alt TEXT NOT NULL, mime TEXT NOT NULL, image BLOB NOT NULL, created TEXT NOT NULL
+  )`),
+  db().prepare(`CREATE TABLE IF NOT EXISTS lesson_image_display (
+   id TEXT PRIMARY KEY NOT NULL REFERENCES lesson_images(id) ON DELETE CASCADE,
+   width INTEGER NOT NULL CHECK (width BETWEEN 20 AND 100)
+  )`),
+ ]).catch(error => {
   lessonImageTable = undefined;
   throw error;
  });
@@ -274,8 +293,9 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   }
   if(method==='GET' && path.length===2){
    await ensureLessonImages();
-   const {results} = await db().prepare('SELECT id,block,alt FROM lesson_images WHERE lesson=? ORDER BY created,id')
-    .bind(lesson).all<{id:string;block:number;alt:string}>();
+   const {results} = await db().prepare(`SELECT i.id,i.block,i.alt,COALESCE(d.width,100) AS width FROM lesson_images i
+    LEFT JOIN lesson_image_display d ON d.id=i.id WHERE i.lesson=? ORDER BY i.created,i.id`)
+    .bind(lesson).all<{id:string;block:number;alt:string;width:number}>();
    return json({images:results});
   }
   if(!/^[1-9][0-9]*$/.test(block) || Number(block)>lessonTextBlocks[lesson])fail('Teksto blokas nerastas.',404);
@@ -296,14 +316,29 @@ export async function api(req:Request,path:string[]):Promise<Response>{
    else if(signature.startsWith('GIF87a') || signature.startsWith('GIF89a'))mime='image/gif';
    else fail('Rinkitės JPG, PNG, WebP arba GIF vaizdą.');
    const alt = clean(data.get('alt'),300);
+   const width = data.has('width') ? Number(data.get('width')) : 100;
+   if(!validImageWidth(width))fail('Pasirinkite plotį nuo 20 iki 100 %.');
    const id = uid();
    await ensureLessonImages();
-   await db().prepare('INSERT INTO lesson_images(id,lesson,block,alt,mime,image,created) VALUES(?,?,?,?,?,?,?)')
-    .bind(id,lesson,Number(block),alt,mime,image,now()).run();
-   return json({id,block:Number(block),alt},201);
+   await db().batch([
+    db().prepare('INSERT INTO lesson_images(id,lesson,block,alt,mime,image,created) VALUES(?,?,?,?,?,?,?)')
+     .bind(id,lesson,Number(block),alt,mime,image,now()),
+    db().prepare('INSERT INTO lesson_image_display(id,width) VALUES(?,?)').bind(id,width),
+   ]);
+   return json({id,block:Number(block),alt,width},201);
   }
   if(path.length===4 && /^[a-f0-9-]{36}$/.test(id)){
    await ensureLessonImages();
+   if(method==='PATCH'){
+    const value = await req.json().catch(()=>null) as {width?:unknown}|null;
+    if(!validImageWidth(value?.width))fail('Pasirinkite plotį nuo 20 iki 100 %.');
+    const saved = await db().prepare(`INSERT INTO lesson_image_display(id,width)
+     SELECT id,? FROM lesson_images WHERE lesson=? AND block=? AND id=?
+     ON CONFLICT(id) DO UPDATE SET width=excluded.width RETURNING width`)
+     .bind(value.width,lesson,Number(block),id).first<{width:number}>();
+    if(!saved)fail('Vaizdas nerastas.',404);
+    return json(saved);
+   }
    if(method==='DELETE'){
     await db().prepare('DELETE FROM lesson_images WHERE lesson=? AND block=? AND id=?')
      .bind(lesson,Number(block),id).run();
@@ -325,27 +360,44 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   const count=lessonTextBlocks[lesson];
   if(!Object.hasOwn(lessonTextBlocks,lesson))fail('Pamoka nerasta.',404);
   const setting='lesson_text:'+lesson;
+  const formatSetting='lesson_format:'+lesson;
   if(method==='GET' && path.length===2){
    const lessonPath = editableLessonPath(lesson);
    const status = lessonPath ? await lessonAccessStatus(req, lessonPath) : 404;
    if(status!==200)fail('Pamoka nepasiekiama.',status);
-   const {results}=await db().prepare("SELECT key,value FROM app_settings WHERE key LIKE ?").bind(setting+':%').all<{key:string;value:string}>();
+   const {results}=await db().prepare("SELECT key,value FROM app_settings WHERE key LIKE ? OR key LIKE ?")
+    .bind(setting+':%',formatSetting+':%').all<{key:string;value:string}>();
+   const blocks=Object.fromEntries(results.filter(row=>row.key.startsWith(setting+':'))
+    .map(row=>[row.key.slice(setting.length+1),row.value]));
+   const formatting: Record<string,LessonTextRun[]> = {};
+   for(const row of results.filter(row=>row.key.startsWith(formatSetting+':'))){
+    const number=row.key.slice(formatSetting.length+1);
+    const runs:unknown=JSON.parse(row.value);
+    if(validTextRuns(runs,blocks[number]))formatting[number]=runs;
+   }
    const publication = (await actor(req))?.role === 'teacher' && lessonPath
     ? {path: lessonPath, active: (await activeLessonPaths(db())).has(lessonPath)} : undefined;
-   return json({blocks:Object.fromEntries(results.map(row=>[row.key.slice(setting.length+1),row.value])),publication});
+   return json({blocks,formatting,publication});
   }
   if(method==='PUT' && path.length===3){
    const editor=await actor(req);
    if(editor?.role!=='teacher')fail('Redaguoti gali tik mokytojas.',403);
    if(!/^[1-9][0-9]*$/.test(block)||Number(block)>count)fail('Teksto blokas nerastas.',404);
    const payload=await req.text();
-   if(payload.length>16000)fail('Tekstas per ilgas.',413);
-   let data: {text?:unknown}|null;
+   if(payload.length>80_000)fail('Tekstas per ilgas.',413);
+   let data: {text?:unknown;runs?:unknown}|null;
    try{data=JSON.parse(payload);}catch{fail('Neteisingas teksto formatas.');}
    if(typeof data?.text!=='string'||data.text.length>4000)fail('Įrašykite iki 4000 simbolių.');
-   const value=data.text.trim();
-   await db().prepare("INSERT INTO app_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(setting+':'+block,value).run();
-   return json({text:value});
+   const value=data.runs===undefined?data.text.trim():data.text;
+   if(data.runs!==undefined && !validTextRuns(data.runs,value))fail('Neteisingas teksto formatas.');
+   const save = "INSERT INTO app_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value";
+   await db().batch([
+    db().prepare(save).bind(setting+':'+block,value),
+    data.runs===undefined
+     ? db().prepare('DELETE FROM app_settings WHERE key=?').bind(formatSetting+':'+block)
+     : db().prepare(save).bind(formatSetting+':'+block,JSON.stringify(data.runs)),
+   ]);
+   return json({text:value,runs:data.runs});
   }
   fail('Neteisinga užklausa.',405);
  }

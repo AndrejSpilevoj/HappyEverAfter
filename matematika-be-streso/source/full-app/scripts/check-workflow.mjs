@@ -303,3 +303,42 @@ assert.match(await listing.clone().text(),/href="\/api\/aibiu-pamoka\/skaiciu-ai
 assert.doesNotMatch(await listing.text(),/€/);
 assert.doesNotMatch(await (await show('/pamokos')).text(),/€/);
 console.log('PASS: each paid lesson has two sample passages and five self-check tasks. Private content and preview stay on separate response paths.');
+
+const lessonText = 'lesson-text/saknys';
+const lessonImages = 'lesson-images/saknys';
+const formatted = [['Paryškinta',1],[' ir ',0],['pasvirusi',2],[' · ',0],['pabraukta',4],[' / ',0],['perbraukta',8]];
+const formattedText = formatted.map(run=>run[0]).join('');
+await call(lessonText+'/2','PUT',{text:formattedText,runs:formatted},pupil,403);
+await call(lessonText+'/2','PUT',{text:formattedText,runs:[['different',1]]},owner,400);
+await call(lessonText+'/2','PUT',{text:formattedText,runs:[[formattedText,16]]},owner,400);
+assert.deepEqual(await data(lessonText+'/2','PUT',{text:formattedText,runs:formatted},owner),{text:formattedText,runs:formatted});
+assert.deepEqual((await data(lessonText,'GET',null,owner)).formatting['2'],formatted);
+await data(lessonText+'/2','PUT',{text:'  Plain text  '},owner);
+const plainLesson = await data(lessonText,'GET',null,owner);
+assert.equal(plainLesson.blocks['2'],'Plain text');
+assert.equal(plainLesson.formatting['2'],undefined);
+
+const bytes = new Uint8Array([137,80,78,71,13,10,26,10]);
+const imageForm = width => {
+  const form = new FormData();
+  form.set('image',new File([bytes],'fixture.png',{type:'image/png'}));
+  form.set('alt','Diagrama');
+  if (width!==undefined) form.set('width',String(width));
+  return form;
+};
+await call(lessonImages+'/2','POST',imageForm(30),pupil,403);
+await call(lessonImages+'/2','POST',imageForm(19),owner,400);
+const image = await data(lessonImages+'/2','POST',imageForm(45),owner,201);
+assert.equal(image.width,45);
+const imagePath = lessonImages+'/2/'+image.id;
+await call(imagePath,'PATCH',{width:'30'},owner,400);
+await call(imagePath,'PATCH',{width:30},pupil,403);
+await call(lessonImages+'/1/'+image.id,'PATCH',{width:30},owner,404);
+assert.deepEqual(await data(imagePath,'PATCH',{width:30},owner),{width:30});
+sqlite.prepare('INSERT INTO lesson_images(id,lesson,block,alt,mime,image,created) VALUES (?,?,?,?,?,?,?)')
+ .run('10000000-0000-4000-8000-000000000001','saknys',2,'Senas vaizdas','image/png',bytes,new Date().toISOString());
+assert.deepEqual((await data(lessonImages,'GET',null,owner)).images.map(image=>image.width).sort((a,b)=>a-b),[30,100]);
+assert.deepEqual(new Uint8Array(await (await call(imagePath,'GET',null,owner)).arrayBuffer()),bytes);
+await call(imagePath,'DELETE',null,owner);
+assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM lesson_image_display WHERE id=?').get(image.id).count,0);
+console.log('PASS: teacher-only formatting and resizing, old text and images, persisted widths, and intact image bytes.');
