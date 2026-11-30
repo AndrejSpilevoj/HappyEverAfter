@@ -18,3 +18,5 @@
 .lesson-image-width input{display:block;width:min(100%,16rem);padding:0}
 .lesson-upload-preview{display:block;height:auto;margin:.45rem 0;border-radius:8px}
 .lesson-upload-preview[hidden]{display:none}
+
+.lesson-original-replacement{display:block;max-width:100%;height:auto;border-radius:8px;margin:.5rem 0 1rem}

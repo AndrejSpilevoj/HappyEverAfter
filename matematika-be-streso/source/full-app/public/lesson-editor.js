@@ -89,6 +89,37 @@
     return list;
   }
 
+  function replaceControl(url, width, onReplace, setBusy, status) {
+    const replace = document.createElement('button');
+    replace.type = 'button';
+    replace.textContent = 'Pakeisti vaizdą';
+    const file = document.createElement('input');
+    file.type = 'file';
+    file.accept = 'image/jpeg,image/png,image/webp,image/gif';
+    replace.onclick = () => file.click();
+    file.onchange = async () => {
+      const selected = file.files[0];
+      file.value = '';
+      if (!selected) return;
+      const body = new FormData();
+      body.set('image', selected);
+      body.set('width', String(width()));
+      setBusy(true);
+      try {
+        const response = await fetch(url, {method:'PUT', body});
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error);
+        onReplace();
+        status.textContent = 'Vaizdas pakeistas.';
+      } catch (error) {
+        status.textContent = error.message || 'Nepavyko pakeisti vaizdo.';
+      } finally {
+        setBusy(false);
+      }
+    };
+    return replace;
+  }
+
   function showImage(block, image, editable) {
     const list = imageList(block);
     if ([...list.children].some(figure => figure.dataset.imageId === image.id)) return;
@@ -99,7 +130,7 @@
     picture.src = url;
     picture.alt = image.alt;
     picture.loading = 'lazy';
-    picture.style.maxWidth = (image.width ?? 100) + '%';
+    if (image.width != null) picture.style.maxWidth = image.width + '%';
     figure.append(picture);
     if (editable) {
       const remove = document.createElement('button');
@@ -132,7 +163,7 @@
         status.textContent = '';
       });
       saveWidth.onclick = async () => {
-        size.input.disabled = saveWidth.disabled = remove.disabled = true;
+        size.input.disabled = saveWidth.disabled = remove.disabled = replace.disabled = true;
         try {
           const response = await fetch(url, {
             method:'PATCH', headers:{'Content-Type':'application/json'},
@@ -145,12 +176,106 @@
           status.textContent = 'Nepavyko išsaugoti vaizdo pločio.';
           saveWidth.disabled = false;
         } finally {
-          size.input.disabled = remove.disabled = false;
+          size.input.disabled = remove.disabled = replace.disabled = false;
         }
       };
-      figure.append(size.label, saveWidth, remove, status);
+      const replace = replaceControl(url, () => image.width ?? 100, () => {
+        picture.src = url + '?v=' + Date.now();
+      }, busy => {
+        size.input.disabled = remove.disabled = replace.disabled = busy;
+        saveWidth.disabled = busy || Number(size.input.value) === (image.width ?? 100);
+      }, status);
+      figure.append(size.label, saveWidth, replace, remove, status);
     }
     list.append(figure);
+  }
+
+  function manageOriginalImages(originals, editable) {
+    const selector = 'main .diagram, main img, main svg[role="img"], main figure svg';
+    const visuals = [...document.querySelectorAll(selector)].filter(node =>
+      !node.closest('header, .lesson-images, .lesson-edit-controls') && !node.parentElement.closest(selector));
+    visuals.forEach((original, index) => {
+      const slot = index + 1;
+      const saved = originals.find(image => image.slot === slot);
+      if (saved?.removed) {
+        original.remove();
+        return;
+      }
+      const url = imageEndpoint + '/original/' + slot;
+      let visual = original;
+      let width = saved?.width ?? 100;
+      const resize = value => {
+        if (visual.tagName === 'IMG') visual.style.maxWidth = value + '%';
+        else visual.style.zoom = value + '%';
+      };
+      const installReplacement = () => {
+        const picture = document.createElement('img');
+        picture.className = 'lesson-original-replacement';
+        picture.alt = original.getAttribute('alt') || original.getAttribute('aria-label') || '';
+        picture.src = url + '?v=' + Date.now();
+        visual.replaceWith(picture);
+        visual = picture;
+        resize(width);
+      };
+      if (saved?.replaced) installReplacement();
+      else if (saved) resize(width);
+      if (!editable) return;
+      const controls = document.createElement('div');
+      controls.className = 'lesson-edit-controls';
+      const size = widthControl(width);
+      const save = document.createElement('button');
+      save.type = 'button';
+      save.textContent = 'Išsaugoti plotį';
+      save.disabled = true;
+      const remove = document.createElement('button');
+      remove.type = 'button';
+      remove.textContent = 'Pašalinti vaizdą';
+      const status = document.createElement('p');
+      status.setAttribute('role','status');
+      const setBusy = busy => {
+        size.input.disabled = remove.disabled = replace.disabled = busy;
+        save.disabled = busy || Number(size.input.value) === width;
+      };
+      const replace = replaceControl(url, () => width, () => {
+        installReplacement();
+        size.input.value = String(width);
+        size.input.dispatchEvent(new Event('input'));
+      }, setBusy, status);
+      size.input.addEventListener('input', () => {
+        resize(Number(size.input.value));
+        save.disabled = Number(size.input.value) === width;
+      });
+      save.onclick = async () => {
+        setBusy(true);
+        try {
+          const value = Number(size.input.value);
+          const response = await fetch(url, {method:'PATCH', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({width:value})});
+          if (!response.ok) throw new Error();
+          width = value;
+          status.textContent = 'Vaizdo plotis išsaugotas.';
+        } catch {
+          status.textContent = 'Nepavyko išsaugoti vaizdo pločio.';
+        } finally {
+          setBusy(false);
+        }
+      };
+      remove.onclick = async () => {
+        if (!window.confirm('Pašalinti šį vaizdą iš pamokos?')) return;
+        setBusy(true);
+        try {
+          const response = await fetch(url, {method:'DELETE'});
+          if (!response.ok) throw new Error();
+          visual.remove();
+          controls.remove();
+        } catch {
+          status.textContent = 'Nepavyko pašalinti vaizdo.';
+          setBusy(false);
+        }
+      };
+      controls.append(size.label, save, replace, remove, status);
+      visual.after(controls);
+    });
   }
 
   function addImageEditor(block, controls) {
@@ -347,7 +472,8 @@
       if (typeof text === 'string') render(block, text, formatting?.[block.dataset.lessonText]);
     }
     if (publication) blocks.forEach(addEditor);
-    read(imageEndpoint).then(({images}) => {
+    read(imageEndpoint).then(({images, originals = []}) => {
+      manageOriginalImages(originals, Boolean(publication));
       const byNumber = new Map(blocks.map(block => [Number(block.dataset.lessonText), block]));
       for (const image of images) {
         const block = byNumber.get(image.block);

@@ -183,6 +183,29 @@ function validImageWidth(value: unknown): value is number {
  return typeof value==='number' && Number.isInteger(value) && value>=20 && value<=100;
 }
 
+async function readLessonImage(req:Request) {
+ const limit = 1_500_000;
+ if(Number(req.headers.get('content-length')||0)>limit+16_384)fail('Vaizdas turi būti iki 1,5 MB.',413);
+ const data = await req.formData().catch(() => fail('Nepavyko perskaityti vaizdo.'));
+ const file = data.get('image');
+ if(!(file instanceof File) || !file.size)fail('Pasirinkite vaizdą.');
+ if(file.size>limit)fail('Vaizdas turi būti iki 1,5 MB.',413);
+ const image = await file.arrayBuffer();
+ const bytes = new Uint8Array(image);
+ const signature = String.fromCharCode(...bytes.subarray(0,12));
+ let mime: string;
+ if(signature.startsWith('\x89PNG\r\n\x1a\n'))mime='image/png';
+ else if(bytes[0]===255 && bytes[1]===216 && bytes[2]===255)mime='image/jpeg';
+ else if(signature.startsWith('RIFF') && signature.slice(8)==='WEBP')mime='image/webp';
+ else if(signature.startsWith('GIF87a') || signature.startsWith('GIF89a'))mime='image/gif';
+ else fail('Rinkitės JPG, PNG, WebP arba GIF vaizdą.');
+ const alt = clean(data.get('alt'),300);
+ const width = data.has('width') ? Number(data.get('width')) : 100;
+ if(!validImageWidth(width))fail('Pasirinkite plotį nuo 20 iki 100 %.');
+
+  return {image,mime,alt,width};
+}
+
 let lessonImageTable: Promise<unknown> | undefined;
 function ensureLessonImages() {
  return lessonImageTable ??= db().batch([
@@ -193,6 +216,10 @@ function ensureLessonImages() {
   db().prepare(`CREATE TABLE IF NOT EXISTS lesson_image_display (
    id TEXT PRIMARY KEY NOT NULL REFERENCES lesson_images(id) ON DELETE CASCADE,
    width INTEGER NOT NULL CHECK (width BETWEEN 20 AND 100)
+  )`),
+  db().prepare(`CREATE TABLE IF NOT EXISTS lesson_original_images (
+   lesson TEXT NOT NULL, slot INTEGER NOT NULL, width INTEGER NOT NULL DEFAULT 100,
+   removed INTEGER NOT NULL DEFAULT 0, mime TEXT, image BLOB, PRIMARY KEY(lesson,slot)
   )`),
  ]).catch(error => {
   lessonImageTable = undefined;
@@ -297,28 +324,45 @@ export async function api(req:Request,path:string[]):Promise<Response>{
    const {results} = await db().prepare(`SELECT i.id,i.block,i.alt,COALESCE(d.width,100) AS width FROM lesson_images i
     LEFT JOIN lesson_image_display d ON d.id=i.id WHERE i.lesson=? ORDER BY i.created,i.id`)
     .bind(lesson).all<{id:string;block:number;alt:string;width:number}>();
-   return json({images:results});
+   const {results: originals} = await db().prepare(
+    'SELECT slot,width,removed,mime IS NOT NULL AS replaced FROM lesson_original_images WHERE lesson=?'
+   ).bind(lesson).all<{slot:number;width:number;removed:number;replaced:number}>();
+   return json({images:results,originals});
+  }
+  if(block==='original' && path.length===4 && /^[1-9][0-9]?$/.test(id)){
+   const slot=Number(id);
+   await ensureLessonImages();
+   if(method==='PATCH'){
+    const data=await req.json().catch(()=>null) as {width?:unknown}|null;
+    if(!validImageWidth(data?.width))fail('Pasirinkite plotį nuo 20 iki 100 %.');
+    await db().prepare(`INSERT INTO lesson_original_images(lesson,slot,width) VALUES(?,?,?)
+     ON CONFLICT(lesson,slot) DO UPDATE SET width=excluded.width`).bind(lesson,slot,data.width).run();
+    return json({width:data.width});
+   }
+   if(method==='DELETE'){
+    await db().prepare(`INSERT INTO lesson_original_images(lesson,slot,removed) VALUES(?,?,1)
+     ON CONFLICT(lesson,slot) DO UPDATE SET removed=1,mime=NULL,image=NULL`).bind(lesson,slot).run();
+    return json({ok:true});
+   }
+   if(method==='PUT'){
+    const {mime,image,width}=await readLessonImage(req);
+    await db().prepare(`INSERT INTO lesson_original_images(lesson,slot,width,mime,image) VALUES(?,?,?,?,?)
+     ON CONFLICT(lesson,slot) DO UPDATE SET width=excluded.width,mime=excluded.mime,image=excluded.image,removed=0`)
+     .bind(lesson,slot,width,mime,image).run();
+    return json({width});
+   }
+   if(method==='GET'){
+    const saved=await db().prepare('SELECT mime,image FROM lesson_original_images WHERE lesson=? AND slot=? AND removed=0 AND image IS NOT NULL')
+     .bind(lesson,slot).first<{mime:string;image:number[]}>();
+    if(!saved)fail('Vaizdas nerastas.',404);
+    return new Response(Uint8Array.from(saved.image),{headers:{
+     'Content-Type':saved.mime,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff',
+    }});
+   }
   }
   if(!/^[1-9][0-9]*$/.test(block) || Number(block)>lessonTextBlocks[lesson])fail('Teksto blokas nerastas.',404);
   if(method==='POST' && path.length===3){
-   const limit = 1_500_000;
-   if(Number(req.headers.get('content-length')||0)>limit+16_384)fail('Vaizdas turi būti iki 1,5 MB.',413);
-   const data = await req.formData().catch(() => fail('Nepavyko perskaityti vaizdo.'));
-   const file = data.get('image');
-   if(!(file instanceof File) || !file.size)fail('Pasirinkite vaizdą.');
-   if(file.size>limit)fail('Vaizdas turi būti iki 1,5 MB.',413);
-   const image = await file.arrayBuffer();
-   const bytes = new Uint8Array(image);
-   const signature = String.fromCharCode(...bytes.subarray(0,12));
-   let mime: string;
-   if(signature.startsWith('\x89PNG\r\n\x1a\n'))mime='image/png';
-   else if(bytes[0]===255 && bytes[1]===216 && bytes[2]===255)mime='image/jpeg';
-   else if(signature.startsWith('RIFF') && signature.slice(8)==='WEBP')mime='image/webp';
-   else if(signature.startsWith('GIF87a') || signature.startsWith('GIF89a'))mime='image/gif';
-   else fail('Rinkitės JPG, PNG, WebP arba GIF vaizdą.');
-   const alt = clean(data.get('alt'),300);
-   const width = data.has('width') ? Number(data.get('width')) : 100;
-   if(!validImageWidth(width))fail('Pasirinkite plotį nuo 20 iki 100 %.');
+   const {image,mime,alt,width} = await readLessonImage(req);
    const id = uid();
    await ensureLessonImages();
    await db().batch([
@@ -330,6 +374,13 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   }
   if(path.length===4 && /^[a-f0-9-]{36}$/.test(id)){
    await ensureLessonImages();
+   if(method==='PUT'){
+    const {mime,image}=await readLessonImage(req);
+    const saved=await db().prepare('UPDATE lesson_images SET mime=?,image=? WHERE lesson=? AND block=? AND id=? RETURNING id')
+     .bind(mime,image,lesson,Number(block),id).first();
+    if(!saved)fail('Vaizdas nerastas.',404);
+    return json({ok:true});
+   }
    if(method==='PATCH'){
     const value = await req.json().catch(()=>null) as {width?:unknown}|null;
     if(!validImageWidth(value?.width))fail('Pasirinkite plotį nuo 20 iki 100 %.');
