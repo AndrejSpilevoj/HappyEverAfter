@@ -1,18 +1,40 @@
 'use strict';
-const bank = JSON.parse(document.getElementById('questions').textContent);
+const questionData = JSON.parse(document.getElementById('questions').textContent);
 function shuffle(items){
  const result=[...items];
  for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
  return result;
 }
-const rotationKey = 'quiz-rotation:' + location.pathname;
-let pools;
-try { pools = JSON.parse(sessionStorage.getItem(rotationKey)); } catch {}
-if (!Array.isArray(pools) || pools.length !== 10) pools = Array.from({length:10}, () => []);
+// Flat banks keep their existing one-question-per-skill rotation.
+const tiers = Array.isArray(questionData) ? null : questionData.tiers;
+const rotationKey = 'quiz-rotation:' + location.pathname + (tiers ? ':tiers-v1' : '');
+const bank = tiers ? tiers.flatMap(tier => tier.questions) : questionData;
+const indices = bank.map((_,i)=>i);
+let offset = 0;
+const groups = tiers ? tiers.map(({count,questions}) => {
+ const candidates = indices.slice(offset,offset+questions.length);
+ offset += questions.length;
+ return {count,candidates};
+}) : Array.from({length:10}, (_,skill) => ({
+ count: 1,
+ candidates: indices.filter(i=>i%10===skill)
+}));
+let savedPools;
+try { savedPools = JSON.parse(sessionStorage.getItem(rotationKey)); } catch {}
+const pools = groups.map(({candidates},tier) => {
+ const saved = Array.isArray(savedPools) ? savedPools[tier] : null;
+ return Array.isArray(saved) && new Set(saved).size === saved.length &&
+  saved.every(i=>candidates.includes(i)) ? saved : [];
+});
 function round() {
- const selected = pools.map((pool,skill) => {
-  if (!pool.length) pools[skill] = shuffle(bank.map((_,i)=>i).filter(i=>i%10===skill));
-  return bank[pools[skill].pop()];
+ const selected = groups.flatMap(({count,candidates},tier) => {
+  const pool = pools[tier];
+  if (pool.length < count) {
+   // Finish the previous rotation before refilling, without duplicates in this round.
+   const remaining = new Set(pool);
+   pool.unshift(...shuffle(candidates.filter(i=>!remaining.has(i))));
+  }
+  return shuffle(Array.from({length:count},()=>bank[pool.pop()]));
  });
  try { sessionStorage.setItem(rotationKey,JSON.stringify(pools)); } catch {}
  return selected;

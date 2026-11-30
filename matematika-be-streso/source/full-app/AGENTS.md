@@ -43,6 +43,13 @@ A Lithuanian mathematics teaching website with public video lessons, paid remote
 - Footer: one "Apie mane" link to the existing LinkedIn account. Do not restore "Matematika be streso · Tavo tempu."
 - Social sharing uses a dedicated image rather than the raw logo. Current asset: /social-preview-v2.png, 1200×630, centered logo approximately 75% of the image width. Preserve safe margins and update Open Graph/Twitter metadata together if changing it.
 
+## Lesson assessments
+
+- Keep tests solvable without a calculator. Use numbers students are expected to recognize or work with by hand.
+- Begin with accessible tasks and progress through fixed difficulty tiers. Randomize within each tier.
+- Increase difficulty through reasoning that students have already learned or that the lesson demonstrates. Keep typed answers, hints, and worked solutions.
+- For the introductory square-root test, use only integer perfect-square radicands from 0 through 225. Apply this limit to every evaluated radicand, including intermediate values if nested roots are taught and later assessed.
+
 ## Private workspaces
 
 - Username/password login; teacher creates accounts. Students must only access their own work.
