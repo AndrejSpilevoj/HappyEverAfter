@@ -31,6 +31,15 @@
       if (previous?.[1] === mask) previous[0] += text;
       else runs.push([text, mask]);
     }
+    const isBlock = node => node instanceof HTMLElement && node.matches('div,p');
+    function visitChildren(parent, mask) {
+      let previous;
+      for (const child of parent.childNodes) {
+        if (previous && (isBlock(previous) || isBlock(child))) add('\n', 0);
+        visit(child, mask);
+        previous = child;
+      }
+    }
     function visit(node, mask) {
       if (node.nodeType === Node.TEXT_NODE) {
         add(node.data, mask);
@@ -42,10 +51,9 @@
         return;
       }
       const tagMask = {B:1, STRONG:1, I:2, EM:2, U:4, S:8, STRIKE:8, DEL:8}[node.tagName] || 0;
-      if (node.matches('div,p') && runs.length && !runs.at(-1)[0].endsWith('\n')) add('\n', 0);
-      for (const child of node.childNodes) visit(child, mask | tagMask);
+      visitChildren(node, mask | tagMask);
     }
-    for (const node of element.childNodes) visit(node, 0);
+    visitChildren(element, 0);
     return runs;
   }
 
