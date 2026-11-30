@@ -1,8 +1,9 @@
+import { renderLessonCodeRegister } from './lesson-code-register';
 import { renderLockedLesson } from './locked-lesson';
 import { activeLessonPaths, lessonByPath, setLessonPublication } from './lesson-publication';
 import { renderCatalog } from './lesson-catalog';
 import { topics } from './lesson-offers';
-import { lessonCheckout, lessonWebhook, redeemLessonCode, purchasedLessonPaths } from './lesson-payments';
+import { lessonCheckout, lessonWebhook, redeemLessonCode, purchasedLessonPaths, teacherTesterCode } from './lesson-payments';
 import {powersLessons, renderPowersLesson} from './laipsniu-pamokos';
 import numberSetLessons from './aibiu-pamokos.json';
 import {visitorAnalytics} from './visitor-analytics';
@@ -10,7 +11,7 @@ import { env } from 'cloudflare:workers';
 import { googleRoute, googleTeacher, googleLogout, drivePut, driveStart, driveChunk, driveTaskFolder, driveGet, driveTrash, gmailReady, gmailSend, digest } from './google';
 import type { GoogleEnv } from './google';
 const OWNER = 'andrej.spilevoj@gmail.com';
-type Bindings = Cloudflare.Env & GoogleEnv & { RESEND_API_KEY?:string; EMAIL_FROM?:string; TEACHER_EMAIL?:string; LESSON_SANDBOX_ENABLED?:string; STRIPE_TEST_SECRET_KEY?:string; STRIPE_TEST_WEBHOOK_SECRET?:string };
+type Bindings = Cloudflare.Env & GoogleEnv & { LESSON_TESTER_CODE?:string; RESEND_API_KEY?:string; EMAIL_FROM?:string; TEACHER_EMAIL?:string; LESSON_SANDBOX_ENABLED?:string; STRIPE_TEST_SECRET_KEY?:string; STRIPE_TEST_WEBHOOK_SECRET?:string };
 type Actor = {role:'teacher';name:string} | {role:'student';id:string;name:string;student_group:'regular'|'remote';service_plan:'homework'|'topics'|null;credits_used:number};
 const e = env as Bindings;
 const db = () => { if(!e.DB) throw new Error('Duomenų bazė dar neprijungta.'); return e.DB; };
@@ -448,16 +449,19 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   await db().prepare('DELETE FROM teacher_sessions').run();return teacherSession();
  }
  if(key==='tasks'&&method==='GET')return json(await listTasks(a));
+ if(key==='lesson-code-register'&&method==='GET'){
+  teacher(a);
+  return renderLessonCodeRegister(db(),url,await teacherTesterCode(e.LESSON_TESTER_CODE));
+ }
  if(key==='students'&&method==='GET'){teacher(a);return json((await db().prepare(`SELECT s.id,s.name,s.email,s.active,s.created,s.student_group,s.username,s.service_plan,${creditSQL} AS credits_used FROM students s ORDER BY s.name COLLATE NOCASE`).all()).results);}
  if(key==='students'&&method==='POST'){
   teacher(a);const data:any=await req.json();const name=clean(data.name,80),email=clean(data.email,254).toLowerCase();
   if(!name)fail('Įrašyk mokinio vardą.');if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))fail('Patikrink el. pašto adresą.');
   const group=data.student_group||'regular';
   if(!['regular','remote'].includes(group))fail('Pasirink mokinių grupę.');
-  const plan=group==='remote'?(data.service_plan||'homework'):null;
-  if(group==='remote'&&(!email||!['homework','topics'].includes(plan)))fail('Nuotolinei pagalbai reikia el. pašto ir pasirinkto paketo.');
+  if(group==='remote')fail('Nuotolinės pagalbos paslauga baigta.',410);
   const login=data.username?await credentials(data):null;if(login&&!login.password)fail('Įrašyk slaptažodį.');
-  const c=code(),id=uid();await db().prepare('INSERT INTO students(id,name,email,code_hash,created,student_group,service_plan,username,password_hash) VALUES(?,?,?,?,?,?,?,?,?)').bind(id,name,email||null,await hash(c),now(),group,plan,login?.name||null,login?.password||null).run();return json(login?{id,username:login.name}:{id,code:c});
+  const c=code(),id=uid();await db().prepare('INSERT INTO students(id,name,email,code_hash,created,student_group,service_plan,username,password_hash) VALUES(?,?,?,?,?,?,?,?,?)').bind(id,name,email||null,await hash(c),now(),group,null,login?.name||null,login?.password||null).run();return json(login?{id,username:login.name}:{id,code:c});
  }
  if(path[0]==='students'&&path.length===2&&method==='DELETE'){
   teacher(a);const id=path[1];
@@ -495,13 +499,13 @@ export async function api(req:Request,path:string[]):Promise<Response>{
  }
  if(key==='questions'&&method==='POST'){
   if(a.role!=='student')fail('Ši forma skirta mokiniams.',403);
+  if(a.student_group==='remote')fail('Nuotolinės pagalbos paslauga baigta.',410);
   const f=await req.formData(),body=clean(f.get('body')),items=await collectFiles(f,false);
   if(!body&&!items.length)fail('Parašyk klausimą arba pridėk uždavinio nuotrauką.');
-  const helpType=clean(f.get('help_type'));if(a.student_group==='remote'&&helpType&&!['homework','topic'].includes(helpType))fail('Pasirink pagalbos tipą.');
-  const kind=a.student_group==='remote'?(helpType||(a.service_plan==='topics'?'topic':'homework')):'question';
-  const id=uid(),title=clean(f.get('title'),120)||(kind==='homework'?'Namų darbo patikra':kind==='topic'?'Temos paaiškinimas':'Klausimas mokytojui');await upload(items,id,title,a.name);
-  try{await db().batch([db().prepare('INSERT INTO tasks(id,title,body,kind,created) VALUES(?,?,?,?,?)').bind(id,title,body,kind,now()),db().prepare('INSERT INTO assignments(task_id,student_id) VALUES(?,?)').bind(id,a.id),...items.map(x=>fileInsert(x,id,null,a.id))]);}catch(err){await cleanup(items);throw err;}
-  const sent=await notify(OWNER,`${a.student_group==='remote'?'Nuotolinė pagalba: ':''}${a.name} uždavė klausimą`,`${a.name} atsiuntė klausimą: ${title}.\n\nAtidaryti: ${url.origin}/?area=teacher&task=${id}&student=${a.id}\n\nMatematika be streso`);
+  const id=uid(),title=clean(f.get('title'),120)||'Klausimas mokytojui';
+  await upload(items,id,title,a.name);
+  try{await db().batch([db().prepare('INSERT INTO tasks(id,title,body,kind,created) VALUES(?,?,?,?,?)').bind(id,title,body,'question',now()),db().prepare('INSERT INTO assignments(task_id,student_id) VALUES(?,?)').bind(id,a.id),...items.map(x=>fileInsert(x,id,null,a.id))]);}catch(err){await cleanup(items);throw err;}
+  const sent=await notify(OWNER,`${a.name} uždavė klausimą`,`${a.name} atsiuntė klausimą: ${title}.\n\nAtidaryti: ${url.origin}/?area=teacher&task=${id}&student=${a.id}\n\nMatematika be streso`);
   return json({id,queued:sent?0:1});
  }
  if(key==='tasks'&&method==='POST'){

@@ -263,3 +263,7 @@ export function catalogLessonPath(pathname: string): string | undefined {
   path = path.replace(/^\/pamokos\//, '/bandymai/');
   return lessonByPath.has(path) ? path : undefined;
 }
+
+export async function teacherTesterCode(code: string | undefined) {
+  return code && await validPreviewCode(code) ? {code,expires:previewExpiresAt} : null;
+}
