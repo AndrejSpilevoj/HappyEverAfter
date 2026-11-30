@@ -26,7 +26,7 @@ const hour = 3_600_000;
 
 // Temporary review access. Keep only the hash in source and enforce expiry on every request.
 const previewCodeHash = '069ed922bafde8136ac4e2c07d0abce8e947a600dce337b1eec39fb6f6ec9498';
-const previewExpiresAt = 1796114615938;
+const previewExpiresAt = 1798754400000; // 2027-01-01 00:00 Europe/Vilnius
 const previewCookie = 'math_lesson_preview';
 async function validPreviewCode(code: string) {
   return Date.now() < previewExpiresAt && /^[A-F0-9]{32}$/.test(code) &&
