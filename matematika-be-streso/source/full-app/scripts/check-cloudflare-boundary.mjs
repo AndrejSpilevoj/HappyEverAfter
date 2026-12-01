@@ -10,7 +10,8 @@ const { outputText } = ts.transpileModule(isolated, {
 const stubs = `
 const catalogRoute = pathname => pathname === '/pamokos' ? 'catalog' : undefined;
 const lessonCatalog = async () => new Response('catalog');
-const catalogLessonPath = pathname => ['/bandymai/lesson.html','/bandymai/lesson.js'].includes(pathname) ? '/bandymai/lesson' : undefined;
+const catalogLessonPath = pathname => ['/bandymai/lesson.html','/bandymai/lesson.js','/pamokos/lesson'].includes(pathname) ? '/bandymai/lesson' : undefined;
+const publicLessonUrl = () => '/pamokos/lesson';
 const lessonAccessStatus = async request => request.headers.has('oai-authenticated-user-id') ? 200 : request.headers.has('published-fixture') ? 403 : 404;
 const lockedLesson = async () => new Response('teaser');
 const handler = { fetch: async request => Response.json(Object.fromEntries(request.headers)) };
@@ -45,7 +46,11 @@ const hidden = await worker.fetch(new Request("https://example.com/bandymai/less
 assert.equal(hidden.status, 404);
 assert.equal(hidden.headers.get("cache-control"), "private, no-store");
 
-const locked = await worker.fetch(new Request("https://example.com/bandymai/lesson.html", {headers:{"published-fixture":"yes"}}), {}, {});
+const published = {headers:{"published-fixture":"yes"}};
+const redirected = await worker.fetch(new Request("https://example.com/bandymai/lesson.html", published), {}, {});
+assert.equal(redirected.status, 308);
+assert.equal(redirected.headers.get("location"), "https://example.com/pamokos/lesson");
+const locked = await worker.fetch(new Request("https://example.com/pamokos/lesson", published), {}, {});
 assert.equal(await locked.text(), "teaser");
 const lockedScript = await worker.fetch(new Request("https://example.com/bandymai/lesson.js", {headers:{"published-fixture":"yes"}}), {}, {});
 assert.equal(lockedScript.status, 403);

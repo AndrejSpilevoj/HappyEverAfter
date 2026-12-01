@@ -124,3 +124,64 @@ label{display:block}input{max-width:100%;padding:8px;border:1px solid #a9bdcf;bo
 @media(max-width:720px){.locked-grid{grid-template-columns:1fr}}
 
 .locked-sample p{white-space:pre-wrap;overflow-wrap:anywhere}
+
+.teacher-topic-columns {
+  grid-template-columns: minmax(0, 1fr);
+}
+.teacher-lessons li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 20px;
+  margin: 0;
+  padding-block: 16px;
+}
+.teacher-lessons .lesson-title {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.teacher-lessons .lesson-actions {
+  display: grid;
+  grid-template-columns: 7.5rem 11.5rem 7rem;
+  gap: 10px;
+}
+.teacher-lessons .lesson-status {
+  justify-self: start;
+  border-radius: 6px;
+  background: #edf2f7;
+  color: #455e75;
+  padding: 3px 8px;
+  font-size: 16px;
+}
+.teacher-lessons .lesson-actions:has(button[aria-pressed="true"]) .lesson-status {
+  background: #e3f4e9;
+  color: #185d38;
+}
+.teacher-lessons .action {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  height: 100%;
+  padding: 7px 10px;
+  text-align: center;
+}
+.teacher-lessons .publication-action {
+  background: #fff;
+  color: #174a7b;
+  font-weight: 600;
+}
+.teacher-lessons :is(a, button):focus-visible {
+  outline: 3px solid #327eb5;
+  outline-offset: 3px;
+}
+@media (max-width: 760px) {
+  .teacher-lessons li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .teacher-lessons .lesson-actions {
+    grid-template-columns: minmax(0, 11.5rem) minmax(0, 7rem);
+  }
+  .teacher-lessons .lesson-status {
+    grid-column: 1 / -1;
+  }
+}

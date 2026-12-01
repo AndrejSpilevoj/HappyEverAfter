@@ -24,18 +24,25 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
   const status = (items: {path: string}[]) => teacher
     ? `${count(items)} iš ${items.length} paskelbta`
     : `Pamokų su testais: ${items.filter(lesson => visible(lesson.path)).length}`;
-  const listLessons = (group: (typeof topics)[number]) => `<ul class="lessons">${group.lessons.map((lesson) => {
+  const listLessons = (group: (typeof topics)[number]) => `<ul class="lessons${teacher ? ' teacher-lessons' : ''}">${group.lessons.map((lesson, index) => {
     if (!visible(lesson.path)) return '';
     const path = escape(publicLessonUrl(lesson.path));
-    const published = active.has(lesson.path);
-    const action = teacher
-      ? `<a class="action secondary" href="${path}">Peržiūrėti pamoką</a>
-         <span data-publication-status>${published ? 'Paskelbta' : 'Nepaskelbta'}</span>
-         <button class="action secondary" type="button" data-publication-path="${escape(lesson.path)}" aria-pressed="${published}">${published ? 'Paslėpti' : 'Paskelbti'}</button>`
-      : lesson.free || purchased.has(lesson.path)
-        ? `<a class="action free" href="${path}">Atidaryti pamoką</a>`
-        : `<a class="action secondary" href="${path}">Peržiūrėti pamoką</a>`;
-    return `<li><span>${escape(lesson.title)}</span><span class="lesson-actions">${action}</span></li>`;
+    const lessonTitle = escape(lesson.title);
+    if (teacher) {
+      const published = active.has(lesson.path);
+      const titleId = `lesson-title-${index + 1}`;
+      return `<li><strong class="lesson-title" id="${titleId}">${lessonTitle}</strong>
+        <div class="lesson-actions">
+          <span class="lesson-status" data-publication-status>${published ? 'Paskelbta' : 'Nepaskelbta'}</span>
+          <a class="action secondary" href="${path}" aria-describedby="${titleId}">Peržiūrėti pamoką</a>
+          <button class="action publication-action" type="button" data-publication-path="${escape(lesson.path)}"
+            aria-describedby="${titleId}" aria-pressed="${published}">${published ? 'Paslėpti' : 'Paskelbti'}</button>
+        </div></li>`;
+    }
+    const action = lesson.free || purchased.has(lesson.path)
+      ? `<a class="action free" href="${path}">Atidaryti pamoką</a>`
+      : `<a class="action secondary" href="${path}">Peržiūrėti pamoką</a>`;
+    return `<li><span>${lessonTitle}</span><span class="lesson-actions">${action}</span></li>`;
   }).join('')}</ul>`;
   const topicCards = (grade: number) => listed.filter(topic => topic.grade === grade).map(topic => {
     return `<article class="card topic"><div class="topic-summary"><div><h3>${escape(topic.title)}</h3>
@@ -44,7 +51,7 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
   }).join('');
   const body = topic
     ? `<a href="/pamokos#${topic.grade}-klase">← ${topic.grade} klasės temos</a><h1>${escape(title)}</h1>
-       <div class="columns"><section class="card"><h2>Pamokos ir testai</h2>
+       <div class="columns${teacher ? ' teacher-topic-columns' : ''}"><section class="card"><h2>Pamokos ir testai</h2>
        ${listLessons(topic)}</section>
        ${!teacher && topic.lessons.some(lesson => !lesson.free && active.has(lesson.path))
          ? `<section class="card offer"><h2>Prieiga prie visos temos</h2>
@@ -56,7 +63,7 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
        ${!teacher && topics.some(topic => topic.lessons.some(lesson => !lesson.free && active.has(lesson.path)))
          ? '<div class="purchase-row catalogue-purchase"><a class="action" href="/prieiga">Įsigyti prieigą</a></div>' : ''}`;
   return new Response(`<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${escape(title)} · Matematika be streso</title><link rel="stylesheet" href="/pamoku-katalogas.css"></head>
+    <title>${escape(title)} · Matematika be streso</title><link rel="stylesheet" href="/pamoku-katalogas.css?v=teacher-topic"></head>
     <body><header><nav aria-label="Pagrindinė navigacija"><a href="/" class="brand"><img src="/logo.webp" alt="Matematika be streso"></a>
     <a href="/pamokos">Pamokos ir testai</a><a class="action secondary" href="/prieiga#kodas">Įvesti kodą</a>
     ${teacher ? '<a href="/?area=teacher">Mokytojo erdvė</a>' : ''}</nav></header>
