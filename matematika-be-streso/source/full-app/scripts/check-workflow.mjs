@@ -258,6 +258,19 @@ console.log('PASS: mixed code checkout, Stripe signature and amount, replay-safe
 
 const {topics:lessonTopics} = await import('../lib/lesson-offers.ts');
 const {renderLockedLesson} = await import('../lib/locked-lesson.ts');
+const {lockedLesson} = await import('../lib/server.ts');
+const cubeText = 'lesson-text/kubine-saknis';
+await data(cubeText+'/1','PUT',{text:'Nauja antraštė <pavyzdys>'},owner);
+await data(cubeText+'/2','PUT',{text:'Nauja įžanga\n\n[[1/64]]'},owner);
+await data(cubeText+'/3','PUT',{text:'PRIVATUS_PAAIŠKINIMAS'},owner);
+let currentExcerpt = await (await lockedLesson(requestFor('/pamokos/kubine-saknis'),unpublishedLesson)).text();
+assert.match(currentExcerpt,/Nauja antraštė &lt;pavyzdys&gt;/);
+assert.ok(currentExcerpt.includes('Nauja įžanga'));
+assert.ok(currentExcerpt.includes('1/64'));
+assert.doesNotMatch(currentExcerpt,/Sudėk kubą|PRIVATUS_PAAIŠKINIMAS|\[\[/);
+await call(cubeText+'/2','DELETE',null,owner);
+currentExcerpt = await (await lockedLesson(requestFor('/pamokos/kubine-saknis'),unpublishedLesson)).text();
+assert.doesNotMatch(currentExcerpt,/Nauja įžanga|Sudėk kubą/);
 for (const lesson of lessonTopics.flatMap(topic=>topic.lessons).filter(lesson=>!lesson.free)) {
   const preview = renderLockedLesson(lesson.path);
   assert.equal(preview.status,200,lesson.path);

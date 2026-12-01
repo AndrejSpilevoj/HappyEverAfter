@@ -122,3 +122,5 @@ label{display:block}input{max-width:100%;padding:8px;border:1px solid #a9bdcf;bo
 .locked-message:empty{display:none}
 .locked-message[data-passed=true]{color:#185d38;font-weight:650}
 @media(max-width:720px){.locked-grid{grid-template-columns:1fr}}
+
+.locked-sample p{white-space:pre-wrap;overflow-wrap:anywhere}

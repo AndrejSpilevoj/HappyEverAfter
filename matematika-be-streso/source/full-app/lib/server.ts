@@ -235,7 +235,14 @@ export async function lessonAccessStatus(req: Request, path: string) {
 }
 
 export async function lockedLesson(req: Request, path: string) {
- const response = renderLockedLesson(path);
+ const slug = path.split('/').at(-1);
+ const excerpt: Record<string,string> = {};
+ if(slug && Object.hasOwn(lessonTextBlocks,slug)){
+  const {results}=await db().prepare('SELECT key,value FROM app_settings WHERE key IN (?,?)')
+   .bind('lesson_text:'+slug+':1','lesson_text:'+slug+':2').all<{key:string;value:string}>();
+  for(const row of results) excerpt[row.key.slice(-1)]=row.value;
+ }
+ const response = renderLockedLesson(path,excerpt);
  return req.method === 'HEAD' ? new Response(null,response) : response;
 }
 

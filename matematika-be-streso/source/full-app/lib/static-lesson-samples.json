@@ -85,8 +85,8 @@
   },
   "kvadratine-saknis": {
     "lines": [
-      "Įsivaizduok, kad kvadratinį sklypą suskirstei į 1 m² kvadratėlius. Iš viso jų yra 144. Kiek kvadratėlių telpa palei vieną kraštinę?",
-      "Kadangi 12 · 12 = 144, palei kraštinę telpa 12 kvadratėlių. Vadinasi, kraštinė yra 12 m. Trumpai rašome √144 = 12."
+      "Kokio ilgio yra kvadrato kraštinė?",
+      "Įsivaizduok, kad kvadratinį sklypą suskirstei į 1 m² kvadratėlius. Iš viso jų yra 144. Kiek kvadratėlių telpa palei vieną kraštinę? Kadangi 12 · 12 = 144, palei kraštinę telpa 12 kvadratėlių. Vadinasi, kraštinė yra 12 m. Trumpai rašome √144 = 12."
     ],
     "tasks": [
       [

@@ -142,9 +142,9 @@ test('flat banks still use one variant per original skill and saved rotation', (
 });
 
 test('locked preview excerpt and all five typed tasks match the current lesson and quiz', () => {
- const excerpt = lesson.match(/data-lesson-text="2">([^<]+)</)[1];
+ const excerpt = [1,2].map(n => lesson.match(new RegExp(`data-lesson-text="${n}">([^<]+)<`))[1]);
  const preview = JSON.parse(read('../lib/static-lesson-samples.json'))['kvadratine-saknis'];
- assert.equal(preview.lines.join(' '), excerpt);
+ assert.deepEqual(preview.lines, excerpt);
  assert.equal(preview.tasks.length, 5);
  const radicands = preview.tasks.map(([expression, answer], i) => {
   const [,radicand] = expression.match(/^√(\d+) =$/);

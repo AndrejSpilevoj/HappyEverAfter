@@ -33,13 +33,16 @@ function sampleFor(path: string): Sample | undefined {
   }
 }
 
-export function renderLockedLesson(path: string) {
+export function renderLockedLesson(path: string, excerpt: Record<string,string> = {}) {
   const topic = topics.find(topic => topic.lessons.some(lesson => lesson.path === path));
   const lesson = topic?.lessons.find(lesson => lesson.path === path);
   const sample = sampleFor(path);
   if (!topic || !lesson || !sample || sample.lines.length!==2 || sample.tasks.length!==5) {
     return new Response('Pamoka nerasta.',{status:404,headers:{'Cache-Control':'private, no-store'}});
   }
+  const lines = sample.lines.map((line,index) => (excerpt[String(index+1)] ?? line)
+    .replace(/\[\[(-?\d{1,12}\/\d{1,12}|(?:\d{1,12}|\p{L})\^-?\d{1,4})\]\]/gu,'$1'))
+    .filter(line => line.trim());
   const escape = (value: string) => value.replace(/[&<>"']/g, character =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[character]!);
   return new Response(`<!doctype html><html lang="lt"><head><meta charset="utf-8">
@@ -49,7 +52,7 @@ export function renderLockedLesson(path: string) {
       <a href="/${topic.id}-tema">${topic.grade} klasė · ${escape(topic.title)}</a></nav></header>
     <main id="locked-lesson" data-lesson="${escape(path)}"><h1>${escape(lesson.title)}</h1>
       <div class="locked-grid"><div>
-        <section class="card locked-sample" aria-label="Pamokos ištrauka">${sample.lines.map(line=>`<p>${escape(line)}</p>`).join('')}
+        <section class="card locked-sample" aria-label="Pamokos ištrauka">${lines.map(line=>`<p>${escape(line)}</p>`).join('')}
           <div class="locked-fade" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         </section>
         <section class="card locked-unlock">
