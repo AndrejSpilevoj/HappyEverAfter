@@ -13,19 +13,22 @@
   ];
 
   const fractionPattern = /^(-?\d{1,12})\s*\/\s*(\d{1,12})$/;
-  function fractionElement(numerator, denominator) {
+  const powerPattern = /^(\d{1,12}|[\p{L}])\s*\^\s*(-?\d{1,4})$/u;
+  const basePattern = /^(?:\d{1,12}|[\p{L}])$/u;
+  function notationElement(kind, left, right) {
     const span = document.createElement('span');
-    span.dataset.lessonFraction = numerator + '/' + denominator;
+    span.dataset[kind === 'mfrac' ? 'lessonFraction' : 'lessonPower'] =
+      left + (kind === 'mfrac' ? '/' : '^') + right;
     span.contentEditable = 'false';
     const math = name => document.createElementNS('http://www.w3.org/1998/Math/MathML', name);
     const expression = math('math');
-    const fraction = math('mfrac');
-    const top = math('mn');
-    const bottom = math('mn');
-    top.textContent = numerator.replace('-', '−');
-    bottom.textContent = denominator;
-    fraction.append(top, bottom);
-    expression.append(fraction);
+    const notation = math(kind);
+    const first = math(/^\p{L}$/u.test(left) ? 'mi' : 'mn');
+    const second = math('mn');
+    first.textContent = left.replace('-', '−');
+    second.textContent = right.replace('-', '−');
+    notation.append(first, second);
+    expression.append(notation);
     span.append(expression);
     return span;
   }
@@ -34,9 +37,14 @@
     element.replaceChildren(...runs.map(([text, mask]) => {
       const fragment = document.createDocumentFragment();
       let offset = 0;
-      for (const match of text.matchAll(/\[\[(-?\d{1,12})\/(\d{1,12})\]\]/g)) {
-        if (Number(match[2]) === 0) continue;
-        fragment.append(text.slice(offset, match.index), fractionElement(match[1], match[2]));
+      for (const match of text.matchAll(/\[\[([^\]\n]{1,32})\]\]/g)) {
+        const fraction = match[1].match(fractionPattern);
+        const power = match[1].match(powerPattern);
+        const notation = fraction && Number(fraction[2]) !== 0
+          ? notationElement('mfrac', fraction[1], fraction[2])
+          : power && notationElement('msup', power[1], power[2]);
+        if (!notation) continue;
+        fragment.append(text.slice(offset, match.index), notation);
         offset = match.index + match[0].length;
       }
       fragment.append(text.slice(offset));
@@ -73,8 +81,9 @@
       }
       if (!(node instanceof HTMLElement)) return;
       const fraction = node.dataset.lessonFraction?.match(fractionPattern);
-      if (fraction) {
-        add('[[' + fraction[1] + '/' + fraction[2] + ']]', mask);
+      const power = node.dataset.lessonPower?.match(powerPattern);
+      if (fraction || power) {
+        add('[[' + (fraction ? fraction[1] + '/' + fraction[2] : power[1] + '^' + power[2]) + ']]', mask);
         return;
       }
       if (node.tagName === 'BR') {
@@ -473,32 +482,41 @@
         };
         toolbar.append(button);
       });
-      const fraction = document.createElement('button');
-      fraction.type = 'button';
-      fraction.textContent = 'Trupmena';
-      fraction.onmousedown = event => event.preventDefault();
-      fraction.onclick = () => {
-        input.focus();
-        if (range && input.contains(range.commonAncestorContainer)) {
-          selection.removeAllRanges();
-          selection.addRange(range);
-        }
-        const selected = selection.toString().trim().replace('−', '-');
-        let value = selected;
-        if (!fractionPattern.test(value)) {
-          value = window.prompt('Įrašyk trupmeną su pasviruoju brūkšniu, pvz., 1/64.', selected);
-          if (value === null) return;
-        }
-        const parts = value.trim().replace('−', '-').match(fractionPattern);
-        if (!parts || Number(parts[2]) === 0) {
-          status.textContent = 'Įrašyk trupmeną, kurios vardiklis nėra nulis.';
-          return;
-        }
-        document.execCommand('insertHTML', false, fractionElement(parts[1],parts[2]).outerHTML);
-        status.textContent = '';
-        remember();
-      };
-      toolbar.append(fraction);
+      function addNotationButton(kind, label, pattern, prompt, invalidMessage) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.textContent = label;
+        button.onmousedown = event => event.preventDefault();
+        button.onclick = () => {
+          input.focus();
+          if (range && input.contains(range.commonAncestorContainer)) {
+            selection.removeAllRanges();
+            selection.addRange(range);
+          }
+          const selected = selection.toString().trim().replace('−', '-');
+          let value = selected;
+          if (!pattern.test(value)) {
+            const initial = kind === 'msup' && basePattern.test(selected) ? selected + '^' : selected;
+            value = window.prompt(prompt, initial);
+            if (value === null) return;
+          }
+          const parts = value.trim().replace('−', '-').match(pattern);
+          if (!parts || (kind === 'mfrac' && Number(parts[2]) === 0)) {
+            status.textContent = invalidMessage;
+            return;
+          }
+          document.execCommand('insertHTML', false, notationElement(kind, parts[1], parts[2]).outerHTML);
+          status.textContent = '';
+          remember();
+        };
+        toolbar.append(button);
+      }
+      addNotationButton('mfrac', 'Trupmena', fractionPattern,
+        'Įrašyk trupmeną su pasviruoju brūkšniu, pvz., 1/64.',
+        'Įrašyk trupmeną, kurios vardiklis nėra nulis.');
+      addNotationButton('msup', 'Laipsnis', powerPattern,
+        'Įrašyk pagrindą ir rodiklį, pvz., 5^2, 5^3 arba x^2.',
+        'Įrašyk laipsnį, pvz., 5^2.');
       input.onpaste = event => {
         event.preventDefault();
         document.execCommand('insertText',false,event.clipboardData.getData('text/plain'));
