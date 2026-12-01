@@ -291,6 +291,18 @@ await data(lessonText+'/2','PUT',{text:'  Plain text  '},owner);
 const plainLesson = await data(lessonText,'GET',null,owner);
 assert.equal(plainLesson.blocks['2'],'Plain text');
 assert.equal(plainLesson.formatting['2'],undefined);
+await call(lessonText+'/2','PUT',{text:formattedText,runs:formatted,size:'giant'},owner,400);
+assert.deepEqual(await data(lessonText+'/2','PUT',{text:formattedText,runs:formatted,size:'standard'},owner),
+ {text:formattedText,runs:formatted,size:'standard'});
+assert.equal((await data(lessonText,'GET',null,owner)).sizes['2'],'standard');
+await data(lessonText+'/2','PUT',{text:formattedText,runs:formatted,size:'larger'},owner);
+assert.equal((await data(lessonText,'GET',null,owner)).sizes['2'],'larger');
+await call(lessonText+'/2','DELETE',null,pupil,403);
+assert.deepEqual(await data(lessonText+'/2','DELETE',null,owner),{ok:true});
+const deletedText = await data(lessonText,'GET',null,owner);
+assert.equal(deletedText.blocks['2'],'');
+assert.equal(deletedText.formatting['2'],undefined);
+assert.equal(deletedText.sizes['2'],undefined);
 
 const bytes = new Uint8Array([137,80,78,71,13,10,26,10]);
 const imageForm = width => {

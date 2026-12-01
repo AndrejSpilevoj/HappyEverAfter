@@ -57,9 +57,11 @@
     return runs;
   }
 
-  function render(block, text, runs) {
+  function render(block, text, runs, size) {
     renderRuns(block, runs || [[text, 0]]);
     block.hidden = !text;
+    if (size) block.dataset.textSize = size;
+    if (block.tagName === 'SUMMARY' && block.hidden) block.parentElement.open = true;
   }
 
   function widthControl(value) {
@@ -360,7 +362,25 @@
     edit.type = 'button';
     const isSummary = block.tagName === 'SUMMARY';
     edit.textContent = isSummary ? 'Redaguoti išskleidžiamą antraštę' : '✎ Redaguoti';
-    controls.append(edit);
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Ištrinti';
+    const deleteStatus = document.createElement('p');
+    deleteStatus.setAttribute('role','status');
+    remove.onclick = async () => {
+      if (!window.confirm('Ištrinti šį teksto bloką?')) return;
+      edit.disabled = remove.disabled = true;
+      try {
+        const response = await fetch(endpoint + '/' + block.dataset.lessonText, {method:'DELETE'});
+        if (!response.ok) throw new Error();
+        render(block, '');
+        controls.remove();
+      } catch {
+        deleteStatus.textContent = 'Nepavyko ištrinti teksto bloko.';
+        edit.disabled = remove.disabled = false;
+      }
+    };
+    controls.append(edit, remove, deleteStatus);
 
     // Keep the heading editor beside the disclosure, outside its clickable label.
     if (isSummary) block.parentElement.before(controls);
@@ -376,6 +396,20 @@
       input.setAttribute('aria-multiline', 'true');
       input.setAttribute('aria-label', 'Pamokos tekstas');
       renderRuns(input, readRuns(block));
+      const sizeLabel = document.createElement('label');
+      sizeLabel.append('Teksto dydis ');
+      const size = document.createElement('select');
+      for (const [value,label] of [['original','Pradinis'],['standard','Įprastas'],['larger','Šiek tiek didesnis']]) {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = label;
+        size.append(option);
+      }
+      size.value = block.dataset.textSize || 'original';
+      const previewSize = () => { input.dataset.textSize = size.value; };
+      size.onchange = previewSize;
+      previewSize();
+      sizeLabel.append(size);
       const toolbar = document.createElement('div');
       toolbar.className = 'lesson-format-toolbar';
       toolbar.setAttribute('role','group');
@@ -423,7 +457,7 @@
       const close = () => {
         document.removeEventListener('selectionchange',remember);
         form.remove();
-        edit.hidden = false;
+        edit.hidden = remove.hidden = false;
         edit.focus();
       };
       cancel.onclick = close;
@@ -435,7 +469,7 @@
           status.textContent = 'Įrašykite iki 4000 simbolių.';
           return;
         }
-        save.disabled = cancel.disabled = true;
+        save.disabled = cancel.disabled = size.disabled = true;
         for (const button of toolbar.children) button.disabled = true;
         input.contentEditable = 'false';
         status.textContent = 'Išsaugoma…';
@@ -443,21 +477,21 @@
           const response = await fetch(endpoint + '/' + block.dataset.lessonText, {
             method: 'PUT',
             headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({text, runs})
+            body: JSON.stringify({text, runs, size:size.value})
           });
           if (!response.ok) throw new Error('Save failed');
           const saved = await response.json();
-          render(block, saved.text, saved.runs);
+          render(block, saved.text, saved.runs, saved.size);
           close();
         } catch {
           status.textContent = 'Nepavyko išsaugoti. Pabandykite dar kartą.';
-          save.disabled = cancel.disabled = false;
+          save.disabled = cancel.disabled = size.disabled = false;
           for (const button of toolbar.children) button.disabled = false;
           input.contentEditable = 'true';
         }
       };
-      edit.hidden = true;
-      form.append(toolbar, input, save, cancel, status);
+      edit.hidden = remove.hidden = true;
+      form.append(toolbar, sizeLabel, input, save, cancel, status);
       controls.append(form);
       input.focus();
     };
@@ -468,12 +502,12 @@
     if (!response.ok) throw new Error('Read failed');
     return response.json();
   };
-  read(endpoint).then(async ({blocks: saved, formatting, publication}) => {
+  read(endpoint).then(async ({blocks: saved, formatting, sizes, publication}) => {
     for (const block of blocks) {
       const text = saved[block.dataset.lessonText];
-      if (typeof text === 'string') render(block, text, formatting?.[block.dataset.lessonText]);
+      if (typeof text === 'string') render(block, text, formatting?.[block.dataset.lessonText], sizes?.[block.dataset.lessonText]);
     }
-    if (publication) blocks.forEach(addEditor);
+    if (publication) blocks.filter(block => !block.hidden).forEach(addEditor);
     read(imageEndpoint).then(({images, originals = []}) => {
       manageOriginalImages(originals, Boolean(publication));
       const byNumber = new Map(blocks.map(block => [Number(block.dataset.lessonText), block]));

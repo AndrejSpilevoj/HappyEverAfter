@@ -407,18 +407,19 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   }
   fail('Neteisinga užklausa.',405);
  }
- if(path[0]==='lesson-text' && (method==='GET'||method==='PUT')){
+ if(path[0]==='lesson-text' && (method==='GET'||method==='PUT'||method==='DELETE')){
   const [,lesson,block]=path;
   const count=lessonTextBlocks[lesson];
   if(!Object.hasOwn(lessonTextBlocks,lesson))fail('Pamoka nerasta.',404);
   const setting='lesson_text:'+lesson;
   const formatSetting='lesson_format:'+lesson;
+  const sizeSetting='lesson_size:'+lesson;
   if(method==='GET' && path.length===2){
    const lessonPath = editableLessonPath(lesson);
    const status = lessonPath ? await lessonAccessStatus(req, lessonPath) : 404;
    if(status!==200)fail('Pamoka nepasiekiama.',status);
-   const {results}=await db().prepare("SELECT key,value FROM app_settings WHERE key LIKE ? OR key LIKE ?")
-    .bind(setting+':%',formatSetting+':%').all<{key:string;value:string}>();
+   const {results}=await db().prepare("SELECT key,value FROM app_settings WHERE key LIKE ? OR key LIKE ? OR key LIKE ?")
+    .bind(setting+':%',formatSetting+':%',sizeSetting+':%').all<{key:string;value:string}>();
    const blocks=Object.fromEntries(results.filter(row=>row.key.startsWith(setting+':'))
     .map(row=>[row.key.slice(setting.length+1),row.value]));
    const formatting: Record<string,LessonTextRun[]> = {};
@@ -429,27 +430,40 @@ export async function api(req:Request,path:string[]):Promise<Response>{
    }
    const publication = (await actor(req))?.role === 'teacher' && lessonPath
     ? {path: lessonPath, active: (await activeLessonPaths(db())).has(lessonPath)} : undefined;
-   return json({blocks,formatting,publication});
+   const sizes=Object.fromEntries(results.filter(row=>row.key.startsWith(sizeSetting+':'))
+    .map(row=>[row.key.slice(sizeSetting.length+1),row.value]));
+   return json({blocks,formatting,sizes,publication});
   }
-  if(method==='PUT' && path.length===3){
+  if((method==='PUT'||method==='DELETE') && path.length===3){
    const editor=await actor(req);
    if(editor?.role!=='teacher')fail('Redaguoti gali tik mokytojas.',403);
    if(!/^[1-9][0-9]*$/.test(block)||Number(block)>count)fail('Teksto blokas nerastas.',404);
+   const save = "INSERT INTO app_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value";
+   const sizeKey=sizeSetting+':'+block;
+   if(method==='DELETE'){
+    await db().batch([
+     db().prepare(save).bind(setting+':'+block,''),
+     db().prepare('DELETE FROM app_settings WHERE key IN (?,?)').bind(formatSetting+':'+block,sizeKey),
+    ]);
+    return json({ok:true});
+   }
    const payload=await req.text();
    if(payload.length>80_000)fail('Tekstas per ilgas.',413);
-   let data: {text?:unknown;runs?:unknown}|null;
+   let data: {text?:unknown;runs?:unknown;size?:unknown}|null;
    try{data=JSON.parse(payload);}catch{fail('Neteisingas teksto formatas.');}
    if(typeof data?.text!=='string'||data.text.length>4000)fail('Įrašykite iki 4000 simbolių.');
    const value=data.runs===undefined?data.text.trim():data.text;
    if(data.runs!==undefined && !validTextRuns(data.runs,value))fail('Neteisingas teksto formatas.');
-   const save = "INSERT INTO app_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value";
+   if(data.size!==undefined && data.size!=='original' && data.size!=='standard' && data.size!=='larger')
+    fail('Pasirinkite teksto dydį.');
    await db().batch([
     db().prepare(save).bind(setting+':'+block,value),
     data.runs===undefined
      ? db().prepare('DELETE FROM app_settings WHERE key=?').bind(formatSetting+':'+block)
      : db().prepare(save).bind(formatSetting+':'+block,JSON.stringify(data.runs)),
+    ...(data.size===undefined ? [] : [db().prepare(save).bind(sizeKey,data.size)]),
    ]);
-   return json({text:value,runs:data.runs});
+   return json({text:value,runs:data.runs,size:data.size});
   }
   fail('Neteisinga užklausa.',405);
  }

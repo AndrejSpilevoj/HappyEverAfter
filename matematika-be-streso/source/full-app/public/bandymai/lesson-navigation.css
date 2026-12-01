@@ -20,3 +20,7 @@
 .lesson-upload-preview[hidden]{display:none}
 
 .lesson-original-replacement{display:block;max-width:100%;height:auto;border-radius:8px;margin:.5rem 0 1rem}
+
+[data-lesson-text][data-text-size="standard"],.lesson-rich-input[data-text-size="standard"]{font-size:1em}
+[data-lesson-text][data-text-size="larger"],.lesson-rich-input[data-text-size="larger"]{font-size:1.12em}
+.lesson-edit-controls select{font:inherit;margin:.25rem .4rem}
