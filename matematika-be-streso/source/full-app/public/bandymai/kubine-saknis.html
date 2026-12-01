@@ -7,55 +7,38 @@
 <div class="example"><p data-lesson-text="9" class="math">∛(<span data-lesson-fraction="1/64" contenteditable="false"><math><mfrac><mn>1</mn><mn>64</mn></mfrac></math></span>) = <span data-lesson-fraction="1/4" contenteditable="false"><math><mfrac><mn>1</mn><mn>4</mn></mfrac></math></span></p><p data-lesson-text="10">Tris kartus sudauginę vieną ketvirtąją gauname vieną šešiasdešimt ketvirtąją.</p></div>
 <div class="example"><p data-lesson-text="11" class="math">V = 125 cm³ → a = 5 cm → S = 150 cm²</p><p data-lesson-text="12">Viena kubo siena yra 5 × 5 cm kvadratas. Šešių tokių sienų bendras plotas lygus 6 · 25 cm².</p></div></section>
 <button id="start" class="primary">PASITIKRINK</button>
-<div id="history"></div><section id="quiz" hidden><h2 id="heading" tabindex="-1"></h2><div id="exercise"><p id="prompt"></p><p class="math" id="expression"></p><form id="form"><label for="answer">Tavo atsakymas</label><span class="answer-box"><input id="answer" type="text" required autocomplete="off" maxlength="32"><span id="confetti" aria-hidden="true"></span></span> <button class="primary" id="check">Tikrinti</button></form></div><div id="attempts"></div><p id="feedback" role="status"></p><div class="actions"><button id="solution" hidden>Rodyti sprendimą</button><button id="next" hidden>Toliau</button><button id="retry" hidden>Pakartoti klaidas</button><button id="again" hidden>Naujas testas</button></div></section></main><script type="application/json" id="questions">[
-{"expression":"∛64 = □","answer":"4","hint":"Kurį skaičių reikia tris kartus užrašyti sandaugoje?","solution":"4³ = 64."},
-{"expression":"∛(−27) = □","answer":"−3","hint":"Neigiamo skaičiaus kubas yra neigiamas.","solution":"(−3)³ = −27."},
-{"expression":"∛0,027 = □","answer":"0,3","hint":"Pagalvok, kas nutiks sandaugai, jei kiekvieną iš trijų dauginamųjų sumažinsi dešimt kartų.","solution":"0,3³ = 0,027."},
-{"expression":"∛(−8/27) = □","answer":"-2/3","hint":"Trauk šaknį iš skaitiklio ir vardiklio. Išsaugok minuso ženklą.","solution":"(−2/3)³ = −8/27."},
-{"expression":"∛□ = −6","answer":"−216","hint":"Pošaknį rasi dešinę pusę pakėlęs kubu.","solution":"(−6)³ = −216."},
-{"expression":"Kubo tūris 512 cm³. Jo briaunos ilgis □ cm.","answer":"8","hint":"Vienai briaunai rasti iš tūrio ištrauk kubinę šaknį.","solution":"8 · 8 · 8 = 512."},
-{"expression":"Kubo briauna ∛13 dm. Jo tūris □ dm³.","answer":"13","hint":"Tūriui rasti briaunos ilgį pakelk kubu.","solution":"(∛13)³ = 13."},
-{"expression":"∛(−64) − ∛(−8) = □","answer":"−2","hint":"Apskaičiuok abi šaknis. Atimdamas neigiamą skaičių, pridėk jam priešingą.","solution":"−4 − (−2) = −2."},
-{"expression":"Kubo tūris 27 m³. Visas jo paviršiaus plotas □ m².","answer":"54","hint":"Rask briauną, tada vienos sienos plotą. Kubas turi šešias sienas.","solution":"Briauna yra 3 m, todėl plotas lygus 6 · 3² = 54 m²."},
-{"expression":"√(∛729) = □","answer":"3","hint":"Pirmiausia ištrauk vidinę kubinę šaknį.","solution":"Kadangi 9³ = 729, lieka √9 = 3."},
-{"expression":"∛125 = □","answer":"5","hint":"Kurį skaičių reikia tris kartus užrašyti sandaugoje?","solution":"5³ = 125."},
-{"expression":"∛(−64) = □","answer":"−4","hint":"Neigiamo skaičiaus kubas yra neigiamas.","solution":"(−4)³ = −64."},
-{"expression":"∛0,064 = □","answer":"0,4","hint":"Pagalvok, kas nutiks sandaugai, jei kiekvieną iš trijų dauginamųjų sumažinsi dešimt kartų.","solution":"0,4³ = 0,064."},
-{"expression":"∛(−27/64) = □","answer":"-3/4","hint":"Trauk šaknį iš skaitiklio ir vardiklio. Išsaugok minuso ženklą.","solution":"(−3/4)³ = −27/64."},
-{"expression":"∛□ = −7","answer":"−343","hint":"Pošaknį rasi dešinę pusę pakėlęs kubu.","solution":"(−7)³ = −343."},
-{"expression":"Kubo tūris 729 cm³. Jo briaunos ilgis □ cm.","answer":"9","hint":"Vienai briaunai rasti iš tūrio ištrauk kubinę šaknį.","solution":"9 · 9 · 9 = 729."},
-{"expression":"Kubo briauna ∛14 dm. Jo tūris □ dm³.","answer":"14","hint":"Tūriui rasti briaunos ilgį pakelk kubu.","solution":"(∛14)³ = 14."},
-{"expression":"∛(−125) − ∛(−27) = □","answer":"−2","hint":"Apskaičiuok abi šaknis. Atimdamas neigiamą skaičių, pridėk jam priešingą.","solution":"−5 − (−3) = −2."},
-{"expression":"Kubo tūris 64 m³. Visas jo paviršiaus plotas □ m².","answer":"96","hint":"Rask briauną, tada vienos sienos plotą. Kubas turi šešias sienas.","solution":"Briauna yra 4 m, todėl plotas lygus 6 · 4² = 96 m²."},
-{"expression":"√(∛4096) = □","answer":"4","hint":"Pirmiausia ištrauk vidinę kubinę šaknį.","solution":"Kadangi 16³ = 4096, lieka √16 = 4."},
-{"expression":"∛216 = □","answer":"6","hint":"Kurį skaičių reikia tris kartus užrašyti sandaugoje?","solution":"6³ = 216."},
-{"expression":"∛(−125) = □","answer":"−5","hint":"Neigiamo skaičiaus kubas yra neigiamas.","solution":"(−5)³ = −125."},
-{"expression":"∛0,125 = □","answer":"0,5","hint":"Pagalvok, kas nutiks sandaugai, jei kiekvieną iš trijų dauginamųjų sumažinsi dešimt kartų.","solution":"0,5³ = 0,125."},
-{"expression":"∛(−64/125) = □","answer":"-4/5","hint":"Trauk šaknį iš skaitiklio ir vardiklio. Išsaugok minuso ženklą.","solution":"(−4/5)³ = −64/125."},
-{"expression":"∛□ = −8","answer":"−512","hint":"Pošaknį rasi dešinę pusę pakėlęs kubu.","solution":"(−8)³ = −512."},
-{"expression":"Kubo tūris 1000 cm³. Jo briaunos ilgis □ cm.","answer":"10","hint":"Vienai briaunai rasti iš tūrio ištrauk kubinę šaknį.","solution":"10 · 10 · 10 = 1000."},
-{"expression":"Kubo briauna ∛15 dm. Jo tūris □ dm³.","answer":"15","hint":"Tūriui rasti briaunos ilgį pakelk kubu.","solution":"(∛15)³ = 15."},
-{"expression":"∛(−216) − ∛(−64) = □","answer":"−2","hint":"Apskaičiuok abi šaknis. Atimdamas neigiamą skaičių, pridėk jam priešingą.","solution":"−6 − (−4) = −2."},
-{"expression":"Kubo tūris 125 m³. Visas jo paviršiaus plotas □ m².","answer":"150","hint":"Rask briauną, tada vienos sienos plotą. Kubas turi šešias sienas.","solution":"Briauna yra 5 m, todėl plotas lygus 6 · 5² = 150 m²."},
-{"expression":"√(∛15625) = □","answer":"5","hint":"Pirmiausia ištrauk vidinę kubinę šaknį.","solution":"Kadangi 25³ = 15625, lieka √25 = 5."},
-{"expression":"∛343 = □","answer":"7","hint":"Kurį skaičių reikia tris kartus užrašyti sandaugoje?","solution":"7³ = 343."},
-{"expression":"∛(−216) = □","answer":"−6","hint":"Neigiamo skaičiaus kubas yra neigiamas.","solution":"(−6)³ = −216."},
-{"expression":"∛0,216 = □","answer":"0,6","hint":"Pagalvok, kas nutiks sandaugai, jei kiekvieną iš trijų dauginamųjų sumažinsi dešimt kartų.","solution":"0,6³ = 0,216."},
-{"expression":"∛(−125/216) = □","answer":"-5/6","hint":"Trauk šaknį iš skaitiklio ir vardiklio. Išsaugok minuso ženklą.","solution":"(−5/6)³ = −125/216."},
-{"expression":"∛□ = −9","answer":"−729","hint":"Pošaknį rasi dešinę pusę pakėlęs kubu.","solution":"(−9)³ = −729."},
-{"expression":"Kubo tūris 1331 cm³. Jo briaunos ilgis □ cm.","answer":"11","hint":"Vienai briaunai rasti iš tūrio ištrauk kubinę šaknį.","solution":"11 · 11 · 11 = 1331."},
-{"expression":"Kubo briauna ∛16 dm. Jo tūris □ dm³.","answer":"16","hint":"Tūriui rasti briaunos ilgį pakelk kubu.","solution":"(∛16)³ = 16."},
-{"expression":"∛(−343) − ∛(−125) = □","answer":"−2","hint":"Apskaičiuok abi šaknis. Atimdamas neigiamą skaičių, pridėk jam priešingą.","solution":"−7 − (−5) = −2."},
-{"expression":"Kubo tūris 216 m³. Visas jo paviršiaus plotas □ m².","answer":"216","hint":"Rask briauną, tada vienos sienos plotą. Kubas turi šešias sienas.","solution":"Briauna yra 6 m, todėl plotas lygus 6 · 6² = 216 m²."},
-{"expression":"√(∛46656) = □","answer":"6","hint":"Pirmiausia ištrauk vidinę kubinę šaknį.","solution":"Kadangi 36³ = 46656, lieka √36 = 6."},
-{"expression":"∛512 = □","answer":"8","hint":"Kurį skaičių reikia tris kartus užrašyti sandaugoje?","solution":"8³ = 512."},
-{"expression":"∛(−343) = □","answer":"−7","hint":"Neigiamo skaičiaus kubas yra neigiamas.","solution":"(−7)³ = −343."},
-{"expression":"∛0,343 = □","answer":"0,7","hint":"Pagalvok, kas nutiks sandaugai, jei kiekvieną iš trijų dauginamųjų sumažinsi dešimt kartų.","solution":"0,7³ = 0,343."},
-{"expression":"∛(−216/343) = □","answer":"-6/7","hint":"Trauk šaknį iš skaitiklio ir vardiklio. Išsaugok minuso ženklą.","solution":"(−6/7)³ = −216/343."},
-{"expression":"∛□ = −10","answer":"−1000","hint":"Pošaknį rasi dešinę pusę pakėlęs kubu.","solution":"(−10)³ = −1000."},
-{"expression":"Kubo tūris 1728 cm³. Jo briaunos ilgis □ cm.","answer":"12","hint":"Vienai briaunai rasti iš tūrio ištrauk kubinę šaknį.","solution":"12 · 12 · 12 = 1728."},
-{"expression":"Kubo briauna ∛17 dm. Jo tūris □ dm³.","answer":"17","hint":"Tūriui rasti briaunos ilgį pakelk kubu.","solution":"(∛17)³ = 17."},
-{"expression":"∛(−512) − ∛(−216) = □","answer":"−2","hint":"Apskaičiuok abi šaknis. Atimdamas neigiamą skaičių, pridėk jam priešingą.","solution":"−8 − (−6) = −2."},
-{"expression":"Kubo tūris 343 m³. Visas jo paviršiaus plotas □ m².","answer":"294","hint":"Rask briauną, tada vienos sienos plotą. Kubas turi šešias sienas.","solution":"Briauna yra 7 m, todėl plotas lygus 6 · 7² = 294 m²."},
-{"expression":"√(∛117649) = □","answer":"7","hint":"Pirmiausia ištrauk vidinę kubinę šaknį.","solution":"Kadangi 49³ = 117649, lieka √49 = 7."}
-]</script><script src="/bandymai/temu-testas.js" defer></script><script src="/lesson-editor.js?v=text-size" data-lesson="kubine-saknis" defer></script></body></html>
+<div id="history"></div><section id="quiz" hidden><h2 id="heading" tabindex="-1"></h2><div id="exercise"><p id="prompt"></p><p class="math" id="expression"></p><form id="form"><label for="answer">Tavo atsakymas</label><span class="answer-box"><input id="answer" type="text" required autocomplete="off" maxlength="32"><span id="confetti" aria-hidden="true"></span></span> <button class="primary" id="check">Tikrinti</button></form></div><div id="attempts"></div><p id="feedback" role="status"></p><div class="actions"><button id="solution" hidden>Rodyti sprendimą</button><button id="next" hidden>Toliau</button><button id="retry" hidden>Pakartoti klaidas</button><button id="again" hidden>Naujas testas</button></div></section></main><script type="application/json" id="questions">
+{"tiers":[
+{"count":3,"questions":[
+{"expression":"∛0 = □","answer":"0","hint":"Ieškok skaičiaus, kurį tris kartus sudauginęs iš savęs gautum pošaknį.","solution":"0³ = 0."},
+{"expression":"∛1 = □","answer":"1","hint":"Ieškok skaičiaus, kurį tris kartus sudauginęs iš savęs gautum pošaknį.","solution":"1³ = 1."},
+{"expression":"∛8 = □","answer":"2","hint":"Ieškok skaičiaus, kurį tris kartus sudauginęs iš savęs gautum pošaknį.","solution":"2³ = 8."},
+{"expression":"∛27 = □","answer":"3","hint":"Ieškok skaičiaus, kurį tris kartus sudauginęs iš savęs gautum pošaknį.","solution":"3³ = 27."}
+]},
+{"count":3,"questions":[
+{"expression":"∛(−8) = □","answer":"−2","hint":"Ieškok neigiamo skaičiaus, kurio kubas lygus pošakniui.","solution":"(−2)³ = −8."},
+{"expression":"∛(−27) = □","answer":"−3","hint":"Ieškok neigiamo skaičiaus, kurio kubas lygus pošakniui.","solution":"(−3)³ = −27."},
+{"expression":"∛(−64) = □","answer":"−4","hint":"Ieškok neigiamo skaičiaus, kurio kubas lygus pošakniui.","solution":"(−4)³ = −64."},
+{"expression":"∛(−125) = □","answer":"−5","hint":"Ieškok neigiamo skaičiaus, kurio kubas lygus pošakniui.","solution":"(−5)³ = −125."},
+{"expression":"∛64 = □","answer":"4","hint":"Ieškok skaičiaus, kurį tris kartus sudauginęs iš savęs gautum pošaknį.","solution":"4³ = 64."},
+{"expression":"∛125 = □","answer":"5","hint":"Ieškok skaičiaus, kurį tris kartus sudauginęs iš savęs gautum pošaknį.","solution":"5³ = 125."}
+]},
+{"count":2,"questions":[
+{"expression":"∛(1/8) = □","answer":"1/2","hint":"Skaitiklio kubinė šaknis yra 1. Ištrauk kubinę šaknį iš vardiklio.","solution":"1³ = 1, o 2³ = 8. Todėl gauname 1/2."},
+{"expression":"∛(1/27) = □","answer":"1/3","hint":"Skaitiklio kubinė šaknis yra 1. Ištrauk kubinę šaknį iš vardiklio.","solution":"1³ = 1, o 3³ = 27. Todėl gauname 1/3."},
+{"expression":"∛(1/64) = □","answer":"1/4","hint":"Skaitiklio kubinė šaknis yra 1. Ištrauk kubinę šaknį iš vardiklio.","solution":"1³ = 1, o 4³ = 64. Todėl gauname 1/4."}
+]},
+{"count":1,"questions":[
+{"expression":"Kubo tūris 8 cm³. Koks jo briaunos ilgis centimetrais?","answer":"2","hint":"Ištrauk kubinę šaknį iš tūrio.","solution":"2 · 2 · 2 = 8, todėl briauna yra 2 cm."},
+{"expression":"Kubo tūris 27 cm³. Koks jo briaunos ilgis centimetrais?","answer":"3","hint":"Ištrauk kubinę šaknį iš tūrio.","solution":"3 · 3 · 3 = 27, todėl briauna yra 3 cm."},
+{"expression":"Kubo tūris 64 cm³. Koks jo briaunos ilgis centimetrais?","answer":"4","hint":"Ištrauk kubinę šaknį iš tūrio.","solution":"4 · 4 · 4 = 64, todėl briauna yra 4 cm."},
+{"expression":"Kubo tūris 125 cm³. Koks jo briaunos ilgis centimetrais?","answer":"5","hint":"Ištrauk kubinę šaknį iš tūrio.","solution":"5 · 5 · 5 = 125, todėl briauna yra 5 cm."}
+]},
+{"count":1,"questions":[
+{"expression":"Kubo tūris 8 cm³. Koks jo paviršiaus plotas kvadratiniais centimetrais?","answer":"24","hint":"Rask briauną, apskaičiuok vienos kvadratinės sienos plotą ir padaugink iš šešių.","solution":"Briauna yra 2 cm, nes 2³ = 8. Vienos sienos plotas 2 · 2 = 4 cm², o visų šešių sienų plotas 6 · 4 = 24 cm²."},
+{"expression":"Kubo tūris 27 cm³. Koks jo paviršiaus plotas kvadratiniais centimetrais?","answer":"54","hint":"Rask briauną, apskaičiuok vienos kvadratinės sienos plotą ir padaugink iš šešių.","solution":"Briauna yra 3 cm, nes 3³ = 27. Vienos sienos plotas 3 · 3 = 9 cm², o visų šešių sienų plotas 6 · 9 = 54 cm²."},
+{"expression":"Kubo tūris 64 cm³. Koks jo paviršiaus plotas kvadratiniais centimetrais?","answer":"96","hint":"Rask briauną, apskaičiuok vienos kvadratinės sienos plotą ir padaugink iš šešių.","solution":"Briauna yra 4 cm, nes 4³ = 64. Vienos sienos plotas 4 · 4 = 16 cm², o visų šešių sienų plotas 6 · 16 = 96 cm²."},
+{"expression":"Kubo tūris 125 cm³. Koks jo paviršiaus plotas kvadratiniais centimetrais?","answer":"150","hint":"Rask briauną, apskaičiuok vienos kvadratinės sienos plotą ir padaugink iš šešių.","solution":"Briauna yra 5 cm, nes 5³ = 125. Vienos sienos plotas 5 · 5 = 25 cm², o visų šešių sienų plotas 6 · 25 = 150 cm²."}
+]}
+]}
+</script><script src="/bandymai/temu-testas.js" defer></script><script src="/lesson-editor.js?v=text-size" data-lesson="kubine-saknis" defer></script></body></html>

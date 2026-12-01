@@ -154,3 +154,54 @@ test('locked preview excerpt and all five typed tasks match the current lesson a
  });
  assert.ok(radicands.every((value, i) => i === 0 || value > radicands[i - 1]));
 });
+
+test('cube-root quiz uses small familiar cubes in five ordered tiers', () => {
+ const page = read('../public/bandymai/kubine-saknis.html');
+ const bank = JSON.parse(page.match(/id="questions">([\s\S]*?)<\/script>/)[1]);
+ assert.deepEqual(bank.tiers.map(tier => tier.count), [3, 3, 2, 1, 1]);
+ const cubes = new Map(Array.from({length:11}, (_, i) => [(i-5)**3, i-5]));
+ bank.tiers.forEach(({count, questions}, tier) => {
+  assert.ok(questions.length > count);
+  assert.equal(new Set(questions.map(q => q.expression)).size, questions.length);
+  for (const {expression,answer,hint,solution} of questions) {
+   assert.ok(hint && solution);
+   if (tier <= 1) {
+    const [,positive,negative] = expression.match(/^∛(?:(\d+)|\(−(\d+)\)) = □$/);
+    const root = cubes.get(negative ? -Number(negative) : Number(positive));
+    assert.ok(root !== undefined);
+    assert.ok(tier === 0 ? root >= 0 && root <= 3 : root < 0 || root >= 4);
+    assert.equal(Number(answer.replace('−','-')), root);
+   } else if (tier === 2) {
+    const [,denominator] = expression.match(/^∛\(1\/(8|27|64)\) = □$/);
+    assert.equal(answer, '1/' + cubes.get(Number(denominator)));
+   } else {
+    const format = tier === 3
+     ? /^Kubo tūris (\d+) cm³\. Koks jo briaunos ilgis centimetrais\?$/
+     : /^Kubo tūris (\d+) cm³\. Koks jo paviršiaus plotas kvadratiniais centimetrais\?$/;
+    const [,volume] = expression.match(format);
+    const edge = cubes.get(Number(volume));
+    assert.ok(edge >= 2 && edge <= 5);
+    assert.equal(Number(answer), tier === 3 ? edge : 6 * edge ** 2);
+   }
+  }
+ });
+ const app = loadQuiz(bank);
+ for (let i=0; i<30; i++) {
+  app.get(i === 0 ? 'start' : 'again').onclick();
+  const questions = JSON.parse(app.evaluate('JSON.stringify(questions)'));
+  assert.equal(questions.length, 10);
+  let offset = 0;
+  for (const tier of bank.tiers) {
+   const chosen = questions.slice(offset,offset+tier.count).map(q => q.expression);
+   assert.equal(new Set(chosen).size,tier.count);
+   assert.ok(chosen.every(expression => tier.questions.some(q => q.expression === expression)));
+   offset += tier.count;
+  }
+ }
+ const preview = JSON.parse(read('../lib/static-lesson-samples.json'))['kubine-saknis'];
+ assert.equal(preview.tasks.length,5);
+ for (const [expression,answer] of preview.tasks) {
+  assert.ok(bank.tiers.slice(0,2).some(tier => tier.questions.some(
+   q => q.expression === expression + ' □' && q.answer === answer)));
+ }
+});
