@@ -1,4 +1,5 @@
 import { renderLessonCodeRegister } from './lesson-code-register';
+import { checkAnswer, questionFields, readBank, sampleQuestions, saveBank, testSize } from './lesson-question-bank';
 import { renderLockedLesson } from './locked-lesson';
 import { activeLessonPaths, lessonByPath, setLessonPublication } from './lesson-publication';
 import { renderCatalog } from './lesson-catalog';
@@ -329,6 +330,73 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   const result=json({ok:true},200,{'Set-Cookie':'math_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0'});
   if(teacherCookie)result.headers.append('Set-Cookie',teacherCookie);
   return result;
+ }
+ if(path[0]==='lesson-question-bank' || path[0]==='lesson-test'){
+  const [route, lesson, action] = path;
+  const editing = route === 'lesson-question-bank';
+  if(editing) teacher(await actor(req));
+  const lessonPath = editableLessonPath(lesson);
+  if(!lessonPath)fail('Pamoka nerasta.',404);
+  if(!editing){
+   const status = await lessonAccessStatus(req,lessonPath);
+   if(status!==200)fail('Pamoka nepasiekiama.',status);
+  }
+  const bank = await readBank(db(), lesson);
+  if(editing && method==='GET' && path.length===2)return json({...bank, testSize});
+  if(!editing && method==='POST' && path.length===3 && action==='start'){
+   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
+   if(body?.preview === true) teacher(await actor(req));
+   const seen = new Map<string, number>();
+   if(Array.isArray(body?.seen))body.seen.slice(0, 1000).forEach((id: unknown, index: number) => {
+    if(typeof id === 'string' && !seen.has(id))seen.set(id, index);
+   });
+   const questions = sampleQuestions(lesson, bank, seen);
+   if(!questions)fail('Testas dar ruošiamas. Pabandyk vėliau.',409);
+   return json({questions, revision: bank.revision});
+  }
+  if(!editing && method==='POST' && path.length===3 && action==='answer'){
+   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
+   if(body?.preview === true) teacher(await actor(req));
+   if(body?.revision !== bank.revision)fail('Testo užduotys pasikeitė. Pradėk naują testą.',409);
+   const question = bank.questions.find(item => item.enabled && item.id === body.id);
+   if(!question)fail('Užduotis nerasta.',404);
+   const integerOnly = lesson === 'saknys';
+   const correct = typeof body.answer === 'string' && body.answer.length <= 32
+    ? checkAnswer(body.answer, question.answer, integerOnly) : null;
+   if(correct === null)return json({message: integerOnly ? 'Įrašyk sveikąjį skaičių.' :
+    'Įrašyk skaičių. Trupmeną gali rašyti su pasviruoju brūkšniu, pavyzdžiui, 3/5.'});
+   if(correct || body.showSolution === true)return json({correct, solution: question.solution});
+   return json({correct, hint: question.hint});
+  }
+  if(editing && ((method==='POST' && path.length===2) ||
+      (['PUT','PATCH','DELETE'].includes(method) && path.length===3))){
+   const body = await req.json().catch(() => null) as Record<string, unknown> | null;
+   if(body?.revision !== bank.revision)fail('Bankas pasikeitė. Įkelkite naujausią versiją.',409);
+   const existing = bank.questions.find(question => question.id === action);
+   if(method!=='POST' && !existing)fail('Užduotis nerasta.',404);
+   let questions = bank.questions;
+   if(method==='DELETE'){
+    questions = questions.filter(question => question.id !== action);
+   } else if (method==='PATCH'){
+    const {enabled} = body;
+    if(typeof enabled !== 'boolean')fail('Pasirinkite užduoties būseną.');
+    questions = questions.map(question => question.id === action ? {...question, enabled} : question);
+   } else {
+    const fields = questionFields(body, lesson);
+    if(!fields)fail(lesson === 'kvadratine-saknis'
+     ? 'Patikrinkite visus laukus. Naudokite pamokoje pateiktus užduočių formatus, kvadratus iki 225 ir teisingą atsakymą.'
+     : lesson === 'kubine-saknis'
+      ? 'Patikrinkite visus laukus. Naudokite pamokoje pateiktus užduočių formatus, žinomus kubus iki 125 ir teisingą atsakymą.'
+      : 'Patikrinkite visus laukus ir atsakymą, pasirinkite sudėtingumą nuo 1 iki 10.');
+    if(method==='POST' && questions.length >= 1000)fail('Banke gali būti iki 1000 užduočių.',413);
+    const question = {...fields, id: existing?.id ?? uid()};
+    questions = existing ? questions.map(item => item.id === action ? question : item) : [...questions, question];
+   }
+   const saved = await saveBank(db(), lesson, bank, questions);
+   if(!saved)fail('Bankas pasikeitė. Įkelkite naujausią versiją.',409);
+   return json({...saved, testSize}, method==='POST' ? 201 : 200);
+  }
+  fail('Neteisinga užklausa.',405);
  }
  if(path[0]==='lesson-images'){
   const [,lesson,block,id]=path;

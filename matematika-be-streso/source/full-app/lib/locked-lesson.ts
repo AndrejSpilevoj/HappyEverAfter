@@ -2,8 +2,8 @@ import {topics} from './lesson-offers';
 import {powersLessons} from './laipsniu-pamokos';
 import numberSetLessons from './aibiu-pamokos.json';
 import staticSamples from './static-lesson-samples.json';
+import questionSeeds from './question-seeds.json';
 
-type Question = {expression: string; answer: string};
 type Sample = {lines: string[]; tasks: string[][]};
 
 function plain(text: string) {
@@ -25,11 +25,8 @@ function sampleFor(path: string): Sample | undefined {
     const page = numberSetLessons[slug as keyof typeof numberSetLessons];
     const lines = [...page.matchAll(/data-lesson-text="[12]"[^>]*>([\s\S]*?)<\/\w+>/g)]
       .slice(0,2).map(([,line]) => plain(line));
-    const payload = page.match(/<script[^>]*id="questions"[^>]*>([\s\S]*?)<\/script>/)?.[1];
-    if (payload) {
-      const questions: Question[] = JSON.parse(payload);
-      return {lines,tasks:questions.slice(0,5).map(({expression,answer}) => [expression,answer])};
-    }
+    const questions = questionSeeds[slug as keyof typeof numberSetLessons];
+    return {lines,tasks:questions.slice(0,5).map(({expression,answer}) => [expression,answer])};
   }
 }
 

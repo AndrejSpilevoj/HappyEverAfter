@@ -1,46 +1,27 @@
+(() => {
 'use strict';
-const questionData = JSON.parse(document.getElementById('questions').textContent);
-function shuffle(items){
- const result=[...items];
- for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}
- return result;
-}
-// Flat banks keep their existing one-question-per-skill rotation.
-const tiers = Array.isArray(questionData) ? null : questionData.tiers;
-const rotationKey = 'quiz-rotation:' + location.pathname + (tiers ? ':tiers-v1' : '');
-const bank = tiers ? tiers.flatMap(tier => tier.questions) : questionData;
-const indices = bank.map((_,i)=>i);
-let offset = 0;
-const groups = tiers ? tiers.map(({count,questions}) => {
- const candidates = indices.slice(offset,offset+questions.length);
- offset += questions.length;
- return {count,candidates};
-}) : Array.from({length:10}, (_,skill) => ({
- count: 1,
- candidates: indices.filter(i=>i%10===skill)
-}));
-let savedPools;
-try { savedPools = JSON.parse(sessionStorage.getItem(rotationKey)); } catch {}
-const pools = groups.map(({candidates},tier) => {
- const saved = Array.isArray(savedPools) ? savedPools[tier] : null;
- return Array.isArray(saved) && new Set(saved).size === saved.length &&
-  saved.every(i=>candidates.includes(i)) ? saved : [];
-});
-function round() {
- const selected = groups.flatMap(({count,candidates},tier) => {
-  const pool = pools[tier];
-  if (pool.length < count) {
-   // Finish the previous rotation before refilling, without duplicates in this round.
-   const remaining = new Set(pool);
-   pool.unshift(...shuffle(candidates.filter(i=>!remaining.has(i))));
-  }
-  return shuffle(Array.from({length:count},()=>bank[pool.pop()]));
- });
- try { sessionStorage.setItem(rotationKey,JSON.stringify(pools)); } catch {}
- return selected;
-}
+const lesson = document.querySelector('script[data-lesson]').dataset.lesson;
+const endpoint = '/api/lesson-test/' + encodeURIComponent(lesson) + '/';
+const rotationKey = 'quiz-bank-rotation:' + lesson;
+let revision, preview = false, pending = false, lastAnswer;
 const el=id=>document.getElementById(id);
 let questions=[],index=0,missed=[];
+const status = document.createElement('p');
+status.setAttribute('role', 'status');
+status.id = 'lesson-test-status';
+el('start').after(status);
+el('answer').maxLength = 32;
+
+async function request(action, body, isPreview = preview) {
+ const response = await fetch(endpoint + action, {
+  method: 'POST',
+  headers: {'Content-Type': 'application/json'},
+  body: JSON.stringify({...body, preview: isPreview}),
+ });
+ const result = await response.json();
+ if (!response.ok) throw Object.assign(new Error(result.error), {status: response.status});
+ return result;
+}
 function line(tag,text){
  const node=document.createElement(tag);
  // Render worksheet blanks without interpreting any quiz text as HTML.
@@ -69,8 +50,10 @@ function keepQuestion(){
 }
 function show(){
  const q=questions[index];
+ lastAnswer = undefined;
  el('heading').textContent='Užduotis '+(index+1)+' iš '+questions.length;
  el('expression').replaceChildren(...line('p',q.expression).childNodes);
+ el('attempts').replaceChildren();
  el('answer').value='';el('answer').disabled=false;el('check').hidden=false;
  el('next').hidden=true;el('solution').hidden=true;el('feedback').textContent='';
  el('answer').focus({preventScroll:true});
@@ -105,49 +88,54 @@ function celebrateAnswer() {
   advance();
  }, 650);
 }
-function normalize(value) {
- return value.trim().toLowerCase().replaceAll('−', '-').replaceAll(',', '.').replace(/\s*\/\s*/g, '/');
-}
-function rational(value) {
- const parts = value.split('/');
- if (parts.length > 2 || !parts.every(part => /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(part))) return null;
- function decimal(part) {
-  const places = (part.split('.')[1] || '').length;
-  return [BigInt(part.replace('.', '')), 10n ** BigInt(places)];
+async function answer(raw, showSolution = false) {
+ if (pending || el('check').disabled || el('answer').disabled || !raw) return;
+ pending = true;
+ el('answer').readOnly = true;
+ try {
+  const result = await request('answer', {id: questions[index].id, revision, answer: raw, showSolution});
+  if (result.message) {
+   el('feedback').textContent = result.message;
+   return;
+  }
+  if (showSolution) {
+   el('feedback').textContent = 'Peržiūrėtas sprendimas. ' + result.solution;
+   finishQuestion();
+   return;
+  }
+  recordAnswer(raw, result.correct);
+  if (result.correct) {
+   el('feedback').textContent = 'Teisingai! ' + result.solution;
+   celebrateAnswer();
+   return;
+  }
+  const q = questions[index];
+  if (!missed.includes(q)) {
+   missed.push(q);
+   el('attempts').append(line('p', 'Patarimas: ' + result.hint));
+  }
+  lastAnswer = raw;
+  el('feedback').textContent = result.hint;
+  el('solution').hidden = false;
+  el('answer').select();
+ } catch (error) {
+  el('feedback').textContent = error.status === 409
+   ? error.message : 'Nepavyko patikrinti atsakymo. Pabandyk dar kartą.';
+  if (error.status === 409) {
+   el('exercise').hidden = true;
+   el('solution').hidden = true;
+   el('again').hidden = false;
+  }
+ } finally {
+  pending = false;
+  if (!el('check').disabled) el('answer').readOnly = false;
  }
- const [n, d] = decimal(parts[0]);
- const [p, t] = decimal(parts[1] || '1');
- return p === 0n ? null : [n * t, d * p];
 }
 el('form').onsubmit = event => {
  event.preventDefault();
- if (el('check').disabled || el('answer').disabled) return;
- const q = questions[index];
- const raw = el('answer').value.trim();
- const value = normalize(raw);
- const expected = normalize(q.answer);
- const target = rational(expected);
- const entered = rational(value);
- if (!raw || (target && !entered)) {
-  el('feedback').textContent = 'Įrašyk skaičių. Trupmeną gali rašyti su pasviruoju brūkšniu, pavyzdžiui, 3/5.';
-  return;
- }
- const correct = target ? entered[0] * target[1] === target[0] * entered[1] : value === expected;
- recordAnswer(raw, correct);
- if (correct) {
-  el('feedback').textContent = 'Teisingai! ' + q.solution;
-  celebrateAnswer();
- } else {
-  if (!missed.includes(q)) {
-   missed.push(q);
-   el('attempts').append(line('p', 'Patarimas: ' + q.hint));
-  }
-  el('feedback').textContent = q.hint;
-  el('solution').hidden = false;
-  el('answer').select();
- }
+ answer(el('answer').value.trim());
 };
-el('solution').onclick=()=>{el('feedback').textContent='Peržiūrėtas sprendimas. '+questions[index].solution;finishQuestion();};
+el('solution').onclick = () => answer(lastAnswer, true);
 function advance(){
  keepQuestion();
  if(++index<questions.length){show();return;}
@@ -156,4 +144,44 @@ function advance(){
  el('again').hidden=false;el('retry').hidden=!missed.length;el('heading').focus();
 }
 el('next').onclick=advance;
-el('start').onclick=el('again').onclick=()=>begin(round());el('retry').onclick=()=>begin(missed);
+async function start(isPreview) {
+ if (pending || el('check').disabled) return;
+ pending = true;
+ status.textContent = '';
+ let previous = [];
+ if (!isPreview) {
+  try {
+   const saved = JSON.parse(sessionStorage.getItem(rotationKey));
+   if (Array.isArray(saved)) previous = saved;
+  } catch {}
+ }
+ try {
+  const round = await request('start', {seen: previous}, isPreview);
+  if (!isPreview) {
+   const ids = round.questions.map(question => question.id);
+   try {
+    sessionStorage.setItem(rotationKey, JSON.stringify([...new Set([...ids, ...previous])].slice(0, 1000)));
+   } catch {}
+  }
+  if (isPreview !== preview || (questions.length && index < questions.length)) {
+   questions = [];
+   el('history').replaceChildren();
+  }
+  preview = isPreview;
+  revision = round.revision;
+  status.textContent = preview ? 'Testo peržiūra. Rezultatai nesaugomi.' : '';
+  begin(round.questions);
+ } catch (error) {
+  status.textContent = error.status === 409 ? error.message : 'Nepavyko pradėti testo. Pabandyk dar kartą.';
+  if (el('quiz').hidden) status.focus();
+  else el('feedback').textContent = status.textContent;
+ } finally {
+  pending = false;
+ }
+}
+status.tabIndex = -1;
+el('start').onclick = () => start(false);
+el('start').addEventListener('lesson-test-preview', () => start(true));
+el('again').onclick = () => start(preview);
+el('retry').onclick = () => { if (!pending) begin(missed); };
+})();

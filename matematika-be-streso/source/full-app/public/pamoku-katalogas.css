@@ -141,7 +141,7 @@ label{display:block}input{max-width:100%;padding:8px;border:1px solid #a9bdcf;bo
 }
 .teacher-lessons .lesson-actions {
   display: grid;
-  grid-template-columns: 7.5rem 11.5rem 7rem;
+  grid-template-columns: 7.5rem 11.5rem 10rem 7rem;
   gap: 10px;
 }
 .teacher-lessons .lesson-status {
@@ -173,15 +173,19 @@ label{display:block}input{max-width:100%;padding:8px;border:1px solid #a9bdcf;bo
   outline: 3px solid #327eb5;
   outline-offset: 3px;
 }
-@media (max-width: 760px) {
+@media (max-width: 950px) {
   .teacher-lessons li {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
   }
   .teacher-lessons .lesson-actions {
-    grid-template-columns: minmax(0, 11.5rem) minmax(0, 7rem);
+    grid-template-columns: repeat(3, minmax(0, 10.5rem));
   }
   .teacher-lessons .lesson-status {
     grid-column: 1 / -1;
   }
+}
+
+@media (max-width: 440px) {
+  .teacher-lessons .lesson-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

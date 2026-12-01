@@ -106,7 +106,9 @@ assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM lesson_publication').
 assert.deepEqual(await data(publicationRoute + '/booking'), {topics: []});
 assert.equal((await show('/saknu-tema.html')).status, 404);
 assert.doesNotMatch(await (await show('/pamokos.html')).text(), /saknu-tema/);
-assert.match(await (await show('/saknu-tema', owner)).text(), /Nepaskelbta/);
+const teacherTopic = await (await show('/saknu-tema', owner)).text();
+assert.match(teacherTopic, /Nepaskelbta/);
+assert.match(teacherTopic, /href="\/pamokos\/kvadratine-saknis#uzduociu-bankas"/);
 assert.equal(catalogLessonPath('/pamokos/saknys'), freeLesson);
 assert.equal(catalogLessonPath('/pamokos/unknown-lesson'), undefined);
 assert.match(await (await show('/saknu-tema', owner)).text(), /href="\/pamokos\/kubine-saknis"/);
@@ -302,8 +304,11 @@ await data(publicationRoute,'PUT',{path:'/api/aibiu-pamoka/skaiciu-aibes',active
 const locked = await call('aibiu-pamoka/skaiciu-aibes');
 assert.match(await locked.text(),/Įveskite kodą/);
 const full = await call('aibiu-pamoka/skaiciu-aibes','GET',null,owner);
-assert.match(await full.text(),/id="questions"/);
+const fullLesson = await full.text();
+assert.match(fullLesson,/temu-testas\.js/);
+assert.doesNotMatch(fullLesson,/id="questions"/);
 const listing = await show('/aibiu-tema');
+assert.doesNotMatch(await listing.clone().text(), /#uzduociu-bankas/);
 assert.match(await listing.clone().text(),/href="\/api\/aibiu-pamoka\/skaiciu-aibes">Peržiūrėti pamoką/);
 assert.doesNotMatch(await listing.text(),/€/);
 assert.doesNotMatch(await (await show('/pamokos')).text(),/€/);
@@ -372,3 +377,77 @@ assert.deepEqual(new Uint8Array(await (await call(imagePath,'GET',null,owner)).a
 await call(imagePath,'DELETE',null,owner);
 assert.equal(sqlite.prepare('SELECT COUNT(*) AS count FROM lesson_image_display WHERE id=?').get(image.id).count,0);
 console.log('PASS: teacher-only formatting and resizing, old text and images, persisted widths, and intact image bytes.');
+
+const bankRoute = 'lesson-question-bank/';
+const testRoute = 'lesson-test/';
+const square = 'kvadratine-saknis';
+const testLesson = 'saknys';
+const freeBank = bankRoute + testLesson;
+const freeTest = testRoute + testLesson;
+const startTest = (options = {}, who = pupil) => data(freeTest + '/start','POST',options,who);
+const seeded = await data(freeBank,'GET',null,owner);
+assert.equal(seeded.questions.length, 50);
+await call(freeBank,'GET',null,pupil,403);
+await call(freeBank,'POST',{revision:seeded.revision},pupil,403);
+await call(freeBank+'/'+seeded.questions[0].id,'PUT',{revision:seeded.revision},pupil,403);
+await call(freeBank+'/'+seeded.questions[0].id,'PATCH',{revision:seeded.revision,enabled:false},pupil,403);
+await call(freeBank+'/'+seeded.questions[0].id,'DELETE',{revision:seeded.revision},pupil,403);
+await call(freeTest+'/start','POST',{preview:true},pupil,403);
+await call(testRoute+'kubine-saknis/start','POST',{},pupil,404);
+await call(testRoute+square+'/start','POST',{},pupil,404);
+assert.equal((await data(testRoute+square+'/start','POST',{},{cookie:legacyCookie})).questions.length,10);
+await data(publicationRoute,'PUT',{path:paidLesson,active:true},owner);
+await call(testRoute+square+'/start','POST',{},pupil,403);
+const allSlugs = new Set();
+for (const lesson of lessonTopics.flatMap(topic => topic.lessons)) {
+ const slug = lesson.path.split('/').at(-1);
+ assert.ok(!allSlugs.has(slug), slug);
+ allSlugs.add(slug);
+ const {questions} = await data(bankRoute+slug,'GET',null,owner);
+ assert.ok(questions.length >= 10, slug);
+ const preview = await data(testRoute+slug+'/start','POST',{preview:true},owner);
+ assert.equal(preview.questions.length,10,slug);
+ assert.equal(new Set(preview.questions.map(item => item.id)).size,10,slug);
+ assert.deepEqual(preview.questions.map(item => item.difficulty),
+  preview.questions.map(item => item.difficulty).sort((a,b) => a-b),slug);
+ assert.ok(preview.questions.every(item => Object.keys(item).sort().join(',') === 'difficulty,expression,id'),slug);
+}
+assert.equal(sqlite.prepare("SELECT COUNT(*) AS count FROM app_settings WHERE key LIKE 'lesson_question_bank:%'").get().count,0);
+const before = await startTest();
+const selected = seeded.questions.find(question => question.id === before.questions[0].id);
+const check = {id:selected.id,revision:before.revision};
+assert.ok((await data(freeTest+'/answer','POST',check,pupil)).message);
+assert.deepEqual(await data(freeTest+'/answer','POST',{...check,answer:'999'},pupil),{correct:false,hint:selected.hint});
+assert.deepEqual(await data(freeTest+'/answer','POST',{...check,answer:'999',showSolution:true},pupil),{correct:false,solution:selected.solution});
+assert.deepEqual(await data(freeTest+'/answer','POST',{...check,answer:selected.answer},pupil),{correct:true,solution:selected.solution});
+await call(freeTest+'/answer','POST',{...check,preview:true,answer:selected.answer},pupil,403);
+
+const intro = await data(bankRoute+square,'GET',null,owner);
+await call(bankRoute+square,'POST',{...intro.questions[0],expression:'√256 = □',answer:'16',revision:intro.revision},owner,400);
+const unpublished = await data(bankRoute+'kubine-saknis','GET',null,owner);
+const {id: firstId, ...first} = unpublished.questions[0];
+await call(bankRoute+'kubine-saknis','POST',{...first,expression:'∛216 = □',answer:'6',revision:unpublished.revision},owner,400);
+await data(bankRoute+'kubine-saknis/'+firstId,'PUT',{...first,hint:'Atnaujinta.',revision:unpublished.revision},owner);
+assert.equal(await lessonAccessStatus(requestFor(unpublishedLesson,pupil),unpublishedLesson),404);
+
+const added = {expression:'2√3 + √3 = □√3',answer:'3',hint:'Sudėk koeficientus.',solution:'2 + 1 = 3.',difficulty:10,enabled:true};
+let bank = await data(freeBank,'POST',{...added,revision:seeded.revision},owner,201);
+const addedId = bank.questions.at(-1).id;
+await call(freeBank+'/'+addedId,'PATCH',{revision:seeded.revision,enabled:false},owner,409);
+await call(freeTest+'/answer','POST',{...check,answer:selected.answer},pupil,409);
+bank = await data(freeBank+'/'+addedId,'PUT',{...added,hint:'Naujas patarimas.',revision:bank.revision},owner);
+assert.equal((await data(freeBank,'GET',null,owner)).questions.at(-1).hint,'Naujas patarimas.');
+assert.equal((await startTest()).questions.at(-1).id,addedId);
+bank = await data(freeBank+'/'+addedId,'PATCH',{revision:bank.revision,enabled:false},owner);
+assert.ok(!(await startTest()).questions.some(question => question.id === addedId));
+bank = await data(freeBank+'/'+addedId,'PATCH',{revision:bank.revision,enabled:true},owner);
+assert.equal((await startTest()).questions.at(-1).id,addedId);
+bank = await data(freeBank+'/'+addedId,'DELETE',{revision:bank.revision},owner);
+assert.ok(!(await startTest()).questions.some(question => question.id === addedId));
+for (const question of bank.questions) {
+ bank = await data(freeBank+'/'+question.id,'DELETE',{revision:bank.revision},owner);
+}
+assert.deepEqual((await data(freeBank,'GET',null,owner)).questions,[]);
+await call(freeTest+'/start','POST',{},pupil,409);
+await call(freeTest+'/start','POST',{preview:true},owner,409);
+console.log('PASS: lesson question banks, access boundaries, server-side sampling and feedback, mutations and empty-bank persistence.');

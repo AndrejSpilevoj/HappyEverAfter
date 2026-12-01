@@ -683,6 +683,7 @@
       }
     }).catch(() => {});
     if (!publication) return;
+    import('/lesson-question-bank.js').then(({mountQuestionBank}) => mountQuestionBank(lesson)).catch(() => {});
     const {bindPublication} = await import('/lesson-publication.js');
     const controls = document.createElement('div');
     controls.className = 'lesson-edit-controls';

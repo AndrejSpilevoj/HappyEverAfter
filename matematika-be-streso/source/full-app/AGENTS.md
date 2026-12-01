@@ -50,6 +50,8 @@ A Lithuanian mathematics teaching website with public video lessons, paid remote
 - Increase difficulty through reasoning that students have already learned or that the lesson demonstrates. Keep typed answers, hints, and worked solutions.
 - For the introductory square-root test, use only integer perfect-square radicands from 0 through 225. Apply this limit to every evaluated radicand, including intermediate values if nested roots are taught and later assessed.
 - For the introductory cube-root test, begin with whole numbers and use cubes of integers from −5 through 5. Use unit fractions with familiar cube denominators and reserve taught applications for the end.
+- Use the teacher-only question bank below each lesson to manage the complete test pool. The server samples ten enabled questions in difficulty order, withholding answers until submission. Teacher previews use the interactive quiz without storing results.
+- Persist the effective bank on the first edit and retain empty banks. Keep initial question content on the server and keep bank changes separate from lesson publication and the five public sample exercises.
 
 ## Private workspaces
 

@@ -35,6 +35,7 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
         <div class="lesson-actions">
           <span class="lesson-status" data-publication-status>${published ? 'Paskelbta' : 'Nepaskelbta'}</span>
           <a class="action secondary" href="${path}" aria-describedby="${titleId}">Peržiūrėti pamoką</a>
+          <a class="action secondary" href="${path}#uzduociu-bankas" aria-describedby="${titleId}">Testo užduotys</a>
           <button class="action publication-action" type="button" data-publication-path="${escape(lesson.path)}"
             aria-describedby="${titleId}" aria-pressed="${published}">${published ? 'Paslėpti' : 'Paskelbti'}</button>
         </div></li>`;
@@ -63,7 +64,7 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
        ${!teacher && topics.some(topic => topic.lessons.some(lesson => !lesson.free && active.has(lesson.path)))
          ? '<div class="purchase-row catalogue-purchase"><a class="action" href="/prieiga">Įsigyti prieigą</a></div>' : ''}`;
   return new Response(`<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${escape(title)} · Matematika be streso</title><link rel="stylesheet" href="/pamoku-katalogas.css?v=teacher-topic"></head>
+    <title>${escape(title)} · Matematika be streso</title><link rel="stylesheet" href="/pamoku-katalogas.css?v=teacher-questions"></head>
     <body><header><nav aria-label="Pagrindinė navigacija"><a href="/" class="brand"><img src="/logo.webp" alt="Matematika be streso"></a>
     <a href="/pamokos">Pamokos ir testai</a><a class="action secondary" href="/prieiga#kodas">Įvesti kodą</a>
     ${teacher ? '<a href="/?area=teacher">Mokytojo erdvė</a>' : ''}</nav></header>

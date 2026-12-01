@@ -28,3 +28,52 @@
 .lesson-video{margin:.65rem 0 1rem}
 .lesson-video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
 .lesson-video input{box-sizing:border-box;width:min(100%,36rem);font:inherit;margin:.25rem .4rem .25rem 0}
+
+#lesson-test-status:empty { margin: 0; }
+
+.lesson-question-bank .bank-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.lesson-question-bank ol {
+  margin-block: .75rem 0;
+  padding-inline-start: 1.5rem;
+}
+.lesson-question-bank li {
+  border-top: 1px solid #d8e5ef;
+  padding-block: .75rem;
+  overflow-wrap: anywhere;
+}
+.lesson-question-bank li p,
+.lesson-question-bank h3 {
+  margin: 0 0 .4rem;
+}
+.lesson-question-bank form {
+  display: grid;
+  gap: .75rem;
+  margin: 1rem 0;
+}
+.lesson-question-bank form label {
+  display: block;
+}
+.lesson-question-bank textarea,
+.lesson-question-bank input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: .5rem;
+  border: 1px solid #809ab0;
+  border-radius: .4rem;
+  color: inherit;
+  background: white;
+  font: inherit;
+}
+.lesson-question-bank textarea {
+  min-height: 3.5rem;
+  resize: vertical;
+}
+.lesson-question-bank .bank-shortage {
+  color: #85440f;
+  font-weight: 600;
+}
