@@ -1,6 +1,7 @@
 import { publicLessonUrl } from '../lib/lesson-offers';
 import { catalogLessonPath } from '../lib/lesson-payments';
-import { lessonAccessStatus, lessonCatalog, lockedLesson } from '../lib/server';
+import { lessonAccessStatus, lessonCatalog, lessonSitemap, lockedLesson, api, isPublishedLesson } from '../lib/server';
+import { lessonPages, rewritePublicHtml, siteOrigin } from '../lib/site-seo';
 import { catalogRoute } from '../lib/lesson-catalog';
 import handler from "vinext/server/fetch-handler";
 import { runWithConnectorBinding } from "../lib/connector-context";
@@ -34,29 +35,66 @@ const worker = {
         return Response.redirect(new URL("/", request.url).href, 302);
       }
     }
-    const pathname = new URL(request.url).pathname;
-    const route = catalogRoute(pathname);
-    if (route && (request.method === 'GET' || request.method === 'HEAD')) {
-      const response = await lessonCatalog(request, route);
-      return request.method === 'HEAD' ? new Response(null, response) : response;
-    }
-    const path = catalogLessonPath(pathname);
-    const readPage = request.method === 'GET' || request.method === 'HEAD';
     const pageUrl = new URL(request.url);
-    const staticLesson = path?.startsWith('/bandymai/') && !decodeURIComponent(pathname).replace(/\/+$/, '').endsWith('.js');
-    if (path && !pathname.startsWith('/api/')) {
+    const pathname = pageUrl.pathname;
+    const head = request.method === 'HEAD';
+    const readPage = request.method === 'GET' || head;
+    const finish = (response: Response) => head ? new Response(null, response) : response;
+    const redirect = (path: string) => {
+      pageUrl.pathname = path;
+      return new Response(null, { status: 308, headers: { Location: pageUrl.href, 'Cache-Control': 'private, no-store' } });
+    };
+    if (readPage && pathname === '/robots.txt') {
+      return finish(new Response(`User-agent: *\nAllow: /\nSitemap: ${siteOrigin}/sitemap.xml\n`, {
+        headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+      }));
+    }
+    if (readPage && pathname === '/sitemap.xml') return finish(await lessonSitemap());
+
+    const route = catalogRoute(pathname);
+    if (route && readPage) {
+      const canonical = route === 'catalog' ? '/pamokos' : `/${route}-tema`;
+      if (pathname !== canonical) return redirect(canonical);
+      return finish(rewritePublicHtml(await lessonCatalog(request, route), canonical));
+    }
+
+    const path = lessonPages.get(pathname.replace(/\/+$/, ''))?.lesson.path ?? catalogLessonPath(pathname);
+    const lessonScript = /\.js$/.test(pathname);
+    const staticLesson = path?.startsWith('/bandymai/') && !lessonScript;
+    const canonical = path ? publicLessonUrl(path) : undefined;
+    const lessonPage = canonical ? lessonPages.get(canonical) : undefined;
+    const lessonHtml = async (response: Response) => {
+      if (!path || !canonical || !lessonPage) return response;
+      const { lesson, topic } = lessonPage;
+      const published = response.ok && await isPublishedLesson(path);
+      const html = rewritePublicHtml(response, canonical, {
+        title: `${lesson.title} | ${topic.grade} klasės matematika · Matematika be streso`,
+        description: lesson.free
+          ? `${lesson.title} – ${topic.grade} klasės matematikos pamoka su sprendimo pavyzdžiais ir testu.`
+          : `${lesson.title} – ${topic.grade} klasės matematika. Peržiūrėk pamokos pavyzdžius ir išbandyk 5 užduotis.`,
+      });
+      const headers = new Headers(html.headers);
+      headers.set('Cache-Control', 'private, no-store');
+      if (!published) headers.set('X-Robots-Tag', 'noindex');
+      return new Response(html.body, { status: html.status, headers });
+    };
+    if (path && readPage && !lessonScript && canonical) {
       const status = await lessonAccessStatus(request, path);
-      if (status !== 404 && readPage && staticLesson && pathname !== publicLessonUrl(path)) {
-        pageUrl.pathname = publicLessonUrl(path);
-        return new Response(null, {status: 308, headers: {Location: pageUrl.toString(), 'Cache-Control': 'private, no-store'}});
+      if (status === 404) return new Response(request.method === 'HEAD' ? null : 'Pamoka nerasta.', {
+        status, headers: { 'Cache-Control': 'private, no-store' },
+      });
+      if (pathname !== canonical) return redirect(canonical);
+      if (status === 403) return finish(await lessonHtml(await lockedLesson(new Request(request, { method: 'GET' }), path)));
+      if (path.startsWith('/api/')) {
+        const internalUrl = new URL(path, request.url);
+        const internalRequest = new Request(internalUrl, { headers: request.headers });
+        return finish(await lessonHtml(await api(internalRequest, path.slice(5).split('/'))));
       }
-      if (status === 403 && (request.method === 'GET' || request.method === 'HEAD') &&
-          !decodeURIComponent(pathname).replace(/\/+$/, '').endsWith('.js')) {
-        return lockedLesson(request,path);
-      }
+    } else if (path && !pathname.startsWith('/api/')) {
+      const status = await lessonAccessStatus(request, path);
       if (status !== 200) return new Response(
-        status === 404 ? 'Pamoka nerasta.' : 'Šiai pamokai reikia prieigos. Atverkite /prieiga ir įveskite kodą.',
-        { status, headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "private, no-store" } },
+        status === 404 ? 'Pamoka nerasta.' : 'Šiai pamokai reikia prieigos.',
+        { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'private, no-store' } },
       );
     }
     let binding = ctx.props?.CONNECTORS;
@@ -82,13 +120,19 @@ const worker = {
     const assets = (env as Cloudflare.Env & { ASSETS?: Fetcher }).ASSETS;
     if (staticLesson && path && readPage) {
       pageUrl.pathname = path;
-      request = new Request(pageUrl, request);
+      request = new Request(pageUrl, { method: 'GET', headers: request.headers });
     }
     const lessonAsset = new URL(request.url).pathname.startsWith('/bandymai/');
     const response = assets && lessonAsset && readPage
       ? await assets.fetch(request)
       : await runWithConnectorBinding(binding, () => handler.fetch(request, env, ctx));
-    if (!path) return response;
+    if (!path) {
+      if (pathname !== '/' || !(pageUrl.searchParams.has('area') || pageUrl.searchParams.has('view'))) return response;
+      const headers = new Headers(response.headers);
+      headers.set('X-Robots-Tag', 'noindex');
+      return new Response(response.body, { status: response.status, headers });
+    }
+    if (staticLesson && readPage) return finish(await lessonHtml(response));
     const headers = new Headers(response.headers);
     headers.set("Cache-Control", "private, no-store");
     return new Response(response.body, { status: response.status, statusText: response.statusText, headers });

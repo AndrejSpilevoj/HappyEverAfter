@@ -3,6 +3,7 @@ import { renderLessonCodeRegister } from './lesson-code-register';
 import { checkAnswer, matchesRevisedInequalityBank, questionFields, readBank, sampleQuestions, saveBank, testSize } from './lesson-question-bank';
 import { renderLockedLesson } from './locked-lesson';
 import { activeLessonPaths, lessonByPath, setLessonPublication } from './lesson-publication';
+import { sitemap } from './site-seo';
 import { renderCatalog } from './lesson-catalog';
 import { topics } from './lesson-offers';
 import { lessonCheckout, lessonWebhook, redeemLessonCode, purchasedLessonPaths, teacherTesterCode } from './lesson-payments';
@@ -272,6 +273,14 @@ export async function lockedLesson(req: Request, path: string) {
  const response = renderLockedLesson(path,excerpt);
  if (bankCheck) response.headers.set('Server-Timing','lesson-bank;desc="'+bankCheck+'"');
  return req.method === 'HEAD' ? new Response(null,response) : response;
+}
+
+export async function isPublishedLesson(path: string) {
+ return (await activeLessonPaths(db())).has(path);
+}
+
+export async function lessonSitemap() {
+ return sitemap(await activeLessonPaths(db()));
 }
 
 export async function lessonCatalog(req: Request, route: string) {

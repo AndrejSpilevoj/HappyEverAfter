@@ -309,7 +309,7 @@ assert.match(fullLesson,/temu-testas\.js/);
 assert.doesNotMatch(fullLesson,/id="questions"/);
 const listing = await show('/aibiu-tema');
 assert.doesNotMatch(await listing.clone().text(), /#uzduociu-bankas/);
-assert.match(await listing.clone().text(),/href="\/api\/aibiu-pamoka\/skaiciu-aibes">Peržiūrėti pamoką/);
+assert.match(await listing.clone().text(),/href="\/pamokos\/skaiciu-aibes">Peržiūrėti pamoką/);
 assert.doesNotMatch(await listing.text(),/€/);
 assert.doesNotMatch(await (await show('/pamokos')).text(),/€/);
 console.log('PASS: each paid lesson has two sample passages and five self-check tasks. Private content and preview stay on separate response paths.');
@@ -518,3 +518,26 @@ sqlite.prepare('UPDATE teacher_lesson_codes SET expires=? WHERE code=?').run(Dat
 assert.deepEqual((await data('lesson-payments/access','GET',null,browsing)).paths,[]);
 await call('lesson-payments/redeem','POST',{code:initial.code},browsing,404);
 console.log('PASS: teacher-only issuance, independent code redemption, 72-hour expiry, and published lessons only.');
+const pageVisitor = crypto.randomUUID();
+const pageSession = crypto.randomUUID();
+for (const page of ['/pamokos', '/pamokos', '/pamokos/kvadratine-saknis', '/?area=teacher', '/prieiga?code=private']) {
+  await call('visitor-stats', 'POST', { visitor: pageVisitor, session: pageSession, page });
+}
+await call('visitor-stats', 'GET', null, a, 403);
+const pageStats = await data('visitor-stats', 'GET', null, owner);
+assert.equal(pageStats.summary.visits, 1);
+assert.deepEqual(pageStats.pages, [
+  {name:'/pamokos', visitors:1, visits:1},
+  {name:'/pamokos/kvadratine-saknis', visitors:1, visits:1},
+]);
+await call('visitor-stats', 'POST', { visitor: pageVisitor, exclude: true });
+assert.deepEqual((await data('visitor-stats', 'GET', null, owner)).pages, []);
+const { sitemap, lessonPages } = await import('../lib/site-seo.ts');
+const knownPaths = (await import('../lib/lesson-offers.ts')).topics.flatMap(topic => topic.lessons);
+assert.equal(lessonPages.size, knownPaths.length);
+const xml = await sitemap(new Set(['/bandymai/kvadratine-saknis', '/api/aibiu-pamoka/skaiciu-aibes'])).text();
+assert.match(xml, /https:\/\/matematikabestreso\.lt\/pamokos\/kvadratine-saknis/);
+assert.match(xml, /https:\/\/matematikabestreso\.lt\/pamokos\/skaiciu-aibes/);
+assert.match(xml, /https:\/\/matematikabestreso\.lt\/saknu-tema/);
+assert.doesNotMatch(xml, /kubine-saknis|procentai-tema|\/api\/|\/bandymai\//);
+console.log('PASS: consent withdrawal, private analytics, page deduplication, URL allowlist and published sitemap.');

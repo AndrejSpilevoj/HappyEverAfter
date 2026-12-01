@@ -8,10 +8,19 @@ const { outputText } = ts.transpileModule(isolated, {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ES2022 },
 });
 const stubs = `
+const siteOrigin = 'https://matematikabestreso.lt';
+const lessonPages = new Map([
+  ['/pamokos/lesson', {lesson:{path:'/bandymai/lesson', title:'Pamoka'}, topic:{grade:8}}],
+  ['/pamokos/sets', {lesson:{path:'/api/aibiu-pamoka/sets', title:'Aibės'}, topic:{grade:8}}],
+]);
+const rewritePublicHtml = response => response;
+const isPublishedLesson = async path => path !== '/api/aibiu-pamoka/sets';
+const lessonSitemap = async () => new Response('<urlset/>');
+const api = async (request, path) => new Response(path.join('/'));
 const catalogRoute = pathname => pathname === '/pamokos' ? 'catalog' : undefined;
 const lessonCatalog = async () => new Response('catalog');
 const catalogLessonPath = pathname => ['/bandymai/lesson.html','/bandymai/lesson.js','/pamokos/lesson'].includes(pathname) ? '/bandymai/lesson' : undefined;
-const publicLessonUrl = () => '/pamokos/lesson';
+const publicLessonUrl = path => '/pamokos/' + path.split('/').at(-1);
 const lessonAccessStatus = async request => request.headers.has('oai-authenticated-user-id') ? 200 : request.headers.has('published-fixture') ? 403 : 404;
 const lockedLesson = async () => new Response('teaser');
 const handler = { fetch: async request => Response.json(Object.fromEntries(request.headers)) };
@@ -54,3 +63,22 @@ const locked = await worker.fetch(new Request("https://example.com/pamokos/lesso
 assert.equal(await locked.text(), "teaser");
 const lockedScript = await worker.fetch(new Request("https://example.com/bandymai/lesson.js", {headers:{"published-fixture":"yes"}}), {}, {});
 assert.equal(lockedScript.status, 403);
+
+const unpublishedPreview = await worker.fetch(new Request("https://example.com/pamokos/sets", {headers: forged}), {}, {});
+assert.equal(await unpublishedPreview.text(), 'aibiu-pamoka/sets');
+assert.equal(unpublishedPreview.headers.get('x-robots-tag'), 'noindex');
+const robots = await worker.fetch(new Request("https://example.com/robots.txt"), {}, {});
+assert.match(await robots.text(), /Sitemap: https:\/\/matematikabestreso\.lt\/sitemap\.xml/);
+const sitemapHead = await worker.fetch(new Request("https://example.com/sitemap.xml", {method:'HEAD'}), {}, {});
+assert.equal(sitemapHead.status, 200);
+assert.equal(await sitemapHead.text(), '');
+
+const assets = { fetch: async request => {
+  assert.equal(new URL(request.url).pathname, '/bandymai/lesson');
+  assert.equal(request.method, 'GET');
+  return new Response('Full lesson', {headers:{'Cache-Control':'public, max-age=60'}});
+}};
+const staticHead = await worker.fetch(new Request("https://example.com/pamokos/lesson", {method:'HEAD', headers:forged}), {ASSETS:assets}, {});
+assert.equal(staticHead.status, 200);
+assert.equal(staticHead.headers.get('cache-control'), 'private, no-store');
+assert.equal(await staticHead.text(), '');

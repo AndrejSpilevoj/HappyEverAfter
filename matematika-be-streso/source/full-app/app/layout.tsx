@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { homeDescription, homeTitle, siteOrigin } from "../lib/site-seo";
 
 export const metadata: Metadata = {
-  title: "Matematika be streso | Andrius",
-  description: "Nemokamos matematikos vaizdo pamokos 8 klasei ir individualios pamokos su Andriumi. Mokykis savo tempu.",
-  metadataBase: new URL("https://matematikabestreso.lt"),
+  title: homeTitle,
+  description: homeDescription,
+  metadataBase: new URL(siteOrigin),
   openGraph: {
     type: "website",
     locale: "lt_LT",
-    url: "https://matematikabestreso.lt/",
+    url: siteOrigin + "/",
     siteName: "Matematika be streso",
-    title: "Matematika be streso | Andrius",
-    description: "Nemokamos matematikos vaizdo pamokos 8 klasei ir individualios pamokos su Andriumi.",
+    title: homeTitle,
+    description: homeDescription,
     images: [{
       url: "/social-preview-v2.png",
       width: 1200,
@@ -22,7 +23,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Matematika be streso | Andrius",
+    description: homeDescription,
+    title: homeTitle,
     images: ["/social-preview-v2.png"],
   },
   icons: {

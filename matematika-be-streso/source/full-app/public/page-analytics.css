@@ -1,0 +1,24 @@
+.page-analytics {
+  width: min(760px, calc(100% - 32px));
+  margin: 24px auto;
+  padding: 14px 18px;
+  box-sizing: border-box;
+  background: #f8fbff;
+  color: #29435f;
+  border: 1px solid #c5d6e9;
+  border-radius: 12px;
+  font: 18px/1.5 system-ui, sans-serif;
+}
+.page-analytics p { margin: 0 0 10px; }
+.page-analytics button {
+  margin: 4px 8px 4px 0;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  padding: 8px 12px;
+  border: 1px solid #8ca9cc;
+  border-radius: 8px;
+  min-height: 44px;
+  cursor: pointer;
+}
+@media print { .page-analytics { display: none; } }
