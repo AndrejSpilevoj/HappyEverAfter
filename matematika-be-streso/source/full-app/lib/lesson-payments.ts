@@ -1,3 +1,4 @@
+import { redeemTeacherLessonCode, teacherCodePaths } from './teacher-lesson-codes';
 import { parseCodeCart, sendCodeOrder, redeemAccessCode, purchasedCodePaths, codeHash } from './access-codes';
 import { env as runtimeEnv } from 'cloudflare:workers';
 import { findOffer, publicLessonUrl, topics } from './lesson-offers';
@@ -196,6 +197,8 @@ export async function redeemLessonCode(req: Request, db: D1Database, deliver: (n
       },
     });
   }
+  const teacherAccess = await redeemTeacherLessonCode(req,db,code,lesson);
+  if (teacherAccess) return teacherAccess;
   const unbound = await redeemAccessCode(db,code,payload?.target,live,expiry,deliver,lesson);
   if (unbound) return unbound;
   const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code))),
@@ -224,7 +227,8 @@ export async function purchasedLessonPaths(req: Request, db: D1Database, live = 
   if (preview && await validPreviewCode(preview)) return [...lessonByPath.keys()];
   const codes = [...cookies.matchAll(/(?:^|;\s*)math_lesson_[0-9a-f-]{36}=([A-F0-9]{32})(?=;|$)/g)]
     .map(match => match[1]);
-  if (!codes.length) return [];
+  const temporary = await teacherCodePaths(req,db);
+  if (!codes.length) return temporary;
   const hashes = await Promise.all([...new Set(codes)].slice(0, 40).map(async code =>
     Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(code))),
       value => value.toString(16).padStart(2, '0')).join('')));
@@ -233,7 +237,7 @@ export async function purchasedLessonPaths(req: Request, db: D1Database, live = 
   const { results } = await db.prepare(
     `SELECT o.kind, o.offer_id, p.paths FROM lesson_orders o LEFT JOIN lesson_order_publication p ON p.order_id=o.id WHERE o.expires_at>? AND substr(o.session_id, 1, 8) = ? AND o.code_hash IN (${placeholders})`,
   ).bind(Date.now(), live ? 'cs_live_' : 'cs_test_', ...hashes).all<{ kind: string; offer_id: string; paths: string | null }>();
-  const paths = new Set(await purchasedCodePaths(db,hashes,live));
+  const paths = new Set([...temporary,...await purchasedCodePaths(db,hashes,live)]);
   for (const order of results) {
     if (order.paths !== null) {
       for (const path of JSON.parse(order.paths) as string[]) paths.add(path);

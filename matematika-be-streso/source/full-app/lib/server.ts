@@ -1,3 +1,4 @@
+import { issueTeacherLessonCode } from './teacher-lesson-codes';
 import { renderLessonCodeRegister } from './lesson-code-register';
 import { checkAnswer, matchesRevisedInequalityBank, questionFields, readBank, sampleQuestions, saveBank, testSize } from './lesson-question-bank';
 import { renderLockedLesson } from './locked-lesson';
@@ -629,8 +630,14 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   await db().prepare('DELETE FROM teacher_sessions').run();return teacherSession();
  }
  if(key==='tasks'&&method==='GET')return json(await listTasks(a));
- if(key==='lesson-code-register'&&method==='GET'){
+ if(key==='lesson-code-register' && (method==='GET' || method==='POST')){
   teacher(a);
+  if(method==='POST'){
+   await issueTeacherLessonCode(db());
+   return new Response(null,{status:303,headers:{Location:'/api/lesson-code-register','Cache-Control':'private, no-store'}});
+  }
+  // The owner requested one initial code. This key is idempotent on reload.
+  await issueTeacherLessonCode(db(),'initial-request-2026-12-01');
   return renderLessonCodeRegister(db(),url,await teacherTesterCode(e.LESSON_TESTER_CODE));
  }
  if(key==='students'&&method==='GET'){teacher(a);return json((await db().prepare(`SELECT s.id,s.name,s.email,s.active,s.created,s.student_group,s.username,s.service_plan,${creditSQL} AS credits_used FROM students s ORDER BY s.name COLLATE NOCASE`).all()).results);}

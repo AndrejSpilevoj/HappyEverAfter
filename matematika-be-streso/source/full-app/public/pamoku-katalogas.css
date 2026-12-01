@@ -189,3 +189,8 @@ label{display:block}input{max-width:100%;padding:8px;border:1px solid #a9bdcf;bo
 @media (max-width: 440px) {
   .teacher-lessons .lesson-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.code-register form button{border:1px solid #a9bdcf;font:inherit;cursor:pointer}
+.code-register .card+.card{margin-top:14px}
+.code-register table{border-collapse:collapse;margin-top:12px;width:100%;text-align:left}
+.code-register :is(th,td){padding:6px 12px 6px 0;border-bottom:1px solid #d5e5f1}
