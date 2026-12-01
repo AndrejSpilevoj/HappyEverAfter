@@ -235,3 +235,34 @@ test('lesson 4.8 samples direct solving first and integer endpoints last', async
  assert.equal(checkAnswer('x > -5', 'x ≥ −5'), false);
  assert.equal(checkAnswer('x <= -5', 'x ≥ −5'), false);
 });
+
+test('product-root practice uses small radicands and prioritizes combining roots', async () => {
+ const lesson = 'saknis-is-sandaugos';
+ const bank = await readBank(emptyDb, lesson);
+ assert.equal(bank.questions.length, 48);
+ assert.equal(new Set(bank.questions.map(question => question.expression)).size, 48);
+ for (const q of bank.questions) {
+  for (const [, radicand] of (q.expression + ' ' + q.solution).matchAll(/[√∛](\d+)/g)) {
+   assert.ok(Number(radicand) <= 200, q.expression);
+  }
+  for (const [, left, right] of q.solution.matchAll(/√\((\d+) · (\d+)\)/g)) {
+   assert.ok(Number(left) * Number(right) <= 200, q.expression);
+  }
+  if (q.difficulty >= 2 && q.difficulty <= 9) {
+   const [,left,right] = q.expression.match(/^√(\d+) · √(\d+)/);
+   const product = Number(left) * Number(right);
+   assert.ok(product <= 200);
+   const answer = q.difficulty <= 6 ? product : Math.sqrt(product);
+   assert.ok(Number.isInteger(answer));
+   assert.equal(q.answer, String(answer));
+  }
+ }
+ const round = sampleQuestions(lesson, bank, new Map());
+ assert.deepEqual(round.map(q => q.difficulty), [1,2,3,4,5,6,7,8,9,10]);
+ assert.equal(round.filter(q => q.expression.endsWith('Įrašyk pošaknį.')).length, 5);
+ const samples = JSON.parse(read('../lib/static-lesson-samples.json'))[lesson].tasks;
+ assert.equal(samples.length, 5);
+ for (const [expression, answer] of samples) {
+  assert.ok(bank.questions.some(q => q.expression.startsWith(expression) && q.answer === answer));
+ }
+});

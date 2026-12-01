@@ -1,3 +1,4 @@
+import { productRootSeed } from './product-root-questions';
 import staticSeeds from './question-seeds.json';
 import { nelygybes8Seed } from './septinta/nelygybes-8-questions';
 import { powersLessons } from './laipsniu-pamokos';
@@ -11,6 +12,7 @@ export const testSize = 10;
 
 function seedTiers(lesson: string, legacy = false) {
   if (lesson === 'nelygybes-8' && !legacy) return nelygybes8Seed.tiers;
+  if (lesson === 'saknis-is-sandaugos') return productRootSeed.tiers;
   const seed = Object.hasOwn(seeds, lesson) ? seeds[lesson] :
     Object.hasOwn(powersLessons, lesson) ? powersLessons[lesson as keyof typeof powersLessons].questions : [];
   if (!Array.isArray(seed)) return seed.tiers;
@@ -49,19 +51,35 @@ function reviewedInequalityBank(questions: Question[]) {
   });
 }
 
+function reviewedProductRootBank(questions: Question[]) {
+  // Snapshot of the teacher's 48 visible questions, including feedback,
+  // enabled status and difficulty. Sort so display order cannot affect it.
+  const snapshot = JSON.stringify(questions.map(({expression,answer,hint,solution,difficulty,enabled}) =>
+    JSON.stringify([expression,answer,hint,solution,difficulty,enabled])).sort());
+  let a = 2166136261, b = 1013904242;
+  for (let i = 0; i < snapshot.length; i++) {
+    const character = snapshot.charCodeAt(i);
+    a = Math.imul(a ^ character, 16777619) >>> 0;
+    b = Math.imul(b ^ character, 1597334677) >>> 0;
+  }
+  return questions.length === 48 && snapshot.length === 6620 && a === 0xf54d0649 && b === 0xe0a82c32;
+}
+
 export async function readBank(db: D1Database, lesson: string): Promise<Bank> {
   const key = 'lesson_question_bank:' + lesson;
   const saved = await db.prepare('SELECT value FROM app_settings WHERE key=?')
     .bind(key).first<{ value: string }>();
   if (!saved) return { revision: 'seed-v1', questions: seededQuestions(lesson) };
   const bank: Bank = JSON.parse(saved.value);
-  if (lesson !== 'nelygybes-8' || !reviewedInequalityBank(bank.questions)) return bank;
+  const reviewed = lesson === 'nelygybes-8' ? reviewedInequalityBank(bank.questions)
+    : lesson === 'saknis-is-sandaugos' && reviewedProductRootBank(bank.questions);
+  if (!reviewed) return bank;
 
   const replacement: Bank = {
     revision: crypto.randomUUID(),
     questions: seededQuestions(lesson).map(question => ({...question, id: crypto.randomUUID()})),
   };
-  const backupKey = 'lesson_question_bank_backup:nelygybes-8:basics-v1';
+  const backupKey = 'lesson_question_bank_backup:' + lesson + ':basics-v1';
   await db.batch([
     db.prepare(`INSERT INTO app_settings(key,value)
       SELECT ?, value FROM app_settings WHERE key=? AND value=?
@@ -74,7 +92,7 @@ export async function readBank(db: D1Database, lesson: string): Promise<Bank> {
     .bind(key).first<{value: string}>();
   if (!latest) return bank;
   const current: Bank = JSON.parse(latest.value);
-  if (current.revision === replacement.revision) console.info('Lesson 4.8 question-bank rewrite applied');
+  if (current.revision === replacement.revision) console.info('Question-bank rewrite applied:', lesson);
   return current;
 }
 
