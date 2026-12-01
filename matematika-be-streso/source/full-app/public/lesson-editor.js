@@ -12,14 +12,40 @@
     ['s','strikeThrough','Perbraukti'],
   ];
 
+  const fractionPattern = /^(-?\d{1,12})\s*\/\s*(\d{1,12})$/;
+  function fractionElement(numerator, denominator) {
+    const span = document.createElement('span');
+    span.dataset.lessonFraction = numerator + '/' + denominator;
+    span.contentEditable = 'false';
+    const math = name => document.createElementNS('http://www.w3.org/1998/Math/MathML', name);
+    const expression = math('math');
+    const fraction = math('mfrac');
+    const top = math('mn');
+    const bottom = math('mn');
+    top.textContent = numerator.replace('-', '−');
+    bottom.textContent = denominator;
+    fraction.append(top, bottom);
+    expression.append(fraction);
+    span.append(expression);
+    return span;
+  }
+
   function renderRuns(element, runs) {
     element.replaceChildren(...runs.map(([text, mask]) => {
+      const fragment = document.createDocumentFragment();
+      let offset = 0;
+      for (const match of text.matchAll(/\[\[(-?\d{1,12})\/(\d{1,12})\]\]/g)) {
+        if (Number(match[2]) === 0) continue;
+        fragment.append(text.slice(offset, match.index), fractionElement(match[1], match[2]));
+        offset = match.index + match[0].length;
+      }
+      fragment.append(text.slice(offset));
       return styles.reduce((node, [tag], index) => {
         if (!(mask & (1 << index))) return node;
         const mark = document.createElement(tag);
         mark.append(node);
         return mark;
-      }, document.createTextNode(text));
+      }, fragment);
     }));
   }
 
@@ -46,6 +72,11 @@
         return;
       }
       if (!(node instanceof HTMLElement)) return;
+      const fraction = node.dataset.lessonFraction?.match(fractionPattern);
+      if (fraction) {
+        add('[[' + fraction[1] + '/' + fraction[2] + ']]', mask);
+        return;
+      }
       if (node.tagName === 'BR') {
         if (node.parentNode.childNodes.length > 1) add('\n', mask);
         return;
@@ -442,6 +473,32 @@
         };
         toolbar.append(button);
       });
+      const fraction = document.createElement('button');
+      fraction.type = 'button';
+      fraction.textContent = 'Trupmena';
+      fraction.onmousedown = event => event.preventDefault();
+      fraction.onclick = () => {
+        input.focus();
+        if (range && input.contains(range.commonAncestorContainer)) {
+          selection.removeAllRanges();
+          selection.addRange(range);
+        }
+        const selected = selection.toString().trim().replace('−', '-');
+        let value = selected;
+        if (!fractionPattern.test(value)) {
+          value = window.prompt('Įrašyk trupmeną su pasviruoju brūkšniu, pvz., 1/64.', selected);
+          if (value === null) return;
+        }
+        const parts = value.trim().replace('−', '-').match(fractionPattern);
+        if (!parts || Number(parts[2]) === 0) {
+          status.textContent = 'Įrašyk trupmeną, kurios vardiklis nėra nulis.';
+          return;
+        }
+        document.execCommand('insertHTML', false, fractionElement(parts[1],parts[2]).outerHTML);
+        status.textContent = '';
+        remember();
+      };
+      toolbar.append(fraction);
       input.onpaste = event => {
         event.preventDefault();
         document.execCommand('insertText',false,event.clipboardData.getData('text/plain'));
