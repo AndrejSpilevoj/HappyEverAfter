@@ -251,6 +251,10 @@ export async function lessonAccessStatus(req: Request, path: string) {
 
 export async function lockedLesson(req: Request, path: string) {
  const slug = path.split('/').at(-1);
+ // Apply the reviewed bank update even before the next teacher visit.
+ if (req.method === 'GET' && slug === 'nelygybes-8') {
+  await readBank(db(),slug).catch(error => console.error('Lesson 4.8 bank update failed:',error.message));
+ }
  const excerpt: Record<string,string> = {};
  if(slug && Object.hasOwn(lessonTextBlocks,slug)){
   const {results}=await db().prepare('SELECT key,value FROM app_settings WHERE key IN (?,?)')

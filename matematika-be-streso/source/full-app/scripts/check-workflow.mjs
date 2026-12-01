@@ -451,3 +451,36 @@ assert.deepEqual((await data(freeBank,'GET',null,owner)).questions,[]);
 await call(freeTest+'/start','POST',{},pupil,409);
 await call(freeTest+'/start','POST',{preview:true},owner,409);
 console.log('PASS: lesson question banks, access boundaries, server-side sampling and feedback, mutations and empty-bank persistence.');
+
+const inequality = 'nelygybes-8';
+const { default: inequalityLessons } = await import('../lib/septinta/nelygybes.ts');
+const originalQuestions = inequalityLessons[inequality].questions;
+const reviewed = {revision:'reviewed-before-rollout', questions:
+ Array.from({length:10}, (_, tier) => originalQuestions.filter((_,index)=>index%10===tier)
+  .map((question,index)=>({...question,id:`seed-${tier+1}-${index+1}`,difficulty:tier+1,enabled:true}))).flat()
+  .filter(q=>q.id!=='seed-1-5')};
+for (const question of reviewed.questions) {
+ if (['seed-1-2','seed-1-4'].includes(question.id)) question.difficulty=10;
+ if (question.id==='seed-1-1') Object.assign(question,{
+  expression:'Išspręsk nelygybę 3x > 6. Atsakymą įrašyk be tarpų ir pradėk raide x.',
+  answer:'x>2',hint:'Abi puses padalyk iš 3.',
+  solution:'3x > 6. Padaliję abi puses iš 3 gauname x > 2.',
+ });
+}
+const inequalityKey = 'lesson_question_bank:'+inequality;
+const backupKey = 'lesson_question_bank_backup:nelygybes-8:basics-v1';
+const setting = key => sqlite.prepare('SELECT value FROM app_settings WHERE key=?').get(key)?.value;
+const writeInequality = bank => sqlite.prepare('INSERT OR REPLACE INTO app_settings(key,value) VALUES(?,?)').run(inequalityKey,JSON.stringify(bank));
+const laterEdit = structuredClone(reviewed);
+laterEdit.questions.at(-1).hint = 'Naujas mokytojo patarimas.';
+writeInequality(laterEdit);
+assert.equal((await data(bankRoute+inequality,'GET',null,owner)).revision,laterEdit.revision);
+assert.equal(setting(backupKey),undefined);
+writeInequality(reviewed);
+const migrated = await data(bankRoute+inequality,'GET',null,owner);
+assert.notEqual(migrated.revision,reviewed.revision);
+assert.equal(migrated.questions.length,48);
+assert.deepEqual(JSON.parse(setting(backupKey)),reviewed);
+assert.equal((await data(bankRoute+inequality,'GET',null,owner)).revision,migrated.revision);
+assert.ok(migrated.questions.filter(q=>q.difficulty<9).every(q=>q.answer.startsWith('x ')));
+console.log('PASS: lesson 4.8 safeguards preserve intervening edits and back up the reviewed bank before replacement.');

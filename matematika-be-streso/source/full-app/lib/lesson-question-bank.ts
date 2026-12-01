@@ -1,4 +1,5 @@
 import staticSeeds from './question-seeds.json';
+import { nelygybes8Seed } from './septinta/nelygybes-8-questions';
 import { powersLessons } from './laipsniu-pamokos';
 
 type Content = { expression: string; answer: string; hint: string; solution: string };
@@ -8,7 +9,8 @@ type Bank = { revision: string; questions: Question[] };
 const seeds: Record<string, Seed> = staticSeeds;
 export const testSize = 10;
 
-function seedTiers(lesson: string) {
+function seedTiers(lesson: string, legacy = false) {
+  if (lesson === 'nelygybes-8' && !legacy) return nelygybes8Seed.tiers;
   const seed = Object.hasOwn(seeds, lesson) ? seeds[lesson] :
     Object.hasOwn(powersLessons, lesson) ? powersLessons[lesson as keyof typeof powersLessons].questions : [];
   if (!Array.isArray(seed)) return seed.tiers;
@@ -19,15 +21,61 @@ function seedTiers(lesson: string) {
   }));
 }
 
-export async function readBank(db: D1Database, lesson: string): Promise<Bank> {
-  const saved = await db.prepare('SELECT value FROM app_settings WHERE key=?')
-    .bind('lesson_question_bank:' + lesson).first<{ value: string }>();
-  if (saved) return JSON.parse(saved.value);
-  const questions = seedTiers(lesson).flatMap(({questions}, tier) =>
+function seededQuestions(lesson: string, legacy = false): Question[] {
+  return seedTiers(lesson, legacy).flatMap(({questions}, tier) =>
     questions.map((question, index) => ({
       ...question, id: `seed-${tier + 1}-${index + 1}`, difficulty: tier + 1, enabled: true,
     })));
-  return { revision: 'seed-v1', questions };
+}
+
+function reviewedInequalityBank(questions: Question[]) {
+  // The teacher removed one variant and moved two to the hardest tier.
+  // The first variant was rewritten during the review. Match every field
+  // before migrating so other teacher edits remain authoritative.
+  const expected = new Map(seededQuestions('nelygybes-8', true).map(question => [question.id, question]));
+  expected.delete('seed-1-5');
+  for (const id of ['seed-1-2', 'seed-1-4']) expected.get(id)!.difficulty = 10;
+  Object.assign(expected.get('seed-1-1')!, {
+    expression: 'Išspręsk nelygybę 3x > 6. Atsakymą įrašyk be tarpų ir pradėk raide x.',
+    answer: 'x>2',
+    hint: 'Abi puses padalyk iš 3.',
+    solution: '3x > 6. Padaliję abi puses iš 3 gauname x > 2.',
+  });
+  return questions.length === expected.size && questions.every(question => {
+    const original = expected.get(question.id);
+    if (!original) return false;
+    expected.delete(question.id);
+    return Object.entries(original).every(([key, value]) => question[key as keyof Question] === value);
+  });
+}
+
+export async function readBank(db: D1Database, lesson: string): Promise<Bank> {
+  const key = 'lesson_question_bank:' + lesson;
+  const saved = await db.prepare('SELECT value FROM app_settings WHERE key=?')
+    .bind(key).first<{ value: string }>();
+  if (!saved) return { revision: 'seed-v1', questions: seededQuestions(lesson) };
+  const bank: Bank = JSON.parse(saved.value);
+  if (lesson !== 'nelygybes-8' || !reviewedInequalityBank(bank.questions)) return bank;
+
+  const replacement: Bank = {
+    revision: crypto.randomUUID(),
+    questions: seededQuestions(lesson).map(question => ({...question, id: crypto.randomUUID()})),
+  };
+  const backupKey = 'lesson_question_bank_backup:nelygybes-8:basics-v1';
+  await db.batch([
+    db.prepare(`INSERT INTO app_settings(key,value)
+      SELECT ?, value FROM app_settings WHERE key=? AND value=?
+      ON CONFLICT(key) DO NOTHING`).bind(backupKey, key, saved.value),
+    db.prepare(`UPDATE app_settings SET value=? WHERE key=? AND value=?
+      AND EXISTS(SELECT 1 FROM app_settings WHERE key=? AND value=?)`)
+      .bind(JSON.stringify(replacement), key, saved.value, backupKey, saved.value),
+  ]);
+  const latest = await db.prepare('SELECT value FROM app_settings WHERE key=?')
+    .bind(key).first<{value: string}>();
+  if (!latest) return bank;
+  const current: Bank = JSON.parse(latest.value);
+  if (current.revision === replacement.revision) console.info('Lesson 4.8 question-bank rewrite applied');
+  return current;
 }
 
 export async function saveBank(db: D1Database, lesson: string, previous: Bank, questions: Question[]) {
@@ -107,8 +155,19 @@ function rational(value: string) {
   return p === BigInt(0) ? null : [n * t, d * p];
 }
 
+function simpleInequality(value: string) {
+  const match = value.replace(/\s/g, '').replaceAll('≤', '<=').replaceAll('≥', '>=')
+    .match(/^(x)([<>]=?)([+-]?\d+)$|^([+-]?\d+)([<>]=?)(x)$/);
+  if (!match) return null;
+  const [ , variable, sign, bound, reversedBound, reversedSign] = match;
+  const relation = variable ? sign : reversedSign.replace(/^[<>]/, operator => operator === '<' ? '>' : '<');
+  return relation + Number(variable ? bound : reversedBound);
+}
+
 export function checkAnswer(input: string, expected: string, integerOnly = false) {
   const value = normalize(input);
+  const targetInequality = simpleInequality(normalize(expected));
+  if (targetInequality) return simpleInequality(value) === targetInequality;
   const target = rational(normalize(expected));
   const entered = rational(value);
   if (!value || (target && !entered) || (integerOnly && !/^[+-]?\d+$/.test(value))) return null;

@@ -215,3 +215,23 @@ test('cube-root quiz uses small familiar cubes in five ordered tiers', async () 
    q => q.expression === expression + ' □' && q.answer === answer)));
  }
 });
+
+test('lesson 4.8 samples direct solving first and integer endpoints last', async () => {
+ const lesson = 'nelygybes-8';
+ const bank = await readBank(emptyDb, lesson);
+ assert.equal(bank.questions.length, 48);
+ assert.equal(new Set(bank.questions.map(question => question.expression)).size, 48);
+ for (const question of bank.questions) {
+  assert.match(question.expression, /^Išspręsk nelygybę /);
+  assert.equal(question.expression.includes('sveikasis'), question.difficulty >= 9);
+  assert.equal(checkAnswer(question.answer, question.answer), true);
+ }
+ for (let i=0; i<20; i++) {
+  const round = sampleQuestions(lesson, bank, new Map());
+  assert.deepEqual(round.map(q=>q.difficulty), [1,2,3,4,5,6,7,8,9,10]);
+ }
+ assert.equal(checkAnswer(' x >= -5 ', 'x ≥ −5'), true);
+ assert.equal(checkAnswer('−5 ≤ x', 'x ≥ −5'), true);
+ assert.equal(checkAnswer('x > -5', 'x ≥ −5'), false);
+ assert.equal(checkAnswer('x <= -5', 'x ≥ −5'), false);
+});
