@@ -206,6 +206,20 @@ async function readLessonImage(req:Request) {
   return {image,mime,alt,width};
 }
 
+function youtubeVideoId(value: unknown): string | undefined {
+ if(typeof value!=='string' || value.length>2048)return;
+ let url:URL;
+ try{url=new URL(value.trim());}catch{return;}
+ if(url.protocol!=='https:' || url.username || url.password || url.port)return;
+ let id:string|null|undefined;
+ if(url.hostname==='youtu.be'){
+  id=url.pathname.match(/^\/([^/]+)\/?$/)?.[1];
+ }else if(['youtube.com','www.youtube.com','m.youtube.com','www.youtube-nocookie.com','youtube-nocookie.com'].includes(url.hostname)){
+  id=url.pathname==='/watch' ? url.searchParams.get('v') : url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)\/?$/)?.[1];
+ }
+ return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : undefined;
+}
+
 let lessonImageTable: Promise<unknown> | undefined;
 function ensureLessonImages() {
  return lessonImageTable ??= db().batch([
@@ -421,12 +435,13 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   const setting='lesson_text:'+lesson;
   const formatSetting='lesson_format:'+lesson;
   const sizeSetting='lesson_size:'+lesson;
+  const videoSetting='lesson_video:'+lesson;
   if(method==='GET' && path.length===2){
    const lessonPath = editableLessonPath(lesson);
    const status = lessonPath ? await lessonAccessStatus(req, lessonPath) : 404;
    if(status!==200)fail('Pamoka nepasiekiama.',status);
-   const {results}=await db().prepare("SELECT key,value FROM app_settings WHERE key LIKE ? OR key LIKE ? OR key LIKE ?")
-    .bind(setting+':%',formatSetting+':%',sizeSetting+':%').all<{key:string;value:string}>();
+   const {results}=await db().prepare("SELECT key,value FROM app_settings WHERE key LIKE ? OR key LIKE ? OR key LIKE ? OR key=?")
+    .bind(setting+':%',formatSetting+':%',sizeSetting+':%',videoSetting).all<{key:string;value:string}>();
    const blocks=Object.fromEntries(results.filter(row=>row.key.startsWith(setting+':'))
     .map(row=>[row.key.slice(setting.length+1),row.value]));
    const formatting: Record<string,LessonTextRun[]> = {};
@@ -439,11 +454,24 @@ export async function api(req:Request,path:string[]):Promise<Response>{
     ? {path: lessonPath, active: (await activeLessonPaths(db())).has(lessonPath)} : undefined;
    const sizes=Object.fromEntries(results.filter(row=>row.key.startsWith(sizeSetting+':'))
     .map(row=>[row.key.slice(sizeSetting.length+1),row.value]));
-   return json({blocks,formatting,sizes,publication});
+   const videoId=results.find(row=>row.key===videoSetting)?.value;
+   return json({blocks,formatting,sizes,videoId,publication});
   }
   if((method==='PUT'||method==='DELETE') && path.length===3){
    const editor=await actor(req);
    if(editor?.role!=='teacher')fail('Redaguoti gali tik mokytojas.',403);
+   if(block==='video'){
+    if(method==='DELETE'){
+     await db().prepare('DELETE FROM app_settings WHERE key=?').bind(videoSetting).run();
+     return json({ok:true});
+    }
+    const form=await req.json().catch(()=>null) as {url?:unknown}|null;
+    const id=youtubeVideoId(form?.url);
+    if(!id)fail('Įrašykite galiojančią „YouTube“ vaizdo įrašo nuorodą.');
+    await db().prepare('INSERT INTO app_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value')
+     .bind(videoSetting,id).run();
+    return json({videoId:id});
+   }
    if(!/^[1-9][0-9]*$/.test(block)||Number(block)>count)fail('Teksto blokas nerastas.',404);
    const save = "INSERT INTO app_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value";
    const sizeKey=sizeSetting+':'+block;

@@ -260,6 +260,24 @@ const {topics:lessonTopics} = await import('../lib/lesson-offers.ts');
 const {renderLockedLesson} = await import('../lib/locked-lesson.ts');
 const {lockedLesson} = await import('../lib/server.ts');
 const cubeText = 'lesson-text/kubine-saknis';
+const videoSetting = cubeText+'/video';
+const youtubeId = 'M7lc1UVf-VE';
+const youtubeLink = 'https://www.youtube.com/watch?v='+youtubeId;
+await call(videoSetting,'PUT',{url:youtubeLink},pupil,403);
+await call(videoSetting,'PUT',{url:'https://youtube.com.example.test/watch?v='+youtubeId},owner,400);
+await call(videoSetting,'PUT',{url:'https://www.youtube.com/watch?v=not-an-id'},owner,400);
+assert.deepEqual(await data(videoSetting,'PUT',{url:youtubeLink},owner),{videoId:youtubeId});
+assert.equal((await data(cubeText,'GET',null,owner)).videoId,youtubeId);
+await call(cubeText,'GET',null,{},404);
+const replacementVideoId = 'aqz-KE-bpKQ';
+assert.deepEqual(await data(videoSetting,'PUT',{url:'https://youtu.be/'+replacementVideoId+'?t=10'},owner),
+ {videoId:replacementVideoId});
+assert.equal((await data(cubeText,'GET',null,owner)).videoId,replacementVideoId);
+assert.doesNotMatch(await (await lockedLesson(requestFor('/pamokos/kubine-saknis'),unpublishedLesson)).text(),
+ /youtube-nocookie|M7lc1UVf-VE|aqz-KE-bpKQ/);
+await call(videoSetting,'DELETE',null,pupil,403);
+assert.deepEqual(await data(videoSetting,'DELETE',null,owner),{ok:true});
+assert.equal((await data(cubeText,'GET',null,owner)).videoId,undefined);
 await data(cubeText+'/1','PUT',{text:'Nauja antraštė <pavyzdys>'},owner);
 await data(cubeText+'/2','PUT',{text:'Nauja įžanga\n\n[[1/64]]'},owner);
 await data(cubeText+'/3','PUT',{text:'PRIVATUS_PAAIŠKINIMAS'},owner);

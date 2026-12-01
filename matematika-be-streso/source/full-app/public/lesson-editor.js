@@ -572,16 +572,107 @@
     };
   }
 
+  function insertLessonVideo(title, initialVideoId, editable) {
+    if (!title || (!initialVideoId && !editable)) return title;
+    const section = document.createElement('div');
+    section.className = 'lesson-video';
+    let currentId = initialVideoId;
+    let player;
+    const renderVideo = () => {
+      player?.remove();
+      if (!/^[A-Za-z0-9_-]{11}$/.test(currentId || '')) return;
+      player = document.createElement('iframe');
+      player.src = 'https://www.youtube-nocookie.com/embed/' + currentId;
+      player.title = '„YouTube“ vaizdo įrašas · ' + title.textContent;
+      player.loading = 'lazy';
+      player.allowFullscreen = true;
+      player.allow = 'encrypted-media; picture-in-picture';
+      section.prepend(player);
+    };
+    renderVideo();
+    if (editable) {
+      const controls = document.createElement('div');
+      controls.className = 'lesson-edit-controls';
+      const edit = document.createElement('button');
+      const remove = document.createElement('button');
+      edit.type = remove.type = 'button';
+      remove.textContent = 'Pašalinti vaizdo įrašą';
+      const status = document.createElement('p');
+      status.setAttribute('role','status');
+      const form = document.createElement('form');
+      form.hidden = true;
+      const label = document.createElement('label');
+      label.textContent = '„YouTube“ nuoroda ';
+      const input = document.createElement('input');
+      input.type = 'url';
+      input.required = true;
+      input.maxLength = 2048;
+      input.placeholder = 'https://www.youtube.com/watch?v=…';
+      label.append(input);
+      const save = document.createElement('button');
+      save.textContent = 'Išsaugoti';
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.textContent = 'Atšaukti';
+      const refresh = () => {
+        edit.textContent = currentId ? 'Pakeisti „YouTube“ vaizdo įrašą' : 'Pridėti „YouTube“ vaizdo įrašą';
+        edit.hidden = !form.hidden;
+        remove.hidden = !form.hidden || !currentId;
+      };
+      const close = () => { form.hidden = true; refresh(); edit.focus(); };
+      edit.onclick = () => {
+        status.textContent = '';
+        input.value = currentId ? 'https://www.youtube.com/watch?v=' + currentId : '';
+        form.hidden = false;
+        refresh();
+        input.focus();
+      };
+      cancel.onclick = close;
+      const write = async (method, body) => {
+        edit.disabled = remove.disabled = input.disabled = save.disabled = cancel.disabled = true;
+        try {
+          const response = await fetch(endpoint + '/video', {
+            method, headers:{'Content-Type':'application/json'}, body,
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error);
+          currentId = result.videoId;
+          renderVideo();
+          close();
+          status.textContent = currentId ? 'Vaizdo įrašas išsaugotas.' : 'Vaizdo įrašas pašalintas.';
+        } catch (error) {
+          status.textContent = error.message || 'Nepavyko išsaugoti vaizdo įrašo.';
+        } finally {
+          edit.disabled = remove.disabled = input.disabled = save.disabled = cancel.disabled = false;
+        }
+      };
+      form.onsubmit = event => {
+        event.preventDefault();
+        write('PUT', JSON.stringify({url:input.value}));
+      };
+      remove.onclick = () => {
+        if (window.confirm('Pašalinti šį vaizdo įrašą iš pamokos?')) write('DELETE');
+      };
+      form.append(label, save, cancel);
+      controls.append(edit, remove, form, status);
+      section.append(controls);
+      refresh();
+    }
+    title.after(section);
+    return section;
+  }
+
   const read = async url => {
     const response = await fetch(url, {cache: 'no-store'});
     if (!response.ok) throw new Error('Read failed');
     return response.json();
   };
-  read(endpoint).then(async ({blocks: saved, formatting, sizes, publication}) => {
+  read(endpoint).then(async ({blocks: saved, formatting, sizes, videoId, publication}) => {
     for (const block of blocks) {
       const text = saved[block.dataset.lessonText];
       if (typeof text === 'string') render(block, text, formatting?.[block.dataset.lessonText], sizes?.[block.dataset.lessonText]);
     }
+    const underTitle = insertLessonVideo(document.querySelector('main h1'), videoId, Boolean(publication));
     if (publication) blocks.filter(block => !block.hidden).forEach(addEditor);
     read(imageEndpoint).then(({images, originals = []}) => {
       manageOriginalImages(originals, Boolean(publication));
@@ -602,7 +693,7 @@
     const message = document.createElement('p');
     message.setAttribute('role', 'status');
     controls.append(status, ' ', button, message);
-    document.querySelector('main h1')?.after(controls);
+    underTitle?.after(controls);
     bindPublication(button, status, message, publication.active);
   }).catch(() => {
     // The original lesson stays readable when the API is unavailable.

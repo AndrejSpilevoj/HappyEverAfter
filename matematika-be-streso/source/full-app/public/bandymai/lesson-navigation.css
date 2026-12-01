@@ -24,3 +24,7 @@
 [data-lesson-text][data-text-size="standard"],.lesson-rich-input[data-text-size="standard"]{font-size:1em}
 [data-lesson-text][data-text-size="larger"],.lesson-rich-input[data-text-size="larger"]{font-size:1.12em}
 .lesson-edit-controls select{font:inherit;margin:.25rem .4rem}
+
+.lesson-video{margin:.65rem 0 1rem}
+.lesson-video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
+.lesson-video input{box-sizing:border-box;width:min(100%,36rem);font:inherit;margin:.25rem .4rem .25rem 0}
