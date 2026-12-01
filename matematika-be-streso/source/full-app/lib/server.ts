@@ -1,5 +1,5 @@
 import { renderLessonCodeRegister } from './lesson-code-register';
-import { checkAnswer, questionFields, readBank, sampleQuestions, saveBank, testSize } from './lesson-question-bank';
+import { checkAnswer, matchesRevisedInequalityBank, questionFields, readBank, sampleQuestions, saveBank, testSize } from './lesson-question-bank';
 import { renderLockedLesson } from './locked-lesson';
 import { activeLessonPaths, lessonByPath, setLessonPublication } from './lesson-publication';
 import { renderCatalog } from './lesson-catalog';
@@ -252,8 +252,15 @@ export async function lessonAccessStatus(req: Request, path: string) {
 export async function lockedLesson(req: Request, path: string) {
  const slug = path.split('/').at(-1);
  // Apply the reviewed bank update even before the next teacher visit.
+ let bankCheck: string | undefined;
  if (req.method === 'GET' && slug === 'nelygybes-8') {
-  await readBank(db(),slug).catch(error => console.error('Lesson 4.8 bank update failed:',error.message));
+  const bank = await readBank(db(),slug).catch(error => {
+   console.error('Lesson 4.8 bank update failed:',error.message);
+   return undefined;
+  });
+  if (req.headers.get('x-lesson-release-check') === 'inequality-basics-v1') {
+   bankCheck = bank ? (matchesRevisedInequalityBank(bank) ? 'ready' : 'preserved') : 'error';
+  }
  }
  const excerpt: Record<string,string> = {};
  if(slug && Object.hasOwn(lessonTextBlocks,slug)){
@@ -262,6 +269,7 @@ export async function lockedLesson(req: Request, path: string) {
   for(const row of results) excerpt[row.key.slice(-1)]=row.value;
  }
  const response = renderLockedLesson(path,excerpt);
+ if (bankCheck) response.headers.set('Server-Timing','lesson-bank;desc="'+bankCheck+'"');
  return req.method === 'HEAD' ? new Response(null,response) : response;
 }
 

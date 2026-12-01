@@ -78,6 +78,15 @@ export async function readBank(db: D1Database, lesson: string): Promise<Bank> {
   return current;
 }
 
+export function matchesRevisedInequalityBank(bank: Bank) {
+  const expected = seededQuestions('nelygybes-8');
+  return bank.questions.length === expected.length && bank.questions.every((question, index) => {
+    const {expression, answer, hint, solution, difficulty, enabled} = expected[index];
+    return question.expression === expression && question.answer === answer && question.hint === hint &&
+      question.solution === solution && question.difficulty === difficulty && question.enabled === enabled;
+  });
+}
+
 export async function saveBank(db: D1Database, lesson: string, previous: Bank, questions: Question[]) {
   // Save the entire effective bank on the first edit, including an empty bank
   // after the last deletion. Later writes cannot restore a stale copy.
