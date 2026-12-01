@@ -1,3 +1,6 @@
+import { lessonPages } from './site-seo';
+import { topics } from './lesson-offers';
+const trackedPages = new Set(['/', '/pamokos', '/prieiga', ...topics.map(topic => `/${topic.id}-tema`), ...lessonPages.keys()]);
 import {digest} from './google';
 type Env={DB?:D1Database;GOOGLE_CLIENT_SECRET?:string};
 let setup:Promise<unknown>|undefined;
@@ -7,7 +10,10 @@ async function ready(e:Env){
   e.DB.prepare("CREATE TABLE IF NOT EXISTS visitor_sessions (id TEXT PRIMARY KEY, visitor TEXT NOT NULL, day TEXT NOT NULL, created INTEGER NOT NULL, device TEXT NOT NULL, city TEXT NOT NULL, country TEXT NOT NULL, source TEXT NOT NULL)"),
   e.DB.prepare("CREATE INDEX IF NOT EXISTS visitor_sessions_day ON visitor_sessions(day)"),
   e.DB.prepare("CREATE INDEX IF NOT EXISTS visitor_sessions_visitor ON visitor_sessions(visitor,created)"),
-  e.DB.prepare("CREATE TABLE IF NOT EXISTS visitor_exclusions (visitor TEXT PRIMARY KEY)"),
+  e.DB.prepare("CREATE TABLE IF NOT EXISTS visitor_pages (session TEXT NOT NULL, visitor TEXT NOT NULL, day TEXT NOT NULL, page TEXT NOT NULL, created INTEGER NOT NULL, PRIMARY KEY(session, day, page))"),
+  e.DB.prepare("CREATE INDEX IF NOT EXISTS visitor_pages_day ON visitor_pages(day, page)"),
+  e.DB.prepare("CREATE INDEX IF NOT EXISTS visitor_pages_visitor ON visitor_pages(visitor)"),
+  e.DB.prepare("CREATE INDEX IF NOT EXISTS visitor_pages_created ON visitor_pages(created)"),
   e.DB.prepare("INSERT INTO app_settings(key,value) VALUES('visitor_stats_started',?) ON CONFLICT(key) DO NOTHING").bind(new Date().toISOString())
  ]).catch(err=>{setup=undefined;throw err;});
  await setup;return e.DB;
@@ -19,11 +25,14 @@ export async function visitorAnalytics(req:Request,e:Env,role?:string){
  const db=await ready(e);const url=new URL(req.url);
  if(req.method==='POST'){
   if(Number(req.headers.get('content-length')||0)>2048)return reply({error:'Per didelė užklausa.'},413);
-  const data=await req.json() as {visitor?:string;session?:string;referrer?:string;exclude?:boolean};
+  const data=await req.json() as {visitor?:string;session?:string;referrer?:string;page?:string;exclude?:boolean};
   if(!valid(data.visitor))return reply({error:'Neteisingi duomenys.'},400);
   const visitor=await digest('visitor:'+ (e.GOOGLE_CLIENT_SECRET||'math-stats')+':'+data.visitor);
   if(data.exclude===true){
-   await db.prepare('DELETE FROM visitor_sessions WHERE visitor=?').bind(visitor).run();
+   await db.batch([
+    db.prepare('DELETE FROM visitor_pages WHERE visitor=?').bind(visitor),
+    db.prepare('DELETE FROM visitor_sessions WHERE visitor=?').bind(visitor),
+   ]);
    return reply({excluded:true});
   }
   if(!valid(data.session))return reply({error:'Neteisingi duomenys.'},400);
@@ -41,10 +50,20 @@ export async function visitorAnalytics(req:Request,e:Env,role?:string){
   const stamp=Date.now();
   let city='Nežinoma';try{city=decodeURIComponent(req.headers.get('x-math-geo-city')||'').slice(0,100)||'Nežinoma';}catch{}
   const country=(req.headers.get('x-math-geo-country')||'XX').slice(0,2);
-  await db.batch([
-   db.prepare('INSERT INTO visitor_sessions(id,visitor,day,created,device,city,country,source) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING').bind(await digest(visitor+':'+data.session),visitor,day(stamp),stamp,device,city,country,source),
-   db.prepare('DELETE FROM visitor_sessions WHERE created<?').bind(stamp-365*86400000)
-  ]);
+  const sessionId = await digest(visitor+':'+data.session);
+  const visitDay = day(stamp);
+  const expiry = stamp - 365 * 86400000;
+  const statements = [
+   db.prepare('INSERT INTO visitor_sessions(id,visitor,day,created,device,city,country,source) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(id) DO NOTHING')
+    .bind(sessionId,visitor,visitDay,stamp,device,city,country,source),
+   db.prepare('DELETE FROM visitor_sessions WHERE created<?').bind(expiry),
+   db.prepare('DELETE FROM visitor_pages WHERE created<?').bind(expiry),
+  ];
+  if (typeof data.page === 'string' && trackedPages.has(data.page)) {
+   statements.push(db.prepare('INSERT INTO visitor_pages(session,visitor,day,page,created) VALUES(?,?,?,?,?) ON CONFLICT(session,day,page) DO NOTHING')
+    .bind(sessionId,visitor,visitDay,data.page,stamp));
+  }
+  await db.batch(statements);
   return reply({ok:true});
  }
  if(req.method!=='GET')return reply({error:'Neleidžiama.'},405);
@@ -57,5 +76,7 @@ export async function visitorAnalytics(req:Request,e:Env,role?:string){
  const breakdown=async(field:string,limit=15)=>(await db.prepare('SELECT '+field+' AS name,COUNT(DISTINCT visitor) AS visitors,COUNT(*) AS visits FROM visitor_sessions WHERE day>=? GROUP BY '+field+' ORDER BY visitors DESC,visits DESC LIMIT '+limit).bind(since).all()).results;
  const started=await db.prepare("SELECT value FROM app_settings WHERE key='visitor_stats_started'").first<{value:string}>();
  const [devices,cities,countries,sources]=await Promise.all([breakdown('device',3),breakdown("city || ' · ' || country"),breakdown('country'),breakdown('source')]);
- return reply({days,since,today,started:started?.value,summary,daily,devices,cities,countries,sources});
+ const pages = (await db.prepare(`SELECT page AS name, COUNT(DISTINCT visitor) AS visitors, COUNT(DISTINCT session) AS visits
+  FROM visitor_pages WHERE day>=? GROUP BY page ORDER BY visits DESC, visitors DESC, page`).bind(since).all()).results;
+ return reply({days,since,today,started:started?.value,summary,daily,devices,cities,countries,sources,pages});
 }

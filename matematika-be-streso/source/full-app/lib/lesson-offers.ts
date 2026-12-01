@@ -471,5 +471,5 @@ export function findOffer(kind: unknown, id: unknown): Offer | undefined {
 }
 
 export function publicLessonUrl(path: string) {
-  return path.replace(/^\/bandymai\//, '/pamokos/');
+  return path.replace(/^\/(?:bandymai|api\/(?:laipsniu-pamoka|aibiu-pamoka))\//, '/pamokos/');
 }
