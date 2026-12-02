@@ -88,7 +88,7 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
          ? '<div class="purchase-row catalogue-purchase"><a class="action" href="/prieiga">Įsigyti prieigą</a></div>' : ''}`;
   return new Response(`<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${escape(title)}${topic ? ` | ${topic.grade} klasės matematika` : teacher ? '' : ' | 6, 7 ir 8 klasės'} · Matematika be streso</title>
-    ${publicPage ? `<meta name="description" content="${escape(description)}"><link rel="canonical" href="${canonical}">` : '<meta name="robots" content="noindex">'}<link rel="stylesheet" href="/pamoku-katalogas.css?v=catalog-menu"></head>
+    ${publicPage ? `<meta name="description" content="${escape(description)}"><link rel="canonical" href="${canonical}">` : '<meta name="robots" content="noindex">'}<link rel="stylesheet" href="/pamoku-katalogas.css?v=catalog-purchase"></head>
     <body><header class="catalog-header"><nav aria-label="Pagrindinė navigacija"><a href="/" class="brand"><img src="/logo.webp" alt="Matematika be streso"></a>
     <div class="catalog-menu">
       <a class="action secondary" href="/pamokos">Pamokos ir testai</a>
