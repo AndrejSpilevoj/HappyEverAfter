@@ -85,8 +85,10 @@ export default function HomePage() {
           <div className="home-answer"><input id="practice-answer" ref={input} aria-describedby="practice-question" maxLength={160} required autoComplete="off" value={entry} readOnly={finished || busy} onChange={event=>setEntry(event.target.value)} />
           {!finished && <button className="home-action" disabled={busy}>Patikrinti</button>}</div>
         </form>}
-        <p role="status">{feedback || (!question ? 'Įkeliama…' : '')}</p>
-        {(finished || (!question && feedback)) && <button className="home-action" onClick={next}>{finished ? 'Kita užduotis' : 'Bandyti dar kartą'} <ArrowRight size={18}/></button>}
+        <div className="home-feedback">
+          <p role="status">{feedback || (!question ? 'Įkeliama…' : '')}</p>
+          {(finished || (!question && feedback)) && <button className="home-action" onClick={next}>{finished ? 'Kita užduotis' : 'Bandyti dar kartą'} <ArrowRight size={18}/></button>}
+        </div>
       </div>
     </section>
   </main>;
