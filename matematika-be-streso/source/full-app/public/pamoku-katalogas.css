@@ -5,6 +5,9 @@ header{background:#ffffffd9;border-bottom:1px solid #d5e5f1}
 nav,main{max-width:1160px;margin:auto;padding:18px 24px}
 nav{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
 .brand{margin-right:auto}
+.catalog-header .brand img{width:auto;height:126px;max-width:100%}
+@media(max-width:1000px){.catalog-header .brand img{height:114px}}
+@media(max-width:760px){.catalog-header .brand img{height:100px}}
 main{padding-top:40px;padding-bottom:64px}
 h1,h2,h3{line-height:1.15;margin:0 0 14px}
 h1{font-size:clamp(34px,5vw,56px);margin:14px 0 22px}h2{font-size:26px}h3{font-size:22px}

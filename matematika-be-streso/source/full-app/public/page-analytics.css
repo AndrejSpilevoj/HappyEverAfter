@@ -22,3 +22,45 @@
   cursor: pointer;
 }
 @media print { .page-analytics { display: none; } }
+
+.page-analytics-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 10px;
+  max-width: 760px;
+  margin: 0 auto 20px;
+  padding-inline: 12px;
+}
+.page-analytics-controls:empty { display: none; }
+.page-analytics-controls .page-analytics {
+  flex: 1 1 100%;
+  width: auto;
+  margin: 0;
+  padding: 10px 14px;
+  background: #fff9ee;
+  color: #503424;
+  border-color: #d6c1a8;
+  font-size: 1rem;
+}
+.page-analytics-controls .page-analytics button { border-color: #bca58b; }
+.page-analytics-controls .is-collapsed {
+  flex: 0 1 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.page-analytics-controls .is-collapsed button {
+  margin: 0;
+  padding: 4px 0;
+  background: transparent;
+  border: 0;
+  font-size: .875rem;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.page-analytics-controls button:focus-visible {
+  outline: 2px solid #78412b;
+  outline-offset: 3px;
+}
+@media print { .page-analytics-controls { display: none; } }

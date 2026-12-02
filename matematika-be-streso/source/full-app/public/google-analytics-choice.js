@@ -9,7 +9,8 @@ function start() {
   const panel = document.createElement('aside');
   panel.className = 'page-analytics';
   panel.setAttribute('aria-label', 'Google Analytics');
-  document.body.append(panel);
+  const controls = document.querySelector('.page-analytics-controls') || document.body;
+  controls.append(panel);
 
   let tag;
   function enable() {
@@ -60,6 +61,7 @@ function start() {
 
   function render(edit) {
     panel.replaceChildren();
+    panel.classList.toggle('is-collapsed', !edit);
     if (!edit) {
       panel.append(button('Google Analytics pasirinkimas', () => render(true)));
       return;

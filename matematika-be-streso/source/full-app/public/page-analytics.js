@@ -10,7 +10,8 @@ const style = document.createElement('link');
 style.rel = 'stylesheet';
 style.href = '/page-analytics.css';
 document.head.append(style);
-document.body.append(panel);
+const controls = document.querySelector('.page-analytics-controls') || document.body;
+controls.append(panel);
 
 async function send(payload) {
   const response = await fetch('/api/visitor-stats', {
@@ -50,7 +51,9 @@ function button(label, action) {
 function render(preferences = false) {
   panel.replaceChildren();
   const choice = localStorage.getItem(consentKey);
-  if (!preferences && (choice === 'allowed' || choice === 'denied')) {
+  const collapsed = !preferences && (choice === 'allowed' || choice === 'denied');
+  panel.classList.toggle('is-collapsed', collapsed);
+  if (collapsed) {
     panel.append(button('Statistikos pasirinkimas', () => render(true)));
     return;
   }
