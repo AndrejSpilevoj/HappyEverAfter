@@ -153,9 +153,11 @@ label{display:block}input{max-width:100%;padding:8px;border:1px solid #a9bdcf;bo
 .locked-message[data-passed=true]{color:#185d38;font-weight:650}
 @media(max-width:720px){.locked-grid{grid-template-columns:1fr}}
 
-.locked-excerpt{max-height:6lh;overflow:hidden}
+.locked-excerpt{max-height:10lh;overflow:hidden}
 .locked-excerpt p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
-.locked-excerpt p+p{margin-top:.45lh}
+#lesson-retry{margin-top:8px;min-height:44px;border:0;font:inherit;font-weight:650;cursor:pointer}
+#lesson-retry[hidden]{display:none}
+@media(max-width:720px){#lesson-retry{width:100%}}
 #locked-lesson{padding-bottom:12px}
 
 

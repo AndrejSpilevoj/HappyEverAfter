@@ -85,12 +85,12 @@ export function renderLockedLesson(path: string, excerpt: Record<string,string> 
   const lines = sample.lines.map((line,index) => (excerpt[String(index+1)] ?? line)
     .replace(/\[\[(-?\d{1,12}\/\d{1,12}|(?:\d{1,12}|\p{L})\^-?\d{1,4})\]\]/gu,'$1'))
     .filter(line => line.trim())
-    .map((line,index) => shorten(line.trim(),index===0?240:160));
+    .map((line,index) => shorten(line.trim(),index===0?520:360));
   const escape = (value: string) => value.replace(/[&<>"']/g, character =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[character]!);
   return new Response(`<!doctype html><html lang="lt"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1"><title>${escape(lesson.title)} · Matematika be streso</title>
-    <link rel="stylesheet" href="/pamoku-katalogas.css?v=locked-practice"></head>
+    <link rel="stylesheet" href="/pamoku-katalogas.css?v=locked-retry"></head>
     <body><header><nav aria-label="Pagrindinė navigacija"><a class="brand" href="/"><img src="/logo.webp" alt="Matematika be streso"></a>
       <a href="/${topic.id}-tema">${topic.grade} klasė · ${escape(topic.title)}</a></nav></header>
     <main id="locked-lesson" data-lesson="${escape(path)}"><h1>${escape(lesson.title)}</h1>
@@ -116,8 +116,9 @@ export function renderLockedLesson(path: string, excerpt: Record<string,string> 
           </div>`).join('')}
           <button class="action" type="submit">Patikrinti atsakymus</button>
         </form><p class="locked-message" id="lesson-score" role="status"></p>
+        <button class="action secondary" id="lesson-retry" type="button" hidden>Pabandyk dar kartą!</button>
       </section></div>
-    </main><div class="page-analytics-controls locked-analytics-controls"></div><script type="module" src="/locked-lesson.js?v=grading"></script></body></html>`,{
+    </main><div class="page-analytics-controls locked-analytics-controls"></div><script type="module" src="/locked-lesson.js?v=retry"></script></body></html>`,{
     headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'},
   });
 }
