@@ -88,11 +88,15 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
          ? '<div class="purchase-row catalogue-purchase"><a class="action" href="/prieiga">Įsigyti prieigą</a></div>' : ''}`;
   return new Response(`<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${escape(title)}${topic ? ` | ${topic.grade} klasės matematika` : teacher ? '' : ' | 6, 7 ir 8 klasės'} · Matematika be streso</title>
-    ${publicPage ? `<meta name="description" content="${escape(description)}"><link rel="canonical" href="${canonical}">` : '<meta name="robots" content="noindex">'}<link rel="stylesheet" href="/pamoku-katalogas.css?v=teacher-questions"></head>
-    <body><header><nav aria-label="Pagrindinė navigacija"><a href="/" class="brand"><img src="/logo.webp" alt="Matematika be streso"></a>
-    <a href="/pamokos">Pamokos ir testai</a><a class="action secondary" href="/prieiga#kodas">Įvesti kodą</a>
-    ${teacher ? '<a href="/?area=teacher">Mokytojo erdvė</a>' : ''}</nav></header>
+    ${publicPage ? `<meta name="description" content="${escape(description)}"><link rel="canonical" href="${canonical}">` : '<meta name="robots" content="noindex">'}<link rel="stylesheet" href="/pamoku-katalogas.css?v=catalog-menu"></head>
+    <body><header class="catalog-header"><nav aria-label="Pagrindinė navigacija"><a href="/" class="brand"><img src="/logo.webp" alt="Matematika be streso"></a>
+    <div class="catalog-menu">
+      <a class="action secondary" href="/pamokos">Pamokos ir testai</a>
+      <a class="action secondary" href="/prieiga#kodas">Įvesti kodą</a>
+      ${teacher ? '<a class="action secondary" href="/?area=teacher">Mokytojo erdvė</a>' : ''}
+    </div></nav></header>
     <main>${teacher ? '<p id="publication-message" role="status"></p>' : ''}${body}</main>
+    <div class="page-analytics-controls"></div>
     ${teacher ? '<script type="module" src="/lesson-publication.js"></script>' : ''}</body></html>`, {
     headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store' },
   });
