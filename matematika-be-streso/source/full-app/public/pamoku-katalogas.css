@@ -6,6 +6,15 @@ nav,main{max-width:1160px;margin:auto;padding:18px 24px}
 nav{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
 .brand{margin-right:auto}
 .catalog-header .brand img{width:auto;height:126px;max-width:100%}
+.catalog-menu{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.catalog-menu .action{display:inline-flex;align-items:center;justify-content:center;min-height:46px;text-align:center;text-decoration:none}
+.catalog-menu .action:hover{background:#e8d2b5}
+.catalog-menu .action:focus-visible{outline:2px solid #78412b;outline-offset:3px}
+@media(max-width:760px){
+ .catalog-header nav{gap:10px}
+ .catalog-menu{width:100%}
+ .catalog-menu .action{flex:1 1 auto;font-size:1rem}
+}
 @media(max-width:1000px){.catalog-header .brand img{height:114px}}
 @media(max-width:760px){.catalog-header .brand img{height:100px}}
 main{padding-top:40px;padding-bottom:64px}

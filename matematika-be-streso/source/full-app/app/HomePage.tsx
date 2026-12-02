@@ -77,7 +77,7 @@ export default function HomePage() {
       </div>
     </section>
     <section className="home-practice" aria-labelledby="practice-title">
-      <h2 id="practice-title">Išbandyk nemokamą užduotį</h2>
+      <h2 id="practice-title">Pasitikrink savo žinias</h2>
       <div className="home-problem">
         {question && <form onSubmit={check}>
           <p id="practice-question">{question.expression}</p>
