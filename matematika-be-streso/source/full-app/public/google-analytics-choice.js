@@ -63,7 +63,7 @@ function start() {
     panel.replaceChildren();
     panel.classList.toggle('is-collapsed', !edit);
     if (!edit) {
-      panel.append(button('Google Analytics pasirinkimas', () => render(true)));
+      panel.append(button(controls.classList.contains('locked-analytics-controls') ? 'Google Analytics' : 'Google Analytics pasirinkimas', () => render(true)));
       return;
     }
     const info = document.createElement('p');

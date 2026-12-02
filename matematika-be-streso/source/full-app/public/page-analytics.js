@@ -54,7 +54,7 @@ function render(preferences = false) {
   const collapsed = !preferences && (choice === 'allowed' || choice === 'denied');
   panel.classList.toggle('is-collapsed', collapsed);
   if (collapsed) {
-    panel.append(button('Statistikos pasirinkimas', () => render(true)));
+    panel.append(button(controls.classList.contains('locked-analytics-controls') ? 'Statistika' : 'Statistikos pasirinkimas', () => render(true)));
     return;
   }
   const info = document.createElement('p');

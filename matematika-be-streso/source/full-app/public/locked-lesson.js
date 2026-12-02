@@ -60,13 +60,26 @@ function correct(value, answer) {
 
 const selfCheck = document.getElementById('lesson-self-check');
 const score = document.getElementById('lesson-score');
+selfCheck.addEventListener('input', event => {
+  const input = event.target;
+  const question = input.closest('.locked-question');
+  if (!question) return;
+  input.removeAttribute('aria-invalid');
+  delete question.dataset.result;
+  question.querySelector('.locked-result').textContent = '';
+  score.textContent = '';
+});
+
 selfCheck.addEventListener('submit', event => {
   event.preventDefault();
   const answers = [...selfCheck.querySelectorAll('input')];
   let total = 0;
   for (const input of answers) {
     const passed = correct(input.value,input.dataset.answer);
+    const question = input.closest('.locked-question');
     input.setAttribute('aria-invalid',String(!passed));
+    question.dataset.result = passed ? 'correct' : 'incorrect';
+    question.querySelector('.locked-result').textContent = passed ? 'Teisingai' : 'Neteisingai';
     total += Number(passed);
   }
   const perfect = total === answers.length;
