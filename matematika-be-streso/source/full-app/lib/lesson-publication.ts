@@ -2,26 +2,21 @@ import { topics, type Offer } from './lesson-offers';
 export const lessonByPath = new Map(topics.flatMap(topic =>
   topic.lessons.map(lesson => [lesson.path, lesson] as const)));
 
-const initialized = new WeakMap<D1Database, Promise<unknown>>();
+// A Worker request can end while its D1 promise is pending. Cache only completed setup.
+const initialized = new WeakSet<D1Database>();
 export async function ensureLessonPublication(db: D1Database) {
-  let ready = initialized.get(db);
-  if (!ready) {
-    ready = db.batch([
-      db.prepare(`CREATE TABLE IF NOT EXISTS lesson_publication (
-        path TEXT PRIMARY KEY NOT NULL,
-        active INTEGER NOT NULL DEFAULT 0 CHECK (active IN (0, 1))
-      )`),
-      db.prepare(`CREATE TABLE IF NOT EXISTS lesson_order_publication (
-        order_id TEXT PRIMARY KEY NOT NULL REFERENCES lesson_orders(id) ON DELETE CASCADE,
-        paths TEXT NOT NULL
-      )`),
-    ]).catch(error => {
-      initialized.delete(db);
-      throw error;
-    });
-    initialized.set(db, ready);
-  }
-  await ready;
+  if (initialized.has(db)) return;
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS lesson_publication (
+      path TEXT PRIMARY KEY NOT NULL,
+      active INTEGER NOT NULL DEFAULT 0 CHECK (active IN (0, 1))
+    )`),
+    db.prepare(`CREATE TABLE IF NOT EXISTS lesson_order_publication (
+      order_id TEXT PRIMARY KEY NOT NULL REFERENCES lesson_orders(id) ON DELETE CASCADE,
+      paths TEXT NOT NULL
+    )`),
+  ]);
+  initialized.add(db);
 }
 
 export async function activeLessonPaths(db: D1Database) {

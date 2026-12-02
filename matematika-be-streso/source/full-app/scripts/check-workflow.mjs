@@ -6,6 +6,27 @@ const sqlite=new DatabaseSync(':memory:');
 for(const file of readdirSync('drizzle').filter(f=>f.endsWith('.sql')).sort())sqlite.exec(readFileSync('drizzle/'+file,'utf8'));
 class Statement {constructor(sql,args=[]){this.sql=sql;this.args=args;}bind(...args){return new Statement(this.sql,args.map(value=>value instanceof ArrayBuffer?new Uint8Array(value):value));}async first(){return sqlite.prepare(this.sql).get(...this.args)||null;}async all(){return {results:sqlite.prepare(this.sql).all(...this.args)};}async run(){return sqlite.prepare(this.sql).run(...this.args);}}
 const bucket=new Map();globalThis.__checkWorkerEnv={DB:{prepare:s=>new Statement(s),batch:async list=>{sqlite.exec('BEGIN');try{const out=[];for(const s of list)out.push(await s.run());sqlite.exec('COMMIT');return out;}catch(e){sqlite.exec('ROLLBACK');throw e;}}},BUCKET:{put:async(id,b)=>bucket.set(id,b),get:async id=>bucket.has(id)?{body:bucket.get(id)}:null,delete:async id=>bucket.delete(id)}};
+const {ensureLessonPublication}=await import('../lib/lesson-publication.ts');
+const {ensureAccessCodes}=await import('../lib/access-codes.ts');
+const {teacherLessonCodes}=await import('../lib/teacher-lesson-codes.ts');
+for(const initialize of [ensureLessonPublication,ensureAccessCodes,teacherLessonCodes]){
+ const pending=[];
+ const start=()=>new Promise(resolve=>pending.push(resolve));
+ const database={
+  batch:start,
+  prepare:()=>({run:start,all:async()=>({results:[]})}),
+ };
+ const abandonedRequest=initialize(database);
+ const laterRequest=initialize(database);
+ assert.equal(pending.length,2,'A later request must start its own D1 work');
+ pending[1]([]);
+ await laterRequest;
+ await initialize(database);
+ assert.equal(pending.length,2,'Completed schema setup should be reused');
+ pending[0]([]);
+ await abandonedRequest;
+}
+console.log('PASS: lesson database setup shares completion only, never another request’s pending D1 work.');
 const {api}=await import('../lib/server.ts');
 const origin='https://math.test';const teacher={'oai-authenticated-user-id':'owner','oai-authenticated-user-email':'andrej.spilevoj@gmail.com'};
 async function call(path,method='GET',body,headers={},expected=200){const h={...headers};if(method!=='GET')h.origin=origin;if(body&&!(body instanceof FormData))h['Content-Type']='application/json';const r=await api(new Request(origin+'/api/'+path,{method,headers:h,body:body instanceof FormData?body:body?JSON.stringify(body):undefined}),path.split('?')[0].split('/'));assert.equal(r.status,expected,await r.clone().text());return r;}

@@ -4,25 +4,19 @@ import { activeLessonPaths } from './lesson-publication';
 
 const duration = 72 * 60 * 60 * 1000;
 const cookieName = 'math_teacher_lesson_access';
-const initialized = new WeakMap<D1Database, Promise<unknown>>();
+const initialized = new WeakSet<D1Database>();
 
-function ensure(db: D1Database) {
-  let ready = initialized.get(db);
-  if (!ready) {
-    ready = db.prepare(`CREATE TABLE IF NOT EXISTS teacher_lesson_codes (
-      id TEXT PRIMARY KEY NOT NULL,
-      code TEXT UNIQUE NOT NULL,
-      hash TEXT UNIQUE NOT NULL,
-      issued INTEGER NOT NULL,
-      expires INTEGER,
-      grant_hash TEXT UNIQUE
-    )`).run().catch(error => {
-      initialized.delete(db);
-      throw error;
-    });
-    initialized.set(db, ready);
-  }
-  return ready;
+async function ensure(db: D1Database) {
+  if (initialized.has(db)) return;
+  await db.prepare(`CREATE TABLE IF NOT EXISTS teacher_lesson_codes (
+    id TEXT PRIMARY KEY NOT NULL,
+    code TEXT UNIQUE NOT NULL,
+    hash TEXT UNIQUE NOT NULL,
+    issued INTEGER NOT NULL,
+    expires INTEGER,
+    grant_hash TEXT UNIQUE
+  )`).run();
+  initialized.add(db);
 }
 
 export async function issueTeacherLessonCode(db: D1Database, id = crypto.randomUUID() as string) {

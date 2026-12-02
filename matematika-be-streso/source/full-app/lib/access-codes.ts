@@ -10,7 +10,7 @@ type Kind = keyof typeof codeProducts;
 export type CodeLine = {kind:Kind; title:string; cents:number; quantity:number};
 export type CodeNotification = {id:string; recipient:string; subject:string; body:string};
 const codeKinds = Object.keys(codeProducts) as Kind[];
-const initialized = new WeakMap<D1Database,Promise<unknown>>();
+const initialized = new WeakSet<D1Database>();
 const site = 'https://matematikabestreso.lt';
 export const codeReply = (value:unknown,status=200,headers?:HeadersInit) =>
   Response.json(value,{status,headers:{'Cache-Control':'private, no-store',...headers}});
@@ -19,17 +19,14 @@ export const codeHash = async (code:string) => Array.from(
   byte => byte.toString(16).padStart(2,'0')).join('');
 
 export async function ensureAccessCodes(db:D1Database) {
-  let ready = initialized.get(db);
-  if (!ready) {
-    ready = db.prepare(`CREATE TABLE IF NOT EXISTS lesson_access_codes (
-      hash TEXT PRIMARY KEY NOT NULL, id TEXT UNIQUE NOT NULL,
-      order_id TEXT NOT NULL REFERENCES lesson_orders(id) ON DELETE CASCADE,
-      kind TEXT NOT NULL CHECK (kind IN ('lesson', 'topic', 'grade')),
-      recipient TEXT NOT NULL, target TEXT, paths TEXT, expires INTEGER
-    )`).run().catch(error => { initialized.delete(db); throw error; });
-    initialized.set(db,ready);
-  }
-  await ready;
+  if (initialized.has(db)) return;
+  await db.prepare(`CREATE TABLE IF NOT EXISTS lesson_access_codes (
+    hash TEXT PRIMARY KEY NOT NULL, id TEXT UNIQUE NOT NULL,
+    order_id TEXT NOT NULL REFERENCES lesson_orders(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('lesson', 'topic', 'grade')),
+    recipient TEXT NOT NULL, target TEXT, paths TEXT, expires INTEGER
+  )`).run();
+  initialized.add(db);
 }
 
 export function parseCodeCart(value:unknown): CodeLine[] | undefined {
