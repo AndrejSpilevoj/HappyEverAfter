@@ -59,7 +59,6 @@ function correct(value, answer) {
 }
 
 const selfCheck = document.getElementById('lesson-self-check');
-const score = document.getElementById('lesson-score');
 const retry = document.getElementById('lesson-retry');
 const answers = [...selfCheck.querySelectorAll('input')];
 
@@ -70,38 +69,28 @@ function clearResult(input) {
   question.querySelector('.locked-result').textContent = '';
 }
 
-function clearScore() {
-  delete score.dataset.passed;
-  score.textContent = '';
-}
-
 selfCheck.addEventListener('input', ({target}) => {
   if (!answers.includes(target)) return;
   clearResult(target);
-  clearScore();
 });
 
 retry.addEventListener('click', () => {
   selfCheck.reset();
   for (const input of answers) clearResult(input);
-  clearScore();
   retry.hidden = true;
   answers[0]?.focus();
 });
 
 selfCheck.addEventListener('submit', event => {
   event.preventDefault();
-  let total = 0;
+  let allCorrect = true;
   for (const input of answers) {
     const passed = correct(input.value,input.dataset.answer);
     const question = input.closest('.locked-question');
     input.setAttribute('aria-invalid',String(!passed));
     question.dataset.result = passed ? 'correct' : 'incorrect';
     question.querySelector('.locked-result').textContent = passed ? 'Teisingai' : 'Neteisingai';
-    total += Number(passed);
+    allCorrect &&= passed;
   }
-  const perfect = total === answers.length;
-  score.dataset.passed = String(perfect);
-  score.textContent = perfect ? '5 iš 5. Oho, šią temą supranti puikiai!' : total+' iš 5.';
-  retry.hidden = perfect;
+  retry.hidden = allCorrect;
 });
