@@ -25,10 +25,11 @@ export function sitemap(active: Set<string>) {
   );
 }
 
-export function rewritePublicHtml(response: Response, page: string, lesson?: { title: string; description: string }) {
+export function rewritePublicHtml(response: Response, page: string, lesson?: { title: string; description: string }, googleAnalytics = !lesson) {
   if (!response.ok || !response.headers.get('Content-Type')?.includes('text/html')) return response;
   const tracker = `<script type="module" src="/page-analytics.js" data-page="${page}"></script>`;
-  const rewrite = new HTMLRewriter().on('body', { element: element => { element.append(tracker, { html: true }); } });
+  const googleTracker = googleAnalytics ? '<script type="module" src="/google-analytics-choice.js"></script>' : '';
+  const rewrite = new HTMLRewriter().on('body', { element: element => { element.append(tracker + googleTracker, { html: true }); } });
   if (lesson) {
     rewrite
       .on('title', { element: element => { element.setInnerContent(lesson.title); } })

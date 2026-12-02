@@ -72,7 +72,7 @@ const worker = {
         description: lesson.free
           ? `${lesson.title} – ${topic.grade} klasės matematikos pamoka su sprendimo pavyzdžiais ir testu.`
           : `${lesson.title} – ${topic.grade} klasės matematika. Peržiūrėk pamokos pavyzdžius ir išbandyk 5 užduotis.`,
-      });
+      }, published);
       const headers = new Headers(html.headers);
       headers.set('Cache-Control', 'private, no-store');
       if (!published) headers.set('X-Robots-Tag', 'noindex');
