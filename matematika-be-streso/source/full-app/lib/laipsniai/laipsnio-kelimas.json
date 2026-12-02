@@ -1,0 +1,313 @@
+{
+  "title": "2.5. Laipsnį keliame laipsniu",
+  "blocks": [
+    "Kiek dvejetų yra užraše (2³)²?",
+    "Išorinis dvejetas liepia du kartus paimti visą skliaustų turinį. Gauni 2³ · 2³, taigi šešis dvejetus. (2³)² = 2⁶.",
+    "Kaip rasti naują rodiklį?",
+    "(3²)⁴ reiškia keturias grupes po du trejetus. Iš viso yra 2 · 4 = 8 trejetai. Todėl (3²)⁴ = 3⁸.",
+    "Kaip atkurti trūkstamą rodiklį?",
+    "Jei (5³)ˣ = 5¹², kiek grupių po tris telpa į dvylika? 12 : 3 = 4, todėl x = 4."
+  ],
+  "questions": [
+    {
+      "expression": "(2²)² = 2^□. Įrašyk rodiklį.",
+      "answer": "4",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 2 · 2 = 4."
+    },
+    {
+      "expression": "(2³)³ = 2^□. Įrašyk rodiklį.",
+      "answer": "9",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 3 · 3 = 9."
+    },
+    {
+      "expression": "(2⁴)⁴ = 2^□. Įrašyk rodiklį.",
+      "answer": "16",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 4 · 4 = 16."
+    },
+    {
+      "expression": "(2²)⁵ = 2^□. Įrašyk rodiklį.",
+      "answer": "10",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 2 · 5 = 10."
+    },
+    {
+      "expression": "(2³)^□ = 2¹⁸. Įrašyk išorinį rodiklį.",
+      "answer": "6",
+      "hint": "Padalyk galutinį rodiklį iš vidinio.",
+      "solution": "18 : 3 = 6."
+    },
+    {
+      "expression": "(2⁴)^□ = 2²⁸. Įrašyk išorinį rodiklį.",
+      "answer": "7",
+      "hint": "Padalyk galutinį rodiklį iš vidinio.",
+      "solution": "28 : 4 = 7."
+    },
+    {
+      "expression": "(2²)^□ = 2¹⁶. Įrašyk išorinį rodiklį.",
+      "answer": "8",
+      "hint": "Padalyk galutinį rodiklį iš vidinio.",
+      "solution": "16 : 2 = 8."
+    },
+    {
+      "expression": "(2^□)⁹ · 2² = 2²⁹. Įrašyk vidinį rodiklį.",
+      "answer": "3",
+      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
+      "solution": "Po atimties lieka 27. Vidinis rodiklis 27 : 9 = 3."
+    },
+    {
+      "expression": "(2^□)¹⁰ · 2² = 2⁴². Įrašyk vidinį rodiklį.",
+      "answer": "4",
+      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
+      "solution": "Po atimties lieka 40. Vidinis rodiklis 40 : 10 = 4."
+    },
+    {
+      "expression": "(2^□)¹¹ · 2² = 2²⁴. Įrašyk vidinį rodiklį.",
+      "answer": "2",
+      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
+      "solution": "Po atimties lieka 22. Vidinis rodiklis 22 : 11 = 2."
+    },
+    {
+      "expression": "(3²)² = 3^□. Įrašyk rodiklį.",
+      "answer": "4",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 2 · 2 = 4."
+    },
+    {
+      "expression": "(3³)³ = 3^□. Įrašyk rodiklį.",
+      "answer": "9",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 3 · 3 = 9."
+    },
+    {
+      "expression": "(3⁴)⁴ = 3^□. Įrašyk rodiklį.",
+      "answer": "16",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 4 · 4 = 16."
+    },
+    {
+      "expression": "(3²)⁵ = 3^□. Įrašyk rodiklį.",
+      "answer": "10",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 2 · 5 = 10."
+    },
+    {
+      "expression": "(3³)^□ = 3¹⁸. Įrašyk išorinį rodiklį.",
+      "answer": "6",
+      "hint": "Padalyk galutinį rodiklį iš vidinio.",
+      "solution": "18 : 3 = 6."
+    },
+    {
+      "expression": "(3⁴)^□ = 3²⁸. Įrašyk išorinį rodiklį.",
+      "answer": "7",
+      "hint": "Padalyk galutinį rodiklį iš vidinio.",
+      "solution": "28 : 4 = 7."
+    },
+    {
+      "expression": "(3²)^□ = 3¹⁶. Įrašyk išorinį rodiklį.",
+      "answer": "8",
+      "hint": "Padalyk galutinį rodiklį iš vidinio.",
+      "solution": "16 : 2 = 8."
+    },
+    {
+      "expression": "(3^□)⁹ · 3² = 3²⁹. Įrašyk vidinį rodiklį.",
+      "answer": "3",
+      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
+      "solution": "Po atimties lieka 27. Vidinis rodiklis 27 : 9 = 3."
+    },
+    {
+      "expression": "(3^□)¹⁰ · 3² = 3⁴². Įrašyk vidinį rodiklį.",
+      "answer": "4",
+      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
+      "solution": "Po atimties lieka 40. Vidinis rodiklis 40 : 10 = 4."
+    },
+    {
+      "expression": "(3^□)¹¹ · 3² = 3²⁴. Įrašyk vidinį rodiklį.",
+      "answer": "2",
+      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
+      "solution": "Po atimties lieka 22. Vidinis rodiklis 22 : 11 = 2."
+    },
+    {
+      "expression": "(4²)² = 4^□. Įrašyk rodiklį.",
+      "answer": "4",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 2 · 2 = 4."
+    },
+    {
+      "expression": "(4³)³ = 4^□. Įrašyk rodiklį.",
+      "answer": "9",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 3 · 3 = 9."
+    },
+    {
+      "expression": "(4⁴)⁴ = 4^□. Įrašyk rodiklį.",
+      "answer": "16",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 4 · 4 = 16."
+    },
+    {
+      "expression": "(4²)⁵ = 4^□. Įrašyk rodiklį.",
+      "answer": "10",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 2 · 5 = 10."
+    },
+    {
+      "expression": "(4³)^□ = 4¹⁸. Įrašyk išorinį rodiklį.",
+      "answer": "6",
+      "hint": "Padalyk galutinį rodiklį iš vidinio.",
+      "solution": "18 : 3 = 6."
+    },
+    {
+      "expression": "(4⁴)^□ = 4²⁸. Įrašyk išorinį rodiklį.",
+      "answer": "7",
+      "hint": "Padalyk galutinį rodiklį iš vidinio.",
+      "solution": "28 : 4 = 7."
+    },
+    {
+      "expression": "(4²)^□ = 4¹⁶. Įrašyk išorinį rodiklį.",
+      "answer": "8",
+      "hint": "Padalyk galutinį rodiklį iš vidinio.",
+      "solution": "16 : 2 = 8."
+    },
+    {
+      "expression": "(4^□)⁹ · 4² = 4²⁹. Įrašyk vidinį rodiklį.",
+      "answer": "3",
+      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
+      "solution": "Po atimties lieka 27. Vidinis rodiklis 27 : 9 = 3."
+    },
+    {
+      "expression": "(4^□)¹⁰ · 4² = 4⁴². Įrašyk vidinį rodiklį.",
+      "answer": "4",
+      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
+      "solution": "Po atimties lieka 40. Vidinis rodiklis 40 : 10 = 4."
+    },
+    {
+      "expression": "(4^□)¹¹ · 4² = 4²⁴. Įrašyk vidinį rodiklį.",
+      "answer": "2",
+      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
+      "solution": "Po atimties lieka 22. Vidinis rodiklis 22 : 11 = 2."
+    },
+    {
+      "expression": "(5²)² = 5^□. Įrašyk rodiklį.",
+      "answer": "4",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 2 · 2 = 4."
+    },
+    {
+      "expression": "(5³)³ = 5^□. Įrašyk rodiklį.",
+      "answer": "9",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 3 · 3 = 9."
+    },
+    {
+      "expression": "(5⁴)⁴ = 5^□. Įrašyk rodiklį.",
+      "answer": "16",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 4 · 4 = 16."
+    },
+    {
+      "expression": "(5²)⁵ = 5^□. Įrašyk rodiklį.",
+      "answer": "10",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 2 · 5 = 10."
+    },
+    {
+      "expression": "(5³)^□ = 5¹⁸. Įrašyk išorinį rodiklį.",
+      "answer": "6",
+      "hint": "Padalyk galutinį rodiklį iš vidinio.",
+      "solution": "18 : 3 = 6."
+    },
+    {
+      "expression": "(5⁴)^□ = 5²⁸. Įrašyk išorinį rodiklį.",
+      "answer": "7",
+      "hint": "Padalyk galutinį rodiklį iš vidinio.",
+      "solution": "28 : 4 = 7."
+    },
+    {
+      "expression": "(5²)^□ = 5¹⁶. Įrašyk išorinį rodiklį.",
+      "answer": "8",
+      "hint": "Padalyk galutinį rodiklį iš vidinio.",
+      "solution": "16 : 2 = 8."
+    },
+    {
+      "expression": "(5^□)⁹ · 5² = 5²⁹. Įrašyk vidinį rodiklį.",
+      "answer": "3",
+      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
+      "solution": "Po atimties lieka 27. Vidinis rodiklis 27 : 9 = 3."
+    },
+    {
+      "expression": "(5^□)¹⁰ · 5² = 5⁴². Įrašyk vidinį rodiklį.",
+      "answer": "4",
+      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
+      "solution": "Po atimties lieka 40. Vidinis rodiklis 40 : 10 = 4."
+    },
+    {
+      "expression": "(5^□)¹¹ · 5² = 5²⁴. Įrašyk vidinį rodiklį.",
+      "answer": "2",
+      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
+      "solution": "Po atimties lieka 22. Vidinis rodiklis 22 : 11 = 2."
+    },
+    {
+      "expression": "(6²)² = 6^□. Įrašyk rodiklį.",
+      "answer": "4",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 2 · 2 = 4."
+    },
+    {
+      "expression": "(6³)³ = 6^□. Įrašyk rodiklį.",
+      "answer": "9",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 3 · 3 = 9."
+    },
+    {
+      "expression": "(6⁴)⁴ = 6^□. Įrašyk rodiklį.",
+      "answer": "16",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 4 · 4 = 16."
+    },
+    {
+      "expression": "(6²)⁵ = 6^□. Įrašyk rodiklį.",
+      "answer": "10",
+      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
+      "solution": "Rodiklis 2 · 5 = 10."
+    },
+    {
+      "expression": "(6³)^□ = 6¹⁸. Įrašyk išorinį rodiklį.",
+      "answer": "6",
+      "hint": "Padalyk galutinį rodiklį iš vidinio.",
+      "solution": "18 : 3 = 6."
+    },
+    {
+      "expression": "(6⁴)^□ = 6²⁸. Įrašyk išorinį rodiklį.",
+      "answer": "7",
+      "hint": "Padalyk galutinį rodiklį iš vidinio.",
+      "solution": "28 : 4 = 7."
+    },
+    {
+      "expression": "(6²)^□ = 6¹⁶. Įrašyk išorinį rodiklį.",
+      "answer": "8",
+      "hint": "Padalyk galutinį rodiklį iš vidinio.",
+      "solution": "16 : 2 = 8."
+    },
+    {
+      "expression": "(6^□)⁹ · 6² = 6²⁹. Įrašyk vidinį rodiklį.",
+      "answer": "3",
+      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
+      "solution": "Po atimties lieka 27. Vidinis rodiklis 27 : 9 = 3."
+    },
+    {
+      "expression": "(6^□)¹⁰ · 6² = 6⁴². Įrašyk vidinį rodiklį.",
+      "answer": "4",
+      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
+      "solution": "Po atimties lieka 40. Vidinis rodiklis 40 : 10 = 4."
+    },
+    {
+      "expression": "(6^□)¹¹ · 6² = 6²⁴. Įrašyk vidinį rodiklį.",
+      "answer": "2",
+      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
+      "solution": "Po atimties lieka 22. Vidinis rodiklis 22 : 11 = 2."
+    }
+  ]
+}
