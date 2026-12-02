@@ -485,3 +485,22 @@ h1,.workspace-title h1{font-size:30px}
     .home-problem {max-width:none}
   }
 }
+
+.header-tools {display:none}
+.header .private-entry,
+.public-home .header nav > .private-entry {
+  display:inline-grid;place-items:center;flex:none;width:44px;min-height:44px;
+  padding:0;border:1px solid #cbb398;border-radius:50%;
+  background:transparent;color:#78412b;box-shadow:none;
+}
+.header .private-entry:hover,
+.public-home .header nav > .private-entry:hover {background:#efdfc8}
+.header .private-entry:focus-visible {outline:2px solid #78412b;outline-offset:3px}
+.login-roles {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.login-roles .button {padding-inline:8px}
+.login-role-back {margin-top:12px;padding-inline:0;color:#753f2b}
+@media(max-width:760px) {
+  .header-tools {display:flex;align-items:center;gap:4px}
+  .header-tools .mobile-menu {width:44px;height:44px}
+  .public-home .brand {max-width:calc(100% - 96px)}
+}

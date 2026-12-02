@@ -1,6 +1,6 @@
 'use client';
 import {useState,useEffect,useRef} from 'react';
-import {Play,ArrowUpRight,ArrowRight,ArrowLeft,ChevronRight,X,Check,Plus,Camera,Upload,Send,LogOut,LockKeyhole,Users,FileText,Mic,Video,Square,Mail,RefreshCw,Menu,Search,Copy,Loader2,Trash2,MessageCircle,Printer} from 'lucide-react';
+import {Play,ArrowUpRight,ArrowLeft,ChevronRight,X,Check,Plus,Camera,Upload,Send,LogOut,LockKeyhole,Users,FileText,Mic,Video,Square,Mail,RefreshCw,Menu,Search,Copy,Loader2,Trash2,MessageCircle,Printer} from 'lucide-react';
 import VisitorStats,{VisitorCounting} from './VisitorStats';
 import HomePage from './HomePage';
 const EMAIL='andrej.spilevoj@gmail.com';
@@ -18,18 +18,58 @@ const date=(s:string)=>new Date(s).toLocaleDateString('lt-LT',{month:'short',day
 async function api(path:string,method='GET',body?:any){const r=await fetch('/api/'+path,{method,headers:body&&!(body instanceof FormData)?{'Content-Type':'application/json'}:{},body:body instanceof FormData?body:body?JSON.stringify(body):undefined});const d:any=r.headers.get('Content-Type')?.includes('application/json')?await r.json():{error:r.status===413?'Failai per dideli. Bendras dydis turi būti iki 25 MB.':'Nepavyko atlikti veiksmo. Pabandyk dar kartą.'};if(!r.ok)throw new Error(d.error||'Nepavyko. Pabandyk dar kartą.');return d;}
 function Brand({home}:{home:()=>void}){return <button className="brand" onClick={home} aria-label="Matematika be streso – pradžia"><img src="/logo.webp" alt="Matematika be streso"/></button>;}
 function Geometry(){return <div className="geometry" aria-hidden="true"><svg className="geo-one" viewBox="0 0 170 170"><circle cx="75" cy="85" r="48"/><path d="M10 85H150M75 150V15m-5 6 5-6 5 6"/><text x="151" y="82">x</text><text x="81" y="20">y</text></svg><svg className="geo-two" viewBox="0 0 170 170"><path d="M22 136H142V35Zm104 0v-16h16"/><text x="76" y="154">a</text><text x="150" y="94">b</text><text x="69" y="74">c</text></svg><svg className="geo-three" viewBox="0 0 170 170"><path d="M35 55h75v75H35Zm0 0 30-30h75v75l-30 30m0-75 30-30M35 130l30-30V25m0 75h75"/></svg><svg className="geo-four" viewBox="0 0 170 170"><circle cx="85" cy="85" r="58"/><ellipse cx="85" cy="85" rx="58" ry="17"/><ellipse cx="85" cy="85" rx="22" ry="58"/></svg></div>;}
-function Modal({title,close,children}:{title:string;close:()=>void;children:React.ReactNode}){const ref=useRef<HTMLDivElement>(null);useEffect(()=>{const previous=document.activeElement as HTMLElement,old=document.body.style.overflow;document.body.style.overflow='hidden';ref.current?.querySelector<HTMLElement>('button,input')?.focus();function keys(e:KeyboardEvent){if(e.key==='Escape')close();if(e.key==='Tab'){const a=ref.current?.querySelectorAll<HTMLElement>('button,a[href],input,textarea,select');if(!a?.length)return;const first=a[0],last=a[a.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}}document.addEventListener('keydown',keys);return()=>{document.body.style.overflow=old;document.removeEventListener('keydown',keys);previous?.focus();};},[]);return <div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&close()}><div ref={ref} className="dialog glass" role="dialog" aria-modal="true" aria-label={title}><button className="icon close" aria-label="Uždaryti" onClick={close}><X size={20}/></button>{children}</div></div>;}
+function Modal({title,close,children}:{title:string;close:()=>void;children:React.ReactNode}){const ref=useRef<HTMLDivElement>(null);useEffect(()=>{const previous=document.activeElement as HTMLElement,old=document.body.style.overflow;document.body.style.overflow='hidden';ref.current?.querySelector<HTMLElement>('button,input')?.focus();function keys(e:KeyboardEvent){if(e.key==='Escape')close();if(e.key==='Tab'){const a=ref.current?.querySelectorAll<HTMLElement>('button,a[href],input,textarea,select');if(!a?.length)return;const first=a[0],last=a[a.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}}document.addEventListener('keydown',keys);return()=>{document.body.style.overflow=old;document.removeEventListener('keydown',keys);previous?.focus();};},[]);useEffect(()=>{ref.current?.querySelector<HTMLElement>('.close')?.focus();},[title]);return <div className="overlay" onMouseDown={e=>e.target===e.currentTarget&&close()}><div ref={ref} className="dialog glass" role="dialog" aria-modal="true" aria-label={title}><button className="icon close" aria-label="Uždaryti" onClick={close}><X size={20}/></button>{children}</div></div>;}
 export default function MathSite(){
  const [trackingReady,setTrackingReady]=useState(false);
- const [user,setUser]=useState<User|null>(null),[area,setArea]=useState(false),[modal,setModal]=useState<'login'|'teacher'|null>(null),[mobile,setMobile]=useState(false),[emailReady,setEmailReady]=useState(false),[teacherPasswordReady,setTeacherPasswordReady]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ const [user,setUser]=useState<User|null>(null),[area,setArea]=useState(false),[modal,setModal]=useState<'role'|'login'|'teacher'|null>(null),[mobile,setMobile]=useState(false),[emailReady,setEmailReady]=useState(false),[teacherPasswordReady,setTeacherPasswordReady]=useState(false),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  async function me(){const [d,options]=await Promise.all([api('me'),api('login/options')]);setUser(d.user);setTrackingReady(true);setEmailReady(d.emailReady);setTeacherPasswordReady(options.teacherPasswordReady);return d.user;}
  useEffect(()=>{me().then(u=>{const q=new URLSearchParams(location.search);if(u?.role==='student'&&!q.has('lesson'))setArea(true);else if(q.has('area')){if(u)setArea(true);else setModal(q.get('area')==='teacher'?'teacher':'login');}}).catch(()=>{});},[]);
  async function login(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError('');const f=new FormData(e.currentTarget),teacher=modal==='teacher';try{await api(teacher?'teacher/login':'login','POST',teacher?{email:f.get('username'),password:f.get('password')}:{username:f.get('username'),password:f.get('password')});await me();setModal(null);setArea(true);}catch(e:any){setError(e.message);}finally{setBusy(false);}}
  async function logout(){await api('logout','POST');setUser(null);setArea(false);history.replaceState(null,'','/');}
- function space(){setMobile(false);setError('');user?setArea(true):setModal('login');}
+ function space(){setMobile(false);setError('');user?setArea(true):setModal('role');}
  function home(){setArea(false);setMobile(false);history.replaceState(null,'','/');}
- return <>{area&&user&&<Geometry/>}<div className={area&&user?"site-shell":"site-shell public-home"}><header className="header glass"><Brand home={home}/><nav aria-label="Pagrindinė navigacija"><a className="nav-link" href="/pamokos">Pamokos ir testai</a><button className="button glass-button" onClick={space}><LockKeyhole size={17}/>{user?.role==='teacher'?'Mokytojo erdvė':user?'Mano erdvė':'Prisijungti'}</button></nav><button className="icon mobile-menu" aria-label="Atidaryti meniu" aria-expanded={mobile} onClick={()=>setMobile(!mobile)}>{mobile?<X/>:<Menu/>}</button>{mobile&&<div className="mobile-nav glass"><a className="nav-link" href="/pamokos">Pamokos ir testai</a><button onClick={space}>{user?'Mano erdvė':'Prisijungti'}<ArrowRight size={17}/></button></div>}</header>{area&&user?<Workspace user={user} emailReady={emailReady} teacherPasswordReady={teacherPasswordReady} refreshUser={me} logout={logout} home={home}/>:<HomePage/>}{area&&<VisitorCounting ready={trackingReady} publicPage={false}/>}<footer><a href="https://lt.linkedin.com/in/andrej-spilevoj" target="_blank" rel="noopener noreferrer">Apie mane<ArrowUpRight size={20}/></a>{!area&&<VisitorCounting ready={trackingReady} publicPage/>}</footer></div>
- {(modal==='login'||modal==='teacher')&&<Modal title={modal==='teacher'?'Mokytojo prisijungimas':'Prisijungti'} close={()=>setModal(null)}><h2>{modal==='teacher'?'Mokytojo prisijungimas':'Prisijungti'}</h2><form onSubmit={login}><label>{modal==='teacher'?'El. paštas':'Prisijungimo vardas'}<input name="username" type={modal==='teacher'?'email':'text'} required maxLength={modal==='teacher'?254:32} autoComplete="username" autoCapitalize="none" spellCheck={false}/></label><label>Slaptažodis<input name="password" type="password" required maxLength={128} autoComplete="current-password"/></label>{error&&<p className="error" role="alert">{error}</p>}<button className="button primary full" disabled={busy}>{busy&&<Loader2 className="spin" size={18}/>}Prisijungti<ArrowRight size={18}/></button></form>{modal==='login'?<><p className="login-help">Neturi prisijungimo? <a href={`mailto:${EMAIL}`}>Parašyk man.</a></p><button className="teacher-math" title="Mokytojo prisijungimas" aria-label="Mokytojo prisijungimas" onClick={()=>{setError('');setModal('teacher');}}>∑</button></>:<><p className="login-help"><a href="/api/google/reset/start" target="_top">Pamiršai slaptažodį?</a></p>{!teacherPasswordReady?<p className="login-help">Pirmą kartą <a href="/signin-with-chatgpt?return_to=%2F%3Farea%3Dteacher" target="_top">prisijunk su Google</a> ir nustatyk svetainės slaptažodį.</p>:null}</>}</Modal>}
+ const privateEntry=<button
+  type="button"
+  className="private-entry"
+  aria-label={user?.role==='teacher'?'Mokytojo erdvė':user?'Mano erdvė':'Privatus prisijungimas'}
+  title={user?.role==='teacher'?'Mokytojo erdvė':user?'Mano erdvė':'Privatus prisijungimas'}
+  onClick={space}
+ ><LockKeyhole size={21} aria-hidden="true"/></button>;
+ const loginTitle=modal==='teacher'?'Mokytojo prisijungimas':modal==='login'?'Mokinio prisijungimas':'Privatus prisijungimas';
+ return <>{area&&user&&<Geometry/>}<div className={area&&user?"site-shell":"site-shell public-home"}>
+ <header className="header glass">
+  <Brand home={home}/>
+  <nav aria-label="Pagrindinė navigacija">
+   <a className="nav-link" href="/pamokos">Pamokos ir testai</a>
+   {privateEntry}
+  </nav>
+  <div className="header-tools">
+   <button className="icon mobile-menu" aria-label="Atidaryti meniu" aria-expanded={mobile} onClick={()=>setMobile(!mobile)}>{mobile?<X/>:<Menu/>}</button>
+   {privateEntry}
+  </div>
+  {mobile&&<div className="mobile-nav glass"><a className="nav-link" href="/pamokos">Pamokos ir testai</a></div>}
+ </header>{area&&user?<Workspace user={user} emailReady={emailReady} teacherPasswordReady={teacherPasswordReady} refreshUser={me} logout={logout} home={home}/>:<HomePage/>}{area&&<VisitorCounting ready={trackingReady} publicPage={false}/>}<footer><a href="https://lt.linkedin.com/in/andrej-spilevoj" target="_blank" rel="noopener noreferrer">Apie mane<ArrowUpRight size={20}/></a>{!area&&<VisitorCounting ready={trackingReady} publicPage/>}</footer></div>
+ {modal&&<Modal title={loginTitle} close={()=>setModal(null)}>
+  <h2>{loginTitle}</h2>
+  {modal==='role'?<div className="login-roles">
+   <button type="button" className="button primary" onClick={()=>setModal('login')}>Mokinys</button>
+   <button type="button" className="button primary" onClick={()=>setModal('teacher')}>Mokytojas</button>
+  </div>:<>
+   <form key={modal} onSubmit={login}>
+    <label>{modal==='teacher'?'El. paštas':'Prisijungimo vardas'}
+     <input name="username" type={modal==='teacher'?'email':'text'} required maxLength={modal==='teacher'?254:32} autoComplete="username" autoCapitalize="none" spellCheck={false}/>
+    </label>
+    <label>Slaptažodis<input name="password" type="password" required maxLength={128} autoComplete="current-password"/></label>
+    {error&&<p className="error" role="alert">{error}</p>}
+    <button className="button primary full" disabled={busy}>{busy&&<Loader2 className="spin" size={18}/>}Prisijungti</button>
+   </form>
+   {modal==='teacher'&&<>
+    <p className="login-help"><a href="/api/google/reset/start" target="_top">Pamiršai slaptažodį?</a></p>
+    {!teacherPasswordReady&&<p className="login-help">Pirmą kartą <a href="/signin-with-chatgpt?return_to=%2F%3Farea%3Dteacher" target="_top">prisijunk su Google</a> ir nustatyk svetainės slaptažodį.</p>}
+   </>}
+   <button type="button" className="button subtle login-role-back" disabled={busy} onClick={()=>{setError('');setModal('role');}}><ArrowLeft size={16}/>Grįžti</button>
+  </>}
+ </Modal>}
  </>;
 }
 function TeacherPassword({ready,reset=false,close,saved}:{ready:boolean;reset?:boolean;close:()=>void;saved:()=>Promise<unknown>}){
