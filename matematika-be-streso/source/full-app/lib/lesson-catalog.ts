@@ -38,7 +38,7 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
   const title = topic?.title ?? (teacher ? 'Pamokų valdymas' : 'Matematikos pamokos ir testai');
   const description = topic
     ? (topicIntros[topic.id] ?? `${topic.title} – ${topic.grade} klasės matematikos pamokos su pavyzdžiais ir testais.`)
-    : 'Matematikos pamokos ir testai 7 ir 8 klasei. Rinkis temą pagal klasę ir pasitikrink žinias spręsdamas užduotis.';
+    : 'Matematikos pamokos ir testai 6, 7 ir 8 klasėms. Pasirink klasę ir temą, kurią nori pasikartoti.';
   const canonical = siteOrigin + (topic ? `/${topic.id}-tema` : '/pamokos');
   const publicPage = !teacher && (!topic || topic.lessons.some(lesson => active.has(lesson.path)));
   const grades = [...new Set(listed.map(topic => topic.grade))].sort();
@@ -87,7 +87,7 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
        ${!teacher && topics.some(topic => topic.lessons.some(lesson => !lesson.free && active.has(lesson.path)))
          ? '<div class="purchase-row catalogue-purchase"><a class="action" href="/prieiga">Įsigyti prieigą</a></div>' : ''}`;
   return new Response(`<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${escape(title)}${topic ? ` | ${topic.grade} klasės matematika` : teacher ? '' : ' | 7 ir 8 klasė'} · Matematika be streso</title>
+    <title>${escape(title)}${topic ? ` | ${topic.grade} klasės matematika` : teacher ? '' : ' | 6, 7 ir 8 klasės'} · Matematika be streso</title>
     ${publicPage ? `<meta name="description" content="${escape(description)}"><link rel="canonical" href="${canonical}">` : '<meta name="robots" content="noindex">'}<link rel="stylesheet" href="/pamoku-katalogas.css?v=teacher-questions"></head>
     <body><header><nav aria-label="Pagrindinė navigacija"><a href="/" class="brand"><img src="/logo.webp" alt="Matematika be streso"></a>
     <a href="/pamokos">Pamokos ir testai</a><a class="action secondary" href="/prieiga#kodas">Įvesti kodą</a>

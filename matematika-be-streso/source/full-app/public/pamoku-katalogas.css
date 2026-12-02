@@ -194,3 +194,16 @@ label{display:block}input{max-width:100%;padding:8px;border:1px solid #a9bdcf;bo
 .code-register .card+.card{margin-top:14px}
 .code-register table{border-collapse:collapse;margin-top:12px;width:100%;text-align:left}
 .code-register :is(th,td){padding:6px 12px 6px 0;border-bottom:1px solid #d5e5f1}
+
+@media screen {
+ body{background:#f8efdf;color:#312319}
+ header{background:#faf0df;border-color:#cbb398}
+ a,.topic p{color:#78412b}
+ h1,h2,h3{font-family:Georgia,serif;font-weight:500;letter-spacing:-.025em}
+ .card{background:#fff9ee;border-color:#d6c1a8;border-radius:5px;box-shadow:none}
+ .offer{background:#f2e3cc}
+ .action{background:#783c28;border-radius:4px;color:#fff8ec}
+ .action.secondary,.secondary{background:#efdfc8;color:#593722}
+ input,select,.code-quantity button{border-color:#bca58b}
+ .lessons li{border-color:#d6c1a8}
+}

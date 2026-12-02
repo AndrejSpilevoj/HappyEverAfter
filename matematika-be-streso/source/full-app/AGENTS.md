@@ -22,8 +22,8 @@ A Lithuanian mathematics teaching website with public video lessons, paid remote
 
 ## Design and writing
 
-- Minimal, calm blue design with pale mathematics illustrations and translucent Apple Glass-style panels.
-- Use the existing tattooed Einstein logo. Preserve its proportions.
+- Use the approved warm paper, rust and ink palette and illustrated Einstein homepage.
+- Use the approved wordmark for the logo and preserve its proportions.
 - Keep text readable: interface labels generally at least 18px; body text around 20px. Compact layouts by reducing unnecessary content and padding, not by making text tiny.
 - Maintain clear contrast, consistent alignment, visible gaps and mobile wrapping. Avoid dimmed text, squeezed rows and oversized empty cards.
 - Write concise, useful copy. Avoid slogans, explanations of internal implementation and repeated descriptive paragraphs.
@@ -32,10 +32,8 @@ A Lithuanian mathematics teaching website with public video lessons, paid remote
 
 ## Public pages and content decisions
 
-- Lesson heading: "8 KLASĖ 1 DALIS". A separate label already identifies video lessons.
-- Opening video: "Matematika: 10 auksinių patarimų!".
-- YouTube channel: @MatematikaBeStreso.
-- Desktop shows the video description. Mobile order: video, title, collapsed "Apie video" disclosure, then other lessons. Keep the description collapsed initially on mobile.
+- The homepage presents lessons for grades 6, 7 and 8, links to the catalogue via “Pamokos”, and offers a rotating free question. Keep the existing menu and subpage names.
+- Remove homepage video players, playlists and related copy. Preserve lesson content and publication controls.
 - Services live under "Paslaugos". Preserve the current detailed package copy when making unrelated changes.
 - Remote help: 20 € buys four help points; a solution check costs one point and a topic explanation costs two. Points do not expire; preserve existing follow-up terms.
 - Emphasize: "Patikrinsiu sprendimą ir paaiškinsiu klaidas." and "Paaiškinsiu tai, ko dar nesupranti."

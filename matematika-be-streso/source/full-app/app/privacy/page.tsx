@@ -1,7 +1,7 @@
 export const metadata = { title: 'Privatumas | Matematika be streso' };
 
 export default function PrivacyPage() {
- return <main style={{maxWidth:760,margin:'48px auto',padding:'32px',background:'rgba(255,255,255,.9)',borderRadius:24,lineHeight:1.7,color:'#18314b'}}>
+ return <main style={{maxWidth:760,margin:'48px auto',padding:'32px',background:'#fff9ee',borderRadius:5,lineHeight:1.7,color:'#312319'}}>
   <a href="/">← Matematika be streso</a>
   <h1>Privatumo informacija</h1>
   <p>Ši svetainė skirta vaizdo pamokoms ir privačiam mokinio bendravimui su mokytoju. Kontaktas dėl duomenų: <a href="mailto:andrej.spilevoj@gmail.com">andrej.spilevoj@gmail.com</a>.</p>

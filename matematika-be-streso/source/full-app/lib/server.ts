@@ -300,6 +300,35 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   if(req.headers.get('origin')!==url.origin || req.headers.get('sec-fetch-site')==='cross-site')fail('Neteisinga užklausos kilmė.',403);
   if(Number(req.headers.get('content-length')||0)>27*1024*1024)fail('Failai per dideli.',413);
  }
+ if(key==='home-quiz' && method==='GET'){
+  const paths = [...await activeLessonPaths(db())].filter(path => lessonByPath.has(path));
+  const previous = url.searchParams.get('previous');
+  const first = !previous;
+  while(paths.length){
+   const [path] = paths.splice(Math.floor(Math.random()*paths.length),1);
+   const lesson = path.split('/').at(-1)!;
+   const bank = await readBank(db(), lesson);
+   const enabled = bank.questions.filter(q => q.enabled && lesson+'/'+q.id !== previous);
+   if(!enabled.length) continue;
+   const easiest = Math.min(...enabled.map(q => q.difficulty));
+   const pool = first ? enabled.filter(q => q.difficulty===easiest) : enabled;
+   const q = pool[Math.floor(Math.random()*pool.length)];
+   return json({lesson, id:q.id, expression:q.expression, revision:bank.revision});
+  }
+  return json({empty:true});
+ }
+ if(key==='home-quiz' && method==='POST'){
+  const data = await req.json().catch(() => null) as Record<string,unknown> | null;
+  if (!data || typeof data.lesson!=='string') fail('Neteisinga užduotis.');
+  const path = editableLessonPath(data.lesson);
+  if(!path || !await isPublishedLesson(path)) fail('Užduotis nebepasiekiama.',409);
+  const bank = await readBank(db(),data.lesson);
+  const question = bank.questions.find(q => q.enabled && q.id===data.id);
+  if(!question || data.revision!==bank.revision) fail('Užduotis pasikeitė.',409);
+  const answer = clean(data.answer,160);
+  if(!answer) fail('Įrašyk atsakymą.');
+  return json({correct:checkAnswer(answer,question.answer)===true, answer:question.answer});
+ }
  if(key==='lesson-publication' && method==='PUT'){
   teacher(await actor(req));
   const data = await req.json().catch(() => null) as {path?: unknown; active?: unknown} | null;
