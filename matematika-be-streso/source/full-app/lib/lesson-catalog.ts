@@ -4,7 +4,7 @@ import { siteOrigin } from './site-seo';
 const escape = (value: string) => value.replace(/[&<>"']/g, character =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
 
-const topicIntros: Record<string, string> = {
+const topicDescriptions: Record<string, string> = {
   saknu: 'Kaip apskaičiuoti kvadratinę ar kubinę šaknį? 8 klasės pamokose rasi skaičiavimo pavyzdžių, veiksmų su šaknimis ir užduočių žinioms pasitikrinti.',
   aibiu: '8 klasės pamokose mokomės atskirti natūraliuosius, sveikuosius, racionaliuosius ir iracionaliuosius skaičius bei suprasti, kaip susijusios jų aibės.',
   laipsniu: '8 klasės laipsnių pamokose keliame skaičius kvadratu ir kubu, dauginame bei dalijame laipsnius ir užrašome skaičius standartine išraiška.',
@@ -37,7 +37,7 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
   }
   const title = topic?.title ?? (teacher ? 'Pamokų valdymas' : 'Matematikos pamokos ir testai');
   const description = topic
-    ? (topicIntros[topic.id] ?? `${topic.title} – ${topic.grade} klasės matematikos pamokos su pavyzdžiais ir testais.`)
+    ? (topicDescriptions[topic.id] ?? `${topic.title} – ${topic.grade} klasės matematikos pamokos su pavyzdžiais ir testais.`)
     : 'Matematikos pamokos ir testai 6, 7 ir 8 klasėms. Pasirink klasę ir temą, kurią nori pasikartoti.';
   const canonical = siteOrigin + (topic ? `/${topic.id}-tema` : '/pamokos');
   const publicPage = !teacher && (!topic || topic.lessons.some(lesson => active.has(lesson.path)));
@@ -74,7 +74,6 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
   }).join('');
   const body = topic
     ? `<a href="/pamokos#${topic.grade}-klase">← ${topic.grade} klasės temos</a><h1>${escape(title)}</h1>
-       ${teacher ? '' : `<p>${escape(description)}</p>`}
        <div class="columns${teacher ? ' teacher-topic-columns' : ''}"><section class="card"><h2>Pamokos ir testai</h2>
        ${listLessons(topic)}</section>
        ${!teacher && topic.lessons.some(lesson => !lesson.free && active.has(lesson.path))
