@@ -242,3 +242,12 @@ label{display:block}input{max-width:100%;padding:8px;border:1px solid #a9bdcf;bo
  input,select,.code-quantity button{border-color:#bca58b}
  .lessons li{border-color:#d6c1a8}
 }
+
+.chapter-purchase-columns{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.chapter-purchase .code-checkout{grid-template-columns:minmax(0,1fr);gap:12px}
+.chapter-purchase .code-option{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+.chapter-purchase .code-quantity{grid-column:1/-1}
+.chapter-purchase .code-option span{font-size:1rem}
+.chapter-purchase .code-summary{padding:16px}
+.chapter-purchase #checkout{width:100%;min-height:44px;font:inherit;font-weight:650}
+@media(max-width:820px){.chapter-purchase-columns{grid-template-columns:minmax(0,1fr)}}

@@ -7,31 +7,7 @@
   <a href="/pamokos">← Visos temos</a>
   <h1>Įsigyk prieigos kodą</h1>
   <p>Pamoką, temą ar klasę pasirinksi aktyvuodamas kodą.</p>
-  <form id="purchase">
-    <div class="code-checkout">
-      <div class="card code-options">
-        <div class="code-option" data-kind="lesson">
-          <div><strong>Viena pamoka</strong><span>72 val. nuo aktyvavimo</span></div><b>1 €</b>
-          <div class="code-quantity" role="group" aria-label="Viena pamoka · kiekis"><button type="button" data-step="-1" aria-label="Sumažinti kiekį">−</button><output aria-label="Kiekis">1</output><button type="button" data-step="1" aria-label="Padidinti kiekį">+</button></div>
-        </div>
-        <div class="code-option" data-kind="topic">
-          <div><strong>Visos vienos temos pamokos</strong><span>7 dienos nuo aktyvavimo</span></div><b>5 €</b>
-          <div class="code-quantity" role="group" aria-label="Visos vienos temos pamokos · kiekis"><button type="button" data-step="-1" aria-label="Sumažinti kiekį" disabled>−</button><output aria-label="Kiekis">0</output><button type="button" data-step="1" aria-label="Padidinti kiekį">+</button></div>
-        </div>
-        <div class="code-option" data-kind="grade">
-          <div><strong>Visos klasės pamokos</strong><span>3 mėnesiai nuo aktyvavimo</span></div><b>20 €</b>
-          <div class="code-quantity" role="group" aria-label="Visos klasės pamokos · kiekis"><button type="button" data-step="-1" aria-label="Sumažinti kiekį" disabled>−</button><output aria-label="Kiekis">0</output><button type="button" data-step="1" aria-label="Padidinti kiekį">+</button></div>
-        </div>
-      </div>
-      <section class="card offer code-summary" aria-labelledby="code-summary-title">
-        <h2 id="code-summary-title">Užsakymas</h2><ul id="code-order"></ul>
-        <div role="status">Iš viso <strong class="price" id="code-total">1 €</strong></div>
-        <button class="action" type="submit" id="checkout" disabled>Mokėti</button>
-      </section>
-    </div>
-    <p class="code-help">Po apmokėjimo kodus atsiųsime el. paštu. Vienas kodas skirtas vienam pasirinkimui.</p>
-    <p id="checkout-status" role="status">Įkeliama…</p>
-  </form>
+  <div data-code-purchase><noscript>Norint įsigyti kodą, reikia įjungti „JavaScript“.</noscript></div>
   <section id="kodas" class="card code-redeem">
     <h2>Įveskite kodą</h2>
     <form id="redeem">
@@ -40,4 +16,4 @@
       <button class="action" id="redeem-button" type="submit">Atidaryti</button><p id="redeem-status" role="status"></p>
     </form>
   </section>
-</main><script src="/pamoku-prieiga.js" defer></script><script type="module" src="/page-analytics.js" data-page="/prieiga"></script></body></html>
+</main><script src="/pamoku-prieiga.js?v=chapter-prices" defer></script><script type="module" src="/page-analytics.js" data-page="/prieiga"></script></body></html>

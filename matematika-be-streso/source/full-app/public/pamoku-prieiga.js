@@ -1,15 +1,38 @@
 const params = new URLSearchParams(location.search);
 const products = {
-  lesson: {quantity:1, price:1, label:'Viena pamoka'},
-  topic: {quantity:0, price:5, label:'Visos vienos temos pamokos'},
-  grade: {quantity:0, price:20, label:'Visos klasės pamokos'},
+  lesson: {quantity:1, price:1, label:'Viena pamoka', duration:'72 val.'},
+  topic: {quantity:0, price:5, label:'Visos vienos temos pamokos', duration:'7 dienos'},
+  grade: {quantity:0, price:20, label:'Visos klasės pamokos', duration:'3 mėnesiai'},
 };
-const checkout = document.getElementById('checkout');
-const checkoutStatus = document.getElementById('checkout-status');
-const summary = document.getElementById('code-order');
-const price = document.getElementById('code-total');
-const options = [...document.querySelectorAll('[data-kind]')];
 const money = total => total.toLocaleString('lt-LT') + ' €';
+const purchase = document.querySelector('[data-code-purchase]');
+purchase.innerHTML = `<form id="purchase">
+  <div class="code-checkout">
+    <div class="card code-options">
+      ${Object.entries(products).map(([kind, {label, duration, price, quantity}]) => `<div class="code-option" data-kind="${kind}">
+        <div><strong>${label}</strong><span>${duration} nuo aktyvavimo</span></div><b>${money(price)}</b>
+        <div class="code-quantity" role="group" aria-label="${label} · kiekis">
+          <button type="button" data-step="-1" aria-label="Sumažinti kiekį" ${quantity ? '' : 'disabled'}>−</button>
+          <output aria-label="Kiekis">${quantity}</output>
+          <button type="button" data-step="1" aria-label="Padidinti kiekį">+</button>
+        </div>
+      </div>`).join('')}
+    </div>
+    <section class="card offer code-summary" aria-labelledby="code-summary-title">
+      <h2 id="code-summary-title">Užsakymas</h2><ul id="code-order"></ul>
+      <div role="status">Iš viso <strong class="price" id="code-total"></strong></div>
+      <button class="action" type="submit" id="checkout" disabled>Mokėti</button>
+    </section>
+  </div>
+  <p class="code-help">Po apmokėjimo kodus atsiųsime el. paštu. Vienas kodas skirtas vienam pasirinkimui.</p>
+  <p id="checkout-status" role="status">Įkeliama…</p>
+</form>`;
+const form = purchase.querySelector('form');
+const checkout = form.querySelector('#checkout');
+const checkoutStatus = form.querySelector('#checkout-status');
+const summary = form.querySelector('#code-order');
+const price = form.querySelector('#code-total');
+const options = form.querySelectorAll('[data-kind]');
 let checkoutAction;
 let submitting = false;
 
@@ -32,7 +55,7 @@ function render() {
 }
 render();
 
-document.getElementById('purchase').addEventListener('click', event => {
+form.addEventListener('click', event => {
   const button = event.target.closest('[data-step]');
   if (!button || button.disabled) return;
   products[button.closest('[data-kind]').dataset.kind].quantity += Number(button.dataset.step);
@@ -77,7 +100,7 @@ async function startCheckout() {
 }
 startCheckout();
 
-document.getElementById('purchase').addEventListener('submit',async event => {
+form.addEventListener('submit',async event => {
   event.preventDefault();
   if (checkout.disabled) return;
   submitting = true;
@@ -98,54 +121,57 @@ window.addEventListener('pageshow', event => {
   render();
 });
 
-const codeInput = document.getElementById('code');
-const targetField = document.getElementById('code-target');
-const choice = document.getElementById('code-choice');
-const redeemButton = document.getElementById('redeem-button');
-const redeemStatus = document.getElementById('redeem-status');
+const redeemForm = document.getElementById('redeem');
+if (redeemForm) {
+  const codeInput = document.getElementById('code');
+  const targetField = document.getElementById('code-target');
+  const choice = document.getElementById('code-choice');
+  const redeemButton = document.getElementById('redeem-button');
+  const redeemStatus = document.getElementById('redeem-status');
 
-function resetTarget() {
-  targetField.hidden = true;
-  choice.required = false;
-  choice.replaceChildren();
-  redeemButton.textContent = 'Atidaryti';
-  redeemStatus.textContent = '';
-}
-codeInput.addEventListener('input',resetTarget);
-async function redeem() {
-  redeemButton.disabled = true;
-  const code = codeInput.value;
-  try {
-    const {destination,choices} = await paymentRequest('redeem',{code,target:choice.value||undefined});
-    if (codeInput.value !== code) return;
-    if (destination) {
-      location.replace(destination);
-      return;
-    }
-    if (!choices.length) {
-      redeemStatus.textContent = 'Šiuo metu nėra paskelbtų pamokų, kurias galėtumėte atidaryti šiuo kodu.';
-      return;
-    }
-    const placeholder = new Option('Pasirinkite','');
-    choice.replaceChildren(placeholder,...choices.map(item => new Option(item.title,item.id)));
-    choice.required = true;
-    targetField.hidden = false;
-    redeemButton.textContent = 'Patvirtinti ir atidaryti';
+  function resetTarget() {
+    targetField.hidden = true;
+    choice.required = false;
+    choice.replaceChildren();
+    redeemButton.textContent = 'Atidaryti';
     redeemStatus.textContent = '';
-    choice.focus();
-  } catch (error) {
-    if (codeInput.value === code) redeemStatus.textContent = error.message;
-  } finally {
-    redeemButton.disabled = false;
   }
-}
-document.getElementById('redeem').addEventListener('submit', event => {
-  event.preventDefault();
-  if (!redeemButton.disabled) redeem();
-});
-const incoming = /^#kodas=([A-F0-9]{32})$/.exec(location.hash);
-if (incoming) {
-  history.replaceState(null,'',location.pathname+location.search+'#kodas');
-  codeInput.value = incoming[1];
-  redeem();
+  codeInput.addEventListener('input',resetTarget);
+  async function redeem() {
+    redeemButton.disabled = true;
+    const code = codeInput.value;
+    try {
+      const {destination,choices} = await paymentRequest('redeem',{code,target:choice.value||undefined});
+      if (codeInput.value !== code) return;
+      if (destination) {
+        location.replace(destination);
+        return;
+      }
+      if (!choices.length) {
+        redeemStatus.textContent = 'Šiuo metu nėra paskelbtų pamokų, kurias galėtumėte atidaryti šiuo kodu.';
+        return;
+      }
+      const placeholder = new Option('Pasirinkite','');
+      choice.replaceChildren(placeholder,...choices.map(item => new Option(item.title,item.id)));
+      choice.required = true;
+      targetField.hidden = false;
+      redeemButton.textContent = 'Patvirtinti ir atidaryti';
+      redeemStatus.textContent = '';
+      choice.focus();
+    } catch (error) {
+      if (codeInput.value === code) redeemStatus.textContent = error.message;
+    } finally {
+      redeemButton.disabled = false;
+    }
+  }
+  redeemForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (!redeemButton.disabled) redeem();
+  });
+  const incoming = /^#kodas=([A-F0-9]{32})$/.exec(location.hash);
+  if (incoming) {
+    history.replaceState(null,'',location.pathname+location.search+'#kodas');
+    codeInput.value = incoming[1];
+    redeem();
+  }
 }
