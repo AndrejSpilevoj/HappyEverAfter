@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {BarChart3,Download,RefreshCw,Users,RotateCcw,Eye} from 'lucide-react';
 import {z} from 'zod';
 const rowSchema=z.object({name:z.string(),visitors:z.number(),visits:z.number()});
@@ -58,6 +58,27 @@ function Breakdown({title,rows,device=false}:{title:string;rows:Row[];device?:bo
  const max=Math.max(1,...rows.map(r=>r.visitors));
  return <section className="glass stats-panel"><h2>{title}</h2>{!rows.length?<p className="stats-empty">Duomenų dar nėra.</p>:rows.map(r=><div className="stats-breakdown-row" key={r.name}><div><span>{device?deviceLabel(r.name):r.name==='XX'?'Nežinoma':r.name}</span><strong>{fmt(r.visitors)}</strong></div><div className="stats-bar-track"><span style={{width:Math.max(2,r.visitors/max*100)+'%'}}/></div></div>)}</section>;
 }
+function DailyVisitChart({daily}:{daily:Stats['daily']}){
+ const scroll=useRef<HTMLDivElement>(null);
+ const max=Math.max(1,...daily.map(day=>day.visits));
+ const labelWidth=fmt(max).length+1;
+ useEffect(()=>{
+  if(scroll.current)scroll.current.scrollLeft=scroll.current.scrollWidth;
+ },[]);
+ return <div className="stats-chart-scroll" ref={scroll} tabIndex={0} role="region" aria-label="Apsilankymai pagal dieną">
+  <div className="stats-chart-frame">
+   <div className="stats-chart" role="img" aria-label="Dienų apsilankymai. Duomenys pateikti ir kasdienių skaičių lentelėje.">
+    {daily.map(({day,visits,visitors})=><div className="stats-chart-column" key={day}
+     style={{minWidth:`max(26px, ${labelWidth}ch)`}}
+     title={`${day} · Apsilankymai ${fmt(visits)} · Unikalūs lankytojai ${fmt(visitors)}`}>
+     {visits>0&&<span style={{height:`${visits/max*100}%`}}>{fmt(visits)}</span>}
+    </div>)}
+   </div>
+   <div className="stats-chart-dates"><span>{daily[0]?.day}</span><span>{daily.at(-1)?.day}</span></div>
+  </div>
+ </div>;
+}
+
 export default function VisitorStats(){
  const [days,setDays]=useState(30),[data,setData]=useState<Stats|null>(null),[error,setError]=useState(''),[loading,setLoading]=useState(true);
  async function load(){
@@ -83,13 +104,21 @@ export default function VisitorStats(){
   const url=URL.createObjectURL(new Blob(['\uFEFF'+rows.map(r=>r.map(safe).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='lankomumas-'+data.since+'-'+data.today+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  const s=data?.summary;
- const daily=data?Array.from({length:days},(_,i)=>{const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Vilnius',year:'numeric',month:'2-digit',day:'2-digit'}).format(Date.now()-(days-1-i)*86400000);return data.daily.find(d=>d.day===day)||{day,visits:0,visitors:0};}):[];
- const max=Math.max(1,...daily.map(d=>d.visitors));
+ const dailyByDate=new Map(data?.daily.map(day=>[day.day,day]));
+ const daily=data?Array.from({length:data.days},(_,index)=>{
+  const date=new Date(data.today+'T00:00:00Z');
+  date.setUTCDate(date.getUTCDate()-data.days+1+index);
+  const day=date.toISOString().slice(0,10);
+  return dailyByDate.get(day)??{day,visits:0,visitors:0};
+ }):[];
  return <div className="visitor-statistics"><div className="stats-heading"><div><h2>Svetainės lankomumas</h2></div><div className="stats-actions"><label>Laikotarpis<select value={days} onChange={e=>setDays(Number(e.target.value))}><option value={7}>7 dienos</option><option value={30}>30 dienų</option><option value={90}>90 dienų</option><option value={365}>365 dienos</option></select></label><button className="button glass-button" disabled={loading} onClick={load}><RefreshCw size={18}/>Atnaujinti</button><button className="button glass-button" disabled={!data||loading} onClick={csv}><Download size={18}/>CSV</button></div></div>
  {error&&<p className="notice error" role="alert">{error}</p>}
  {loading?<p className="notice" role="status">Krauname statistiką…</p>:s&&<>
  <div className="stats-metrics">{[[Users,'Unikalūs lankytojai',s.uniqueVisitors],[Eye,'Apsilankymai',s.visits],[RotateCcw,'Sugrįžę lankytojai',s.returningVisitors],[BarChart3,'Sugrįžimo dalis',(s.uniqueVisitors?Math.round(s.returningVisitors/s.uniqueVisitors*100):0)+'%']].map(([Icon,label,value]:any)=><section className="glass stats-metric" key={label}><Icon size={23}/><span>{label}</span><strong>{typeof value==='number'?fmt(value):value}</strong></section>)}</div>
- <section className="glass stats-panel stats-trend"><div className="stats-heading"><div><h2>Lankytojų augimas</h2></div><strong>{data!.since} – {data!.today}</strong></div>{!s.visits?<p className="stats-empty">Duomenų dar nėra.</p>:<><div className="stats-chart" role="img" aria-label="Kasdienio lankomumo diagrama">{daily.map(d=><div className="stats-chart-column" key={d.day} title={d.day+': '+d.visitors+' unikalūs, '+d.visits+' apsilankymų'}><span style={{height:(d.visitors?Math.max(3,d.visitors/max*100):0)+'%'}}/></div>)}</div><div className="stats-chart-dates"><span>{data!.since}</span><span>{data!.today}</span></div></>}</section>
+ <section className="glass stats-panel stats-trend">
+  <div className="stats-heading"><h2>Apsilankymai pagal dieną</h2><strong>{data!.since} – {data!.today}</strong></div>
+  {s.visits?<DailyVisitChart daily={daily}/>:<p className="stats-empty">Duomenų dar nėra.</p>}
+ </section>
  <div className="stats-grid"><Breakdown title="Įrenginiai" rows={data!.devices} device/><Breakdown title="Iš kur ateina lankytojai" rows={data!.sources}/><Breakdown title="Miestai · apytikslė vieta" rows={data!.cities}/><Breakdown title="Šalys" rows={data!.countries}/></div>
  <section className="glass stats-panel"><h2>Lankomiausi puslapiai</h2>{data!.pages.length === 0
   ? <p className="stats-empty">Puslapių statistikos dar nėra.</p>

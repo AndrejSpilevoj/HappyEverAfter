@@ -274,9 +274,12 @@ h1,.workspace-title h1{font-size:30px}
 .stats-breakdown-row>div:first-child{display:flex;justify-content:space-between;gap:18px;font-size:20px;overflow-wrap:anywhere}
 .stats-bar-track{height:5px;background:#dce7f3;border-radius:8px;overflow:hidden;margin-top:6px}
 .stats-bar-track>span{display:block;height:100%;background:#477dbd;border-radius:8px}
+.stats-chart-scroll{overflow-x:auto;font-size:16px}
+.stats-chart-scroll:focus-visible{outline:2px solid #386fae;outline-offset:3px}
+.stats-chart-frame{width:max-content;min-width:100%}
 .stats-chart{height:130px;display:flex;align-items:flex-end;gap:3px;border-bottom:1px solid #9fb6cf;padding:0 1px}
 .stats-chart-column{flex:1;height:100%;display:flex;align-items:flex-end;min-width:0}
-.stats-chart-column>span{width:100%;background:#477dbd;border-radius:3px 3px 0 0;min-width:1px}
+.stats-chart-column>span{display:flex;align-items:flex-start;justify-content:center;width:100%;min-height:26px;padding-top:3px;background:#346ca9;color:#fff;border-radius:3px 3px 0 0;font-weight:650;font-variant-numeric:tabular-nums;line-height:20px;white-space:nowrap}
 .stats-chart-dates{display:flex;justify-content:space-between;margin-top:12px;color:#4a617c;font-size:18px}
 .stats-empty{padding:16px 0;color:#465e79;font-size:20px;line-height:1.7}
 .stats-daily{margin-top:18px}

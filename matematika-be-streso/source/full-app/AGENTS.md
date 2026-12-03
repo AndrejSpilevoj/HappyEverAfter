@@ -79,7 +79,7 @@ A Lithuanian mathematics teaching website with public video lessons, paid remote
 - Include teacher and student visits as well as other visitors. The latest instruction was "Don't exclude anyone"; do not reintroduce role-based exclusions.
 - Preserve the visitor's existing analytics choice. Collection currently requires their permission; do not remove that control as a side effect of simplifying the dashboard.
 - Unique visitors represent browser identifiers, not verified individual people. Another device or cleared storage can count separately.
-- A new session follows 30 minutes of inactivity. Refreshing within the same session should not inflate visits.
+- A new session follows 30 minutes of inactivity. Refreshing within the same session should not inflate visits. Show the daily visit count inside each bar in the statistics chart.
 - Available views: visits, unique/returning visitors, return rate, daily trend, devices, approximate cities/countries, referral sources and public page visits; date filters and CSV export. A page visit counts at most once per session for the selected period. Keep URLs on a server-side allowlist, without query parameters or private workspace destinations.
 - No raw IP storage. Approximate location comes from Cloudflare request metadata; geography can be inaccurate.
 - Retention: up to 365 days. Historical visits from before collection cannot be reconstructed from this tracker.
