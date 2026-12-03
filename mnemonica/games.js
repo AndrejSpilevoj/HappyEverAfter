@@ -57,6 +57,7 @@
       ring.replaceChildren();
     }
     if (!placement) {
+      positionCard.disabled = true;
       renderNumbers();
     } else if (count >= 9) {
       rows.forEach(row => row.replaceChildren());
@@ -87,6 +88,7 @@
     const remaining = shuffle(indices.slice(count));
     const choices = shuffle([position, ...learned.concat(remaining).slice(0, numberButtons.length - 1)]);
     numberButtons.forEach((button, index) => {
+      button.disabled = false;
       button.textContent = choices[index] + 1;
       if (choices[index] === position) correct = button;
     });
@@ -174,13 +176,17 @@
     }
     locked = true;
     if (mode === 'position') {
-      const restoreFocus = document.activeElement === gap;
+      const order = position + 1;
+      const moveFocus = document.activeElement === gap;
+      numberButtons.forEach(button => { button.disabled = true; });
       flip(() => {
-        round();
-        locked = true;
+        positionCard.classList.add('reveal');
+        positionCard.textContent = order;
+        positionCard.setAttribute('aria-label', 'Stack position ' + order + '. Next card');
+        status.textContent = 'Correct! Position ' + order + '. Tap the card for the next one.';
       }, () => {
-        locked = false;
-        if (restoreFocus) gap.focus();
+        positionCard.disabled = false;
+        if (moveFocus) positionCard.focus();
       });
       return;
     }
@@ -228,6 +234,20 @@
       timer = setTimeout(finish, 160);
     }, 160);
   }
+
+  positionCard?.addEventListener('click', () => {
+    if (positionCard.disabled || !positionCard.classList.contains('reveal')) return;
+    const moveFocus = document.activeElement === positionCard;
+    positionCard.disabled = true;
+    flip(() => {
+      positionCard.classList.remove('reveal');
+      round();
+      locked = true;
+    }, () => {
+      locked = false;
+      if (moveFocus) numberButtons[0].focus();
+    });
+  });
 
   placementCard?.addEventListener('pointerdown', event => {
     if (locked || !event.isPrimary || event.button !== 0) return;

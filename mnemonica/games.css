@@ -21,7 +21,7 @@ body[data-game="position"] .game { container-type: size; }
   gap: 2px;
   place-content: center;
 }
-.position-board button { min-height: 0; padding: 0; width: 100%; height: 100%; font-size: clamp(18px,5vw,36px); }
+.position-board > button { min-height: 0; padding: 0; width: 100%; height: 100%; font-size: clamp(18px,5vw,36px); }
 .position-board .target-space { grid-area: 2 / 2 / 6 / 5; }
 .placement-board { grid-template-columns: 1fr 2fr 1fr; }
 .placement-board.around { grid-template: repeat(5,minmax(0,1fr)) / repeat(5,minmax(0,1fr)); }
@@ -33,6 +33,16 @@ body[data-game="position"] .game { container-type: size; }
 .target-space, .tile, .gap { min-width: 0; min-height: 0; }
 .target-space { display: grid; place-items: center; container-type: size; }
 .target { width: min(100cqw,71.4286cqh); aspect-ratio: 5/7; touch-action: none; user-select: none; position: relative; z-index: 1; }
+.position-card { display: block; min-height: 0; padding: 0; border: 0; background: transparent; touch-action: manipulation; }
+.position-card svg { display: block; }
+.position-card.reveal:not(:disabled) { cursor: pointer; }
+.position-card.reveal::after {
+  content: "Tap for next card";
+  position: absolute;
+  inset: auto 0 12%;
+  font: 600 clamp(11px, 8cqw, 16px) system-ui, sans-serif;
+  text-align: center;
+}
 .target.dragging { pointer-events: none; }
 .tile,.gap { width: 100%; height: 100%; }
 .gap { background: #fbf7ea; border: 1px dashed #b9b095; padding: 0; }
