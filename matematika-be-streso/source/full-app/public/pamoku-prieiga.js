@@ -1,6 +1,6 @@
 const params = new URLSearchParams(location.search);
 const products = {
-  lesson: {quantity:1, price:1, label:'Visa pamoka'},
+  lesson: {quantity:1, price:1, label:'Viena pamoka'},
   topic: {quantity:0, price:5, label:'Visos vienos temos pamokos'},
   grade: {quantity:0, price:20, label:'Visos klasės pamokos'},
 };

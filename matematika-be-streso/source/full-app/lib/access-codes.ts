@@ -2,7 +2,7 @@ import { findOffer, publicLessonUrl, topics } from './lesson-offers';
 import { activeLessonPaths, checkoutPaths } from './lesson-publication';
 
 export const codeProducts = {
-  lesson: {title:'Visa pamoka', cents:100},
+  lesson: {title:'Viena pamoka', cents:100},
   topic: {title:'Visos vienos temos pamokos', cents:500},
   grade: {title:'Visos klasės pamokos', cents:2000},
 };
