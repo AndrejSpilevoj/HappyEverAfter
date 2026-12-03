@@ -1,0 +1,36 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: #0f172a; color: #f8fafc; font: 16px system-ui, sans-serif; }
+#mnemonica-placement {
+  height: 100vh; height: 100dvh;
+  padding: max(4px, env(safe-area-inset-top)) max(4px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+}
+form { display: grid; gap: 12px; max-width: 28rem; margin: 1rem auto; }
+button, input, .home-link {
+  font: inherit; background: #1e293b; color: #f8fafc; border: 1px solid #475569;
+  border-radius: 9px; min-height: 44px; padding: 8px 14px;
+}
+.home-link { display: inline-grid; place-items: center; text-decoration: none; }
+.game { display: grid; height: 100%; gap: 5px; grid-template-rows: auto minmax(0,1fr); }
+header { display: flex; justify-content: space-between; }
+.position-board, .placement-board { display: grid; gap: 4px; min-height: 0; container-type: size; }
+.position-board { grid-template: repeat(6,minmax(0,1fr)) / repeat(5,minmax(0,1fr)); }
+.position-board button { min-height: 0; padding: 0; width: min(100%, calc((100cqh - 20px)/6)); aspect-ratio: 1; place-self: center; font-size: clamp(18px,5vw,36px); }
+.position-board .target-space { grid-area: 2 / 2 / 6 / 5; }
+.placement-board { grid-template-columns: 1fr 2fr 1fr; }
+.placement-board.around { grid-template: repeat(5,minmax(0,1fr)) / repeat(5,minmax(0,1fr)); }
+.around .target-space { grid-area: 2 / 2 / 5 / 5; }
+.row { display: flex; min-height: 0; flex-direction: column; justify-content: space-around; gap: 4px; }
+.row > * { flex: 1; max-height: 32cqw; }
+.ring,.around .row { display: none; }
+.around .ring { display: contents; }
+.target-space, .tile, .gap { min-width: 0; min-height: 0; }
+.target-space { display: grid; place-items: center; container-type: size; }
+.target { width: min(100cqw,71.4286cqh); aspect-ratio: 5/7; touch-action: none; user-select: none; position: relative; z-index: 1; }
+.target.dragging { pointer-events: none; }
+.tile,.gap { width: 100%; height: 100%; }
+.gap { background: #fbf7ea; border: 1px dashed #b9b095; padding: 0; }
+.gap.solved { background: transparent; border: 0; }
+.target.reveal { display: grid; place-items: center; background: #fbf7ea; color: #1b1b1b; border-radius: 5%; font: bold 26cqw Georgia,serif; }
+svg { pointer-events: none; }
+.status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

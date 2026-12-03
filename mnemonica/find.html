@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Find · Mnemonica</title><link rel="stylesheet" href="games.css"></head><body data-game="placement">
+<section id="mnemonica-placement">
+  <form>
+    <label for="placement-count">How many cards have you learned?</label>
+    <input id="placement-count" type="number" min="1" max="52" step="1" required inputmode="numeric">
+    <button class="start" type="submit">Start game</button>
+    <a class="home-link" href="mnemonica.html">‹ Back</a>
+  </form>
+  <div class="game" hidden>
+    <header>
+      <a class="home-link" href="mnemonica.html">‹ Back</a>
+      <button type="button" class="shuffle">Shuffle</button>
+    </header>
+    <div class="placement-board">
+      <div class="row" aria-label="Left column"></div>
+      <div class="target-space"><div class="target" role="img"></div></div>
+      <div class="row" aria-label="Right column"></div>
+      <div class="ring"></div>
+    </div>
+    <p class="status" role="status"></p>
+  </div>
+</section>
+<script src="card-art.js"></script><script src="games.js"></script></body></html>
