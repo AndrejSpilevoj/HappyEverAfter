@@ -1,6 +1,6 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
-import { ArrowRight, Check, X } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 type Result = { correct: boolean; answer: string };
 
@@ -98,9 +98,11 @@ export default function HomePage() {
             <input id="practice-answer" ref={input} aria-describedby="practice-question" maxLength={160} required autoComplete="off" value={entry} readOnly={finished || loading || busy} onChange={event=>setEntry(event.target.value)} />
             <p role="status">
               {result ? <span className="home-result">
-                {result.correct
-                  ? <Check className="home-result-correct" size={22} strokeWidth={3} aria-hidden="true"/>
-                  : <X className="home-result-incorrect" size={22} strokeWidth={3} aria-hidden="true"/>}
+                <svg className={result.correct ? 'home-result-correct' : 'home-result-incorrect'} viewBox="0 0 32 32" width="25" height="25" fill="currentColor" aria-hidden="true">
+                  {result.correct
+                    ? <path d="M1 17c0-2 2-4 5-4 2-1 4 2 6 6C17 12 23 5 31 2c-6 5-11 13-16 23-2 4-6 5-7 1-2-4-4-6-6-8z"/>
+                    : <path d="M4 7c2-3 5-4 8-2 2 1 4 4 6 7 3-4 5-8 7-9 2-1 4 3 4 6 0 3-4 7-7 10 3 4 5 9 5 12-3-3-7-7-10-10C11 25 6 28 2 28c4-3 8-7 11-11C9 14 5 11 3 10c-1-1 0-2 1-3z"/>}
+                </svg>
                 <span className="sr-only">{result.correct ? 'Teisingai!' : 'Neteisingai. Teisingas atsakymas: '}</span>
                 {!result.correct && <span>{result.answer}</span>}
               </span> : loading ? 'Įkeliama…' : feedback}
