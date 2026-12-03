@@ -28,8 +28,7 @@ export const metadata: Metadata = {
     images: ["/social-preview-v3.png"],
   },
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: { url: "/favicon-einstein.png", type: "image/png", sizes: "64x64" },
   },
 };
 
