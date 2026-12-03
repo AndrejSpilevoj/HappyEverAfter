@@ -78,11 +78,11 @@
   .face img { width: 100%; height: 100%; object-fit: contain; padding: 6px; pointer-events: none; }
   .face.pic { background: transparent; border: 0; }
   .face.long { font-size: 20cqw; padding: 6cqw; line-height: 1.15; }
-  .toolbar { text-align: center; margin: 20px auto 0; }
+  .toolbar { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0 auto 16px; }
   .toolbar button {
     background: var(--front); color: var(--text);
     border: 2px solid var(--front-border); border-radius: 14px;
-    padding: 12px 18px; font-size: 1rem; cursor: pointer; margin: 0 4px;
+    padding: 12px 18px; font-size: 1rem; cursor: pointer;
   }
   .toolbar button:hover { border-color: #818cf8; }
   .card:hover .front { border-color: #818cf8; }
@@ -96,19 +96,117 @@
   @media (max-width: 600px) {
     body { padding: 12px; }
     .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .toolbar button { display: block; width: 100%; margin: 0 0 8px; }
+    .toolbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .toolbar button { padding: 12px 4px; min-height: 44px; }
   }
   #picker { margin-left: 8px; }
+
+#mnemonica-placement {
+  width: min(100%, 360px); margin-inline: auto; padding: 14px; box-sizing: border-box;
+  background: #000; color: #fff7e6; border-radius: 16px; font: 15px/1.35 system-ui, sans-serif;
+}
+#mnemonica-placement * { box-sizing: border-box; }
+#mnemonica-placement [hidden] { display: none; }
+#mnemonica-placement form { display: grid; gap: 10px; }
+#mnemonica-placement button, #mnemonica-placement input {
+  min-height: 44px; border: 1px solid #67635c; border-radius: 8px; background: #242424;
+  color: #fff7e6; padding: 7px 10px; font: inherit;
+}
+#mnemonica-placement input { font-size: 16px; }
+#mnemonica-placement .start { background: #f5dda8; color: #26241f; }
+#mnemonica-placement header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+#mnemonica-placement .placement-board {
+  display: grid; grid-template-columns: minmax(0, 60px) minmax(0, 1fr) minmax(0, 60px);
+  align-items: center; column-gap: 8px; width: min(100%, 286px); margin-inline: auto;
+}
+#mnemonica-placement .ring { display: none; }
+#mnemonica-placement .placement-board.around {
+  width: min(100%, 300px); grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-rows: repeat(5, minmax(0, 1fr)); gap: 4px; aspect-ratio: 5 / 6.7;
+  align-items: stretch;
+}
+#mnemonica-placement .around .row { display: none; }
+#mnemonica-placement .around .ring { display: contents; }
+#mnemonica-placement .around .target-space { grid-area: 2 / 2 / 5 / 5; min-height: 0; }
+#mnemonica-placement .around .tile, #mnemonica-placement .around .gap {
+  height: 100%; min-height: 0; aspect-ratio: auto;
+}
+#mnemonica-placement .row { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+#mnemonica-placement .tile, #mnemonica-placement .target {
+  display: grid; place-items: center; background: #fbf7ea; color: #252421;
+  font: 500 17px Georgia, serif; border-radius: 8px;
+}
+#mnemonica-placement .tile { width: 100%; aspect-ratio: 5 / 7; }
+#mnemonica-placement .tile svg, #mnemonica-placement .target svg, #mnemonica-placement .gap svg {
+  grid-area: 1 / 1; pointer-events: none;
+}
+#mnemonica-placement .gap {
+  width: 100%; aspect-ratio: 5 / 7; padding: 0;
+  background: #fbf7ea; border: 1px dashed #b9b095; border-radius: 8px;
+}
+#mnemonica-placement .gap.solved { border-color: transparent; padding: 0; }
+#mnemonica-placement .target.reveal { background: #fbf7ea; color: #252421; }
+
+#mnemonica-placement .target-space { display: grid; place-items: center; min-height: 156px; }
+#mnemonica-placement .target {
+  width: min(100%, 132px); aspect-ratio: 5 / 7; font-size: 36px; touch-action: none; user-select: none;
+  position: relative; z-index: 1; cursor: grab;
+}
+#mnemonica-placement .dragging { pointer-events: none; cursor: grabbing; }
+#mnemonica-placement .status {
+  position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+  body.playing-mnemonica { background: #000; }
+  #mnemonica-placement .position-board {
+    --tile-gap: 4px;
+    width: min(100%, 292px); margin-inline: auto; display: grid;
+    grid-template: repeat(6, minmax(0, 1fr)) / repeat(5, minmax(0, 1fr));
+    gap: var(--tile-gap); aspect-ratio: 5 / 6;
+  }
+  #mnemonica-placement .position-board .target-space { grid-area: 2 / 2 / 6 / 5; min-height: 0; }
+  #mnemonica-placement .position-card { width: 100%; height: 100%; }
+  #mnemonica-placement .position-board button { min-height: 0; padding: 0; font-variant-numeric: tabular-nums; }
+
 </style>
 </head>
 <body>
 
+<main id="mnemonica-study">
 <div id="status"></div>
-<div class="grid" id="grid"></div>
-<div class="toolbar">
-  <button id="swapBtn">Showing: Numbers first (click to show Info first)</button>
-  <button id="resetBtn">Reset all cards</button>
+<div class="toolbar" role="group" aria-label="Mnemonica controls">
+  <button type="button" id="swapBtn" aria-pressed="false">Flip</button>
+  <button type="button" id="resetBtn">Reset</button>
+  <button type="button" data-mnemonica-game="position">Guess</button>
+  <button type="button" data-mnemonica-game="placement">Find</button>
 </div>
+<div class="grid" id="grid"></div>
+</main>
+<section id="mnemonica-placement" hidden>
+  <form hidden>
+    <label for="placement-count">How many cards have you learned?</label>
+    <input id="placement-count" type="number" min="1" max="52" step="1" required inputmode="numeric">
+    <button class="start" type="submit">Start game</button>
+    <button type="button" class="back">Back</button>
+  </form>
+  <div class="game" hidden>
+    <header>
+      <button type="button" class="back">‹ Back</button>
+      <button type="button" class="shuffle">Shuffle</button>
+    </header>
+    <div class="position-board" hidden>
+      <div class="target-space"><div class="target position-card" role="img"></div></div>
+    </div>
+    <div class="placement-board">
+      <div class="row" aria-label="Left column"></div>
+      <div class="target-space"><div class="target" role="img"></div></div>
+      <div class="row" aria-label="Right column"></div>
+      <div class="ring"></div>
+    </div>
+    <p class="status" role="status"></p>
+  </div>
+</section>
+
 
 <script>
 // ===== Vector playing cards drawn in code (no image files needed) =====
@@ -238,9 +336,7 @@ function render() {
     fit(fronts[i], infoFirst ? inf : num);
     fit(backs[i], infoFirst ? num : inf);
   }
-  document.getElementById("swapBtn").textContent = infoFirst
-    ? "Showing: Info first (click to show Numbers first)"
-    : "Showing: Numbers first (click to show Info first)";
+  document.getElementById("swapBtn").setAttribute("aria-pressed", String(infoFirst));
 }
 
 for (let i = 1; i <= TOTAL; i++) {
@@ -330,6 +426,314 @@ fetch(CSV_FILE)
   .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
   .then(t => { if (!t.trim().startsWith("<")) applyCSV(t); })
   .catch(() => {});
+</script>
+<script>
+
+(() => {
+  const root = document.getElementById('mnemonica-placement');
+  const study = document.getElementById('mnemonica-study');
+  const deck = Array.from({ length: TOTAL }, (_, index) => info[index + 1]);
+  const suitNames = { C: 'clubs', H: 'hearts', D: 'diamonds', S: 'spades' };
+  const ranks = { A: 'Ace', J: 'Jack', Q: 'Queen', K: 'King', T: '10' };
+  const form = root.querySelector('form');
+  const input = root.querySelector('input');
+  const game = root.querySelector('.game');
+  const placementCard = root.querySelector('.placement-board .target');
+  const positionCard = root.querySelector('.position-card');
+  const positionBoard = root.querySelector('.position-board');
+  let target = placementCard;
+  const rows = [...root.querySelectorAll('.row')];
+  const status = root.querySelector('.status');
+  let launchButton, mode;
+  const placementBoard = root.querySelector('.placement-board');
+  const ring = root.querySelector('.ring');
+  const perimeter = [
+    [1,1], [1,2], [1,3], [1,4], [1,5], [2,5], [3,5], [4,5],
+    [5,5], [5,4], [5,3], [5,2], [5,1], [4,1], [3,1], [2,1]
+  ];
+  let count;
+  let position, correct, drag, timer, locked;
+  let flashes = [];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function shuffle(items) {
+    for (let i = items.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [items[i], items[j]] = [items[j], items[i]];
+    }
+    return items;
+  }
+
+  function showCard(element, index) {
+    const key = deck[index].slice(-1);
+    const rank = deck[index].slice(0, -1);
+    element.innerHTML = cardSVG(deck[index]);
+    element.setAttribute('aria-label', (ranks[rank] || rank) + ' of ' + suitNames[key]);
+  }
+
+  function round(message = '') {
+    locked = false;
+    const placement = mode === 'placement';
+    const available = Array.from(
+      { length: placement ? count - 2 : count },
+      (_, index) => placement ? index + 1 : index
+    );
+    const candidates = available.length > 1 ? available.filter(index => index !== position) : available;
+    position = shuffle(candidates)[0];
+    showCard(target, position);
+    placementBoard.classList.toggle('around', count >= 9);
+    ring.replaceChildren();
+    if (!placement) {
+      renderNumbers();
+    } else if (count >= 9) {
+      rows.forEach(row => row.replaceChildren());
+      renderRing();
+    } else {
+      renderColumns();
+    }
+    status.textContent = message + 'Card: ' + target.getAttribute('aria-label') + '.';
+  }
+
+  const numberSlots = [
+    [1,1], [1,2], [1,3], [1,4], [1,5],
+    [2,1], [2,5], [3,1], [3,5], [4,1], [4,5], [5,1], [5,5],
+    [6,1], [6,2], [6,3], [6,4], [6,5]
+  ];
+  const numberButtons = numberSlots.map(([row, column]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.style.gridArea = row + ' / ' + column;
+    button.addEventListener('click', () => answer(button));
+    positionBoard.append(button);
+    return button;
+  });
+
+  function renderNumbers() {
+    const indices = deck.map((_, index) => index);
+    const learned = shuffle(indices.slice(0, count).filter(index => index !== position));
+    const remaining = shuffle(indices.slice(count));
+    const choices = shuffle([position, ...learned.concat(remaining).slice(0, numberButtons.length - 1)]);
+    numberButtons.forEach((button, index) => {
+      button.textContent = choices[index] + 1;
+      if (choices[index] === position) correct = button;
+    });
+  }
+
+  function makeTile(card) {
+    const tile = document.createElement('span');
+    tile.className = 'tile';
+    tile.setAttribute('role', 'img');
+    showCard(tile, card);
+    return tile;
+  }
+
+  function makeGap(label) {
+    const gap = document.createElement('button');
+    gap.type = 'button';
+    gap.className = 'gap';
+    gap.setAttribute('aria-label', label);
+    gap.addEventListener('click', () => answer(gap));
+    return gap;
+  }
+
+  function renderRing() {
+    const pair = Math.floor(Math.random() * 8);
+    const cards = shuffle(deck.slice(0, count).map((_, index) => index)
+      .filter(index => Math.abs(index - position) > 1)).slice(0, 6);
+    // The bottom and left edges run in reverse around the perimeter.
+    const expected = pair < 4 ? [position + 1, position - 1] : [position - 1, position + 1];
+    const tiles = Array.from({ length: 8 }, (_, index) => makeTile(
+      index === pair ? expected[0] : index === (pair + 1) % 8 ? expected[1] : cards.pop()
+    ));
+    perimeter.forEach(([row, column], slot) => {
+      const index = Math.floor(slot / 2);
+      let element = tiles[index];
+      if (slot % 2) {
+        const labels = [tiles[index], tiles[(index + 1) % 8]].map(tile => tile.getAttribute('aria-label'));
+        if (index >= 4) labels.reverse();
+        element = makeGap('Place card between ' + labels.join(' and '));
+        if (index === pair) correct = element;
+      }
+      element.style.gridArea = row + ' / ' + column;
+      ring.append(element);
+    });
+  }
+
+  function renderColumns() {
+    const distractors = shuffle(deck.slice(0, count).map((_, index) => index)
+      .filter(index => Math.abs(index - position) > 1)).slice(0, 4);
+    const total = distractors.length + 2;
+    const firstLength = Math.max(2, Math.ceil(total / 2));
+    const lengths = shuffle([firstLength, total - firstLength]);
+    const validRows = lengths.map((length, index) => length >= 2 ? index : -1).filter(index => index >= 0);
+    const pairRow = shuffle(validRows)[0];
+
+    rows.forEach((row, index) => {
+      const hasPair = pairRow === index;
+      const cards = distractors.splice(0, lengths[index] - (hasPair ? 2 : 0));
+      if (hasPair) cards.splice(Math.floor(Math.random() * (cards.length + 1)), 0, position + 1, position - 1);
+      row.replaceChildren();
+      cards.forEach((card, slot) => {
+        const tile = makeTile(card);
+        if (slot > 0) {
+          const label = 'Place card below ' + row.lastElementChild.getAttribute('aria-label') +
+            ' and above ' + tile.getAttribute('aria-label');
+          const gap = makeGap(label);
+          if (cards[slot - 1] === position + 1 && card === position - 1) correct = gap;
+          row.append(gap);
+        }
+        row.append(tile);
+      });
+    });
+  }
+
+  function answer(gap) {
+    if (locked) return;
+    flashes.forEach(animation => animation.cancel());
+    flashes = [];
+    if (gap !== correct) {
+      status.textContent = mode === 'placement' ? 'Try another blank card.' : 'Try another number.';
+      flashes = [target, gap].map(element => element.animate(
+        [{ background: '#f6a4af', filter: 'sepia(.7) saturate(3) hue-rotate(305deg)' }, { offset: .6, background: '#f6a4af', filter: 'sepia(.7) saturate(3) hue-rotate(305deg)' }, {}],
+        { duration: 1000 }
+      ));
+      return;
+    }
+    locked = true;
+    if (mode === 'position') {
+      const restoreFocus = document.activeElement === gap;
+      flip(() => {
+        round();
+        locked = true;
+      }, () => {
+        locked = false;
+        if (restoreFocus) gap.focus();
+      });
+      return;
+    }
+    gap.classList.add('solved');
+    showCard(gap, position);
+    const order = position + 1;
+    const restoreFocus = document.activeElement === gap;
+    flip(() => {
+      target.classList.add('reveal');
+      target.textContent = order;
+      target.setAttribute('aria-label', 'Stack position ' + order);
+      status.textContent = 'Correct! Position ' + order + '.';
+    }, () => {
+      timer = setTimeout(() => {
+        flip(() => {
+          target.classList.remove('reveal');
+          round();
+          locked = true;
+        }, () => {
+          locked = false;
+          if (restoreFocus) root.querySelector('.gap').focus();
+        });
+      }, 2000);
+    });
+  }
+
+  function flip(changeFace, finish) {
+    if (reducedMotion.matches) {
+      changeFace();
+      finish();
+      return;
+    }
+    const edge = 'perspective(500px) rotateY(90deg)';
+    const flat = 'perspective(500px) rotateY(0deg)';
+    const leaving = target.animate([{ transform: flat }, { transform: edge }], { duration: 160, fill: 'forwards' });
+    flashes.push(leaving);
+    timer = setTimeout(() => {
+      changeFace();
+      leaving.cancel();
+      const arriving = target.animate(
+        [{ transform: 'perspective(500px) rotateY(-90deg)' }, { transform: flat }],
+        { duration: 160 }
+      );
+      flashes.push(arriving);
+      timer = setTimeout(finish, 160);
+    }, 160);
+  }
+
+  placementCard.addEventListener('pointerdown', event => {
+    if (locked || !event.isPrimary || event.button !== 0) return;
+    drag = { x: event.clientX, y: event.clientY };
+    target.setPointerCapture(event.pointerId);
+    target.classList.add('dragging');
+  });
+  placementCard.addEventListener('pointermove', event => {
+    if (!drag || !event.isPrimary) return;
+    target.style.transform = 'translate(' + (event.clientX - drag.x) + 'px,' + (event.clientY - drag.y) + 'px)';
+  });
+  function clearDrag() {
+    drag = null;
+    target.style.transform = '';
+    target.classList.remove('dragging');
+  }
+  placementCard.addEventListener('pointerup', event => {
+    if (!drag || !event.isPrimary) return;
+    const tree = root.getRootNode();
+    const hit = (tree.elementFromPoint ? tree : document).elementFromPoint(event.clientX, event.clientY);
+    const gap = hit?.closest('.gap');
+    clearDrag();
+    if (gap && root.contains(gap)) answer(gap);
+  });
+  placementCard.addEventListener('lostpointercapture', clearDrag);
+
+  study.querySelectorAll('[data-mnemonica-game]').forEach(button => {
+    button.addEventListener('click', () => {
+      launchButton = button;
+      mode = button.dataset.mnemonicaGame;
+      input.min = mode === 'placement' ? 3 : 1;
+      input.placeholder = input.min + '–' + deck.length;
+      input.value = '';
+      study.hidden = true;
+      document.body.classList.add('playing-mnemonica');
+      root.hidden = false;
+      form.hidden = false;
+      input.focus();
+    });
+  });
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    count = input.valueAsNumber;
+    if (!Number.isInteger(count) || count < Number(input.min) || count > deck.length) return;
+    position = -1;
+    target = mode === 'placement' ? placementCard : positionCard;
+    placementBoard.hidden = mode !== 'placement';
+    positionBoard.hidden = mode !== 'position';
+    form.hidden = true;
+    game.hidden = false;
+    round();
+    game.querySelector('.back').focus();
+  });
+
+  function stopReveal() {
+    clearTimeout(timer);
+    flashes.forEach(animation => animation.cancel());
+    flashes = [];
+    target.classList.remove('reveal');
+    clearDrag();
+  }
+
+  root.querySelector('.shuffle').addEventListener('click', () => {
+    stopReveal();
+    round();
+  });
+  root.querySelectorAll('.back').forEach(button => {
+    button.addEventListener('click', () => {
+      stopReveal();
+      game.hidden = true;
+      form.hidden = true;
+      root.hidden = true;
+      study.hidden = false;
+      document.body.classList.remove('playing-mnemonica');
+      launchButton.focus();
+    });
+  });
+})();
 </script>
 </body>
 </html>
