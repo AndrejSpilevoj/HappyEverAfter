@@ -78,11 +78,11 @@
   .face img { width: 100%; height: 100%; object-fit: contain; padding: 6px; pointer-events: none; }
   .face.pic { background: transparent; border: 0; }
   .face.long { font-size: 20cqw; padding: 6cqw; line-height: 1.15; }
-  .toolbar { text-align: center; margin: 20px auto 0; }
+  .toolbar { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0 auto 16px; }
   .toolbar button {
     background: var(--front); color: var(--text);
     border: 2px solid var(--front-border); border-radius: 14px;
-    padding: 12px 18px; font-size: 1rem; cursor: pointer; margin: 0 4px;
+    padding: 12px 18px; font-size: 1rem; cursor: pointer;
   }
   .toolbar button:hover { border-color: #818cf8; }
   .card:hover .front { border-color: #818cf8; }
@@ -96,7 +96,8 @@
   @media (max-width: 600px) {
     body { padding: 12px; }
     .grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .toolbar button { display: block; width: 100%; margin: 0 0 8px; }
+    .toolbar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .toolbar button { padding: 12px 4px; min-height: 44px; }
   }
   #picker { margin-left: 8px; }
 
@@ -173,13 +174,13 @@
 
 <main id="mnemonica-study">
 <div id="status"></div>
-<div class="grid" id="grid"></div>
-<div class="toolbar">
-  <button id="swapBtn">Showing: Numbers first (click to show Info first)</button>
-  <button id="resetBtn">Reset all cards</button>
-  <button type="button" data-mnemonica-game="position">Play a game!</button>
-  <button type="button" data-mnemonica-game="placement">Place the card</button>
+<div class="toolbar" role="group" aria-label="Mnemonica controls">
+  <button type="button" id="swapBtn" aria-pressed="false">Flip</button>
+  <button type="button" id="resetBtn">Reset</button>
+  <button type="button" data-mnemonica-game="position">Guess</button>
+  <button type="button" data-mnemonica-game="placement">Find</button>
 </div>
+<div class="grid" id="grid"></div>
 </main>
 <section id="mnemonica-placement" hidden>
   <form hidden>
@@ -335,9 +336,7 @@ function render() {
     fit(fronts[i], infoFirst ? inf : num);
     fit(backs[i], infoFirst ? num : inf);
   }
-  document.getElementById("swapBtn").textContent = infoFirst
-    ? "Showing: Info first (click to show Numbers first)"
-    : "Showing: Numbers first (click to show Info first)";
+  document.getElementById("swapBtn").setAttribute("aria-pressed", String(infoFirst));
 }
 
 for (let i = 1; i <= TOTAL; i++) {
