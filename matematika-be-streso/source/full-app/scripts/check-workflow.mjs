@@ -168,9 +168,16 @@ try {
   assert.equal(stripeCalls,0);
   await data(publicationRoute,'PUT',{path:freeLesson,active:true},owner);
   assert.equal(await lessonAccessStatus(requestFor(freeLesson),freeLesson),200);
+  assert.doesNotMatch(await (await show('/pamokos')).text(), /data-code-purchase/);
   assert.deepEqual(await data(publicationRoute+'/booking'),{topics:[]});
   assert.equal((await checkoutLesson('topic','saknu')).status,409);
   await data(publicationRoute,'PUT',{path:paidLesson,active:true},owner);
+  for (const route of ['/pamokos', '/saknu-tema']) {
+    const page = await (await show(route)).text();
+    assert.match(page, /<aside class="card offer inline-purchase"[\s\S]*?data-code-purchase/);
+    assert.match(page, /<script src="\/pamoku-prieiga\.js\?v=chapter-prices" defer>/);
+    assert.doesNotMatch(await (await show(route,owner)).text(), /data-code-purchase/);
+  }
   sqlite.exec(publicationMigration);
   assert.equal(await lessonAccessStatus(requestFor(paidLesson),paidLesson),403);
   const booking = await data(publicationRoute+'/booking');

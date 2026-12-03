@@ -72,26 +72,27 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
       <p>${status(topic.lessons)}</p></div></div>
       <a class="action secondary" href="/${topic.id}-tema">Pamokų sąrašas</a></article>`;
   }).join('');
-  const showPurchase = !teacher && !!topic?.lessons.some(lesson => !lesson.free && active.has(lesson.path));
+  const showPurchase = !teacher && (topic ? [topic] : listed).some(group =>
+    group.lessons.some(lesson => !lesson.free && active.has(lesson.path)));
+  const purchase = showPurchase ? `<aside class="card offer inline-purchase" aria-labelledby="access-price-title">
+    <h2 id="access-price-title">Prieigos kainos</h2>
+    <p>Pamoką, temą ar klasę pasirinksi aktyvuodamas kodą.</p>
+    <div data-code-purchase><a class="action" href="/prieiga">Įsigyti kodą</a></div>
+  </aside>` : '';
+  const columnClass = showPurchase ? 'columns purchase-columns' : '';
   const body = topic
     ? `<a href="/pamokos#${topic.grade}-klase">← ${topic.grade} klasės temos</a><h1>${escape(title)}</h1>
-       <div class="columns${teacher ? ' teacher-topic-columns' : showPurchase ? ' chapter-purchase-columns' : ''}"><section class="card"><h2>Pamokos ir testai</h2>
-       ${listLessons(topic)}</section>
-       ${showPurchase
-         ? `<aside class="card offer chapter-purchase" aria-labelledby="chapter-price-title">
-            <h2 id="chapter-price-title">Prieigos kainos</h2>
-            <p>Pamoką, temą ar klasę pasirinksi aktyvuodamas kodą.</p>
-            <div data-code-purchase><a class="action" href="/prieiga">Įsigyti kodą</a></div>
-          </aside>` : ''}</div>`
+       <div class="${teacher ? 'columns teacher-topic-columns' : columnClass || 'columns'}"><section class="card"><h2>Pamokos ir testai</h2>
+       ${listLessons(topic)}</section>${purchase}</div>`
     : `<section class="intro"><h1>${escape(title)}</h1>${teacher ? '' : `<p>${escape(description)}</p>`}</section>
-       <div class="grades" aria-label="Klasės">${grades.map(grade => `<a class="card" href="#${grade}-klase"><strong>${grade} klasė</strong></a>`).join('')}</div>
-       ${grades.map(grade => `<section class="catalog-grade" id="${grade}-klase"><h2>${grade} klasės temos</h2><div class="topic-grid">${topicCards(grade)}</div></section>`).join('')}
-       ${!grades.length ? '<p>Pamokos dar nepaskelbtos.</p>' : ''}
-       ${!teacher && topics.some(topic => topic.lessons.some(lesson => !lesson.free && active.has(lesson.path)))
-         ? '<div class="purchase-row catalogue-purchase"><a class="action" href="/prieiga">Įsigyti prieigą</a></div>' : ''}`;
+       <div class="${columnClass}"><div>
+         <div class="grades" aria-label="Klasės">${grades.map(grade => `<a class="card" href="#${grade}-klase"><strong>${grade} klasė</strong></a>`).join('')}</div>
+         ${grades.map(grade => `<section class="catalog-grade" id="${grade}-klase"><h2>${grade} klasės temos</h2><div class="topic-grid">${topicCards(grade)}</div></section>`).join('')}
+         ${!grades.length ? '<p>Pamokos dar nepaskelbtos.</p>' : ''}
+       </div>${purchase}</div>`;
   return new Response(`<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${escape(title)}${topic ? ` | ${topic.grade} klasės matematika` : teacher ? '' : ' | 6, 7 ir 8 klasės'} · Matematika be streso</title>
-    ${publicPage ? `<meta name="description" content="${escape(description)}"><link rel="canonical" href="${canonical}">` : '<meta name="robots" content="noindex">'}<link rel="stylesheet" href="/pamoku-katalogas.css?v=chapter-prices"></head>
+    ${publicPage ? `<meta name="description" content="${escape(description)}"><link rel="canonical" href="${canonical}">` : '<meta name="robots" content="noindex">'}<link rel="stylesheet" href="/pamoku-katalogas.css?v=inline-prices"></head>
     <body><header class="catalog-header"><nav aria-label="Pagrindinė navigacija"><a href="/" class="brand"><img src="/logo.webp" alt="Matematika be streso"></a>
     <div class="catalog-menu">
       <a class="action secondary" href="/pamokos">Pamokos ir testai</a>
