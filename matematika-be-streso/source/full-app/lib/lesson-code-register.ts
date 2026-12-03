@@ -38,12 +38,15 @@ export async function renderLessonCodeRegister(db:D1Database, url:URL, tester:{c
   const testerLine = tester
     ? '<p><code>'+escape(tester.code)+'</code></p><p>Galioja iki '+date.format(tester.expires)+' (Vilniaus laiku).</p>'
     : '';
-  const temporaryRows = (await teacherLessonCodes(db)).map(({code,expires}) => '<tr><td><code>'+escape(code)+
-    '</code></td><td>'+(expires===null?'Neaktyvuotas':expires<=Date.now()?'Pasibaigęs':'Aktyvuotas')+
+  const temporaryRows = (await teacherLessonCodes(db)).map(({code,expires,activated}) => '<tr><td><code>'+escape(code)+
+    '</code></td><td>'+(expires!==null && expires<=Date.now()?'Pasibaigęs':activated?'Aktyvuotas':'Neaktyvuotas')+
     '</td><td>'+(expires===null?'—':date.format(expires))+'</td></tr>');
   const temporary = '<section class="card" style="overflow-x:auto"><h2>Laikinas mokytojo kodas</h2>'+
-    '<p>Suteikia prieigą prie visų paskelbtų pamokų 72 valandoms nuo pirmo panaudojimo. Kiekvienam mokiniui sukurkite atskirą kodą.</p>'+
-    '<form method="post" action="/api/lesson-code-register"><button class="action secondary" type="submit">Sukurti kodą</button></form>'+
+    '<p>Kodas atrakina visas paskelbtas pamokas ir testus. Kiekvienam mokiniui sukurkite atskirą kodą.</p>'+
+    '<p>72 val. kodas galioja nuo pirmo panaudojimo. 5 dienų kodas galioja nuo sukūrimo.</p>'+
+    '<form method="post" action="/api/lesson-code-register">'+
+    '<button class="action secondary" type="submit" name="duration" value="72h">Sukurti 72 val. kodą</button> '+
+    '<button class="action secondary" type="submit" name="duration" value="5d">Sukurti 5 dienų kodą</button></form>'+
     (temporaryRows.length ? '<table><thead><tr><th>Kodas</th><th>Būsena</th><th>Galioja iki</th></tr></thead>'+
       '<tbody>'+temporaryRows.join('')+'</tbody></table>' : '')+'</section>';
   const list = rows.length ? '<table><thead><tr><th>Pirkėjo el. paštas</th><th>Kodas</th><th>Aktyvuotos pamokos</th>'+

@@ -671,7 +671,10 @@ export async function api(req:Request,path:string[]):Promise<Response>{
  if(key==='lesson-code-register' && (method==='GET' || method==='POST')){
   teacher(a);
   if(method==='POST'){
-   await issueTeacherLessonCode(db());
+   const isForm = /^(application\/x-www-form-urlencoded|multipart\/form-data)(?:\s*;|$)/i.test(req.headers.get('Content-Type') ?? '');
+   const duration = isForm ? (await req.formData()).get('duration') : null;
+   if (duration !== null && duration !== '72h' && duration !== '5d') fail('Netinkama kodo galiojimo trukmė.');
+   await issueTeacherLessonCode(db(),undefined,duration==='5d');
    return new Response(null,{status:303,headers:{Location:'/api/lesson-code-register','Cache-Control':'private, no-store'}});
   }
   // The owner requested one initial code. This key is idempotent on reload.

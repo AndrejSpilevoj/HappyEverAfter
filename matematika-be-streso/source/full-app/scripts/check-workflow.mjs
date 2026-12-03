@@ -539,6 +539,33 @@ sqlite.prepare('UPDATE teacher_lesson_codes SET expires=? WHERE code=?').run(Dat
 assert.deepEqual((await data('lesson-payments/access','GET',null,browsing)).paths,[]);
 await call('lesson-payments/redeem','POST',{code:initial.code},browsing,404);
 console.log('PASS: teacher-only issuance, independent code redemption, 72-hour expiry, and published lessons only.');
+const fiveDayForm = new FormData();
+fiveDayForm.set('duration','5d');
+await call(teacherRegister,'POST',fiveDayForm,archive,403);
+const invalidDuration = new FormData();
+invalidDuration.set('duration','10d');
+await call(teacherRegister,'POST',invalidDuration,owner,400);
+const fiveStarted = Date.now();
+await call(teacherRegister,'POST',fiveDayForm,owner,303);
+await call(teacherRegister,'POST',fiveDayForm,owner,303);
+const fiveDayCodes = sqlite.prepare('SELECT code,issued,expires,grant_hash FROM teacher_lesson_codes').all()
+ .filter(row => row.issued >= fiveStarted && !allTeacherCodes.some(old => old.code === row.code));
+assert.equal(fiveDayCodes.length,2);
+assert.notEqual(fiveDayCodes[0].code,fiveDayCodes[1].code);
+assert.ok(fiveDayCodes.every(row => row.expires === row.issued + 432000000 && row.grant_hash === null));
+const updatedRegister = await (await call(teacherRegister,'GET',null,owner)).text();
+assert.match(updatedRegister,/Sukurti 5 dienų kodą/);
+assert.ok(fiveDayCodes.every(row => updatedRegister.includes('<code>'+row.code+'</code></td><td>Neaktyvuotas')));
+const [fixed,neverUsed]=fiveDayCodes;
+const fiveRedeemed=await call('lesson-payments/redeem','POST',{code:fixed.code});
+const fiveBrowser={cookie:fiveRedeemed.headers.get('set-cookie').split(';')[0]};
+assert.ok((await data('lesson-payments/access','GET',null,fiveBrowser)).paths.includes(paidLesson));
+assert.equal(sqlite.prepare('SELECT expires FROM teacher_lesson_codes WHERE code=?').get(fixed.code).expires,fixed.expires);
+await call('lesson-payments/redeem','POST',{code:fixed.code},pupil,409);
+sqlite.prepare('UPDATE teacher_lesson_codes SET expires=? WHERE code IN (?,?)').run(Date.now()-1,fixed.code,neverUsed.code);
+await call('lesson-payments/redeem','POST',{code:neverUsed.code},{},404);
+assert.deepEqual((await data('lesson-payments/access','GET',null,fiveBrowser)).paths,[]);
+console.log('PASS: five-day teacher codes expire from issuance, even before activation.');
 const pageVisitor = crypto.randomUUID();
 const pageSession = crypto.randomUUID();
 for (const page of ['/pamokos', '/pamokos', '/pamokos/kvadratine-saknis', '/?area=teacher', '/prieiga?code=private']) {

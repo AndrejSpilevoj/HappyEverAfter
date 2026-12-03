@@ -3,6 +3,7 @@ import { publicLessonUrl } from './lesson-offers';
 import { activeLessonPaths } from './lesson-publication';
 
 const duration = 72 * 60 * 60 * 1000;
+const fiveDays = 5 * 24 * 60 * 60 * 1000;
 const cookieName = 'math_teacher_lesson_access';
 const initialized = new WeakSet<D1Database>();
 
@@ -19,17 +20,18 @@ async function ensure(db: D1Database) {
   initialized.add(db);
 }
 
-export async function issueTeacherLessonCode(db: D1Database, id = crypto.randomUUID() as string) {
+export async function issueTeacherLessonCode(db: D1Database, id = crypto.randomUUID() as string, fixedExpiry = false) {
   await ensure(db);
   const code = crypto.randomUUID().replaceAll('-', '').toUpperCase();
-  await db.prepare(`INSERT INTO teacher_lesson_codes(id,code,hash,issued)
-    VALUES(?,?,?,?) ON CONFLICT(id) DO NOTHING`).bind(id,code,await codeHash(code),Date.now()).run();
+  const issued = Date.now();
+  await db.prepare(`INSERT INTO teacher_lesson_codes(id,code,hash,issued,expires)
+    VALUES(?,?,?,?,?) ON CONFLICT(id) DO NOTHING`).bind(id,code,await codeHash(code),issued,fixedExpiry ? issued + fiveDays : null).run();
 }
 
 export async function teacherLessonCodes(db: D1Database) {
   await ensure(db);
-  const {results} = await db.prepare(`SELECT code,issued,expires FROM teacher_lesson_codes
-    ORDER BY issued DESC, id LIMIT 100`).all<{code:string;issued:number;expires:number|null}>();
+  const {results} = await db.prepare(`SELECT code,issued,expires,grant_hash IS NOT NULL AS activated FROM teacher_lesson_codes
+    ORDER BY issued DESC, id LIMIT 100`).all<{code:string;issued:number;expires:number|null;activated:number}>();
   return results;
 }
 
@@ -48,18 +50,20 @@ export async function redeemTeacherLessonCode(req: Request, db: D1Database, code
   if (lesson && !active.has(lesson)) return codeReply({error:'Pamoka šiuo metu nepasiekiama.'},404);
 
   let grant = readGrant(req);
-  let ends = row.expires;
-  if (ends !== null) {
-    if (ends <= now) return codeReply({error:'Kodo galiojimas baigėsi.'},404);
+  if (row.expires !== null && row.expires <= now) return codeReply({error:'Kodo galiojimas baigėsi.'},404);
+  let ends = row.expires ?? (now + duration);
+  // Fixed-expiry codes have a deadline even before the first browser claims them.
+  if (row.grant_hash !== null) {
     if (!grant || await codeHash(grant) !== row.grant_hash) {
       return codeReply({error:'Šis kodas jau aktyvuotas kitoje naršyklėje.'},409);
     }
   } else {
     grant = crypto.randomUUID().replaceAll('-', '').toUpperCase();
-    ends = now + duration;
-    const claimed = await db.prepare(`UPDATE teacher_lesson_codes SET expires=?,grant_hash=?
-      WHERE hash=? AND expires IS NULL RETURNING expires`).bind(ends,await codeHash(grant),hash).first();
-    if (!claimed) return codeReply({error:'Šis kodas jau aktyvuotas.'},409);
+    const claimed = await db.prepare(`UPDATE teacher_lesson_codes SET expires=COALESCE(expires,?),grant_hash=?
+      WHERE hash=? AND grant_hash IS NULL AND (expires IS NULL OR expires>?) RETURNING expires`)
+      .bind(ends,await codeHash(grant),hash,now).first<{expires:number}>();
+    if (!claimed) return codeReply({error:'Šis kodas jau aktyvuotas arba nebegalioja.'},409);
+    ends = claimed.expires;
   }
   const remaining = Math.floor((ends-now)/1000);
   return codeReply({destination:publicLessonUrl(lesson ?? '/pamokos')},200,{
