@@ -1,6 +1,8 @@
 'use client';
 import { useState, useEffect, useRef } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Check, X } from 'lucide-react';
+
+type Result = { correct: boolean; answer: string };
 
 type Question = { lesson: string; id: string; expression: string; revision: string };
 
@@ -9,6 +11,7 @@ export default function HomePage() {
   const [attempt, setAttempt] = useState(0);
   const [question, setQuestion] = useState<Question | null>(null);
   const [entry, setEntry] = useState('');
+  const [result, setResult] = useState<Result | null>(null);
   const [feedback, setFeedback] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -47,6 +50,7 @@ export default function HomePage() {
     setPrevious(question ? question.lesson + '/' + question.id : '');
     setLoading(true);
     setFinished(false);
+    setResult(null);
     setFeedback('');
     setEntry('');
     setAttempt(value => value + 1);
@@ -65,9 +69,10 @@ export default function HomePage() {
         return;
       }
       if (!response.ok) throw new Error();
-      const result = await response.json() as {correct:boolean; answer:string};
+      const result = await response.json() as Result;
       setFinished(true);
-      setFeedback(result.correct ? 'Teisingai!' : 'Atsakymas: ' + result.answer);
+      setFeedback('');
+      setResult(result);
     } catch {
       setFeedback('Patikrink dar kartą.');
     } finally { setBusy(false); }
@@ -91,7 +96,15 @@ export default function HomePage() {
           <label htmlFor="practice-answer">Tavo atsakymas</label>
           <div className="home-answer">
             <input id="practice-answer" ref={input} aria-describedby="practice-question" maxLength={160} required autoComplete="off" value={entry} readOnly={finished || loading || busy} onChange={event=>setEntry(event.target.value)} />
-            <p role="status">{loading ? 'Įkeliama…' : feedback}</p>
+            <p role="status">
+              {result ? <span className="home-result">
+                {result.correct
+                  ? <Check className="home-result-correct" size={22} strokeWidth={3} aria-hidden="true"/>
+                  : <X className="home-result-incorrect" size={22} strokeWidth={3} aria-hidden="true"/>}
+                <span className="sr-only">{result.correct ? 'Teisingai!' : 'Neteisingai. Teisingas atsakymas: '}</span>
+                {!result.correct && <span>{result.answer}</span>}
+              </span> : loading ? 'Įkeliama…' : feedback}
+            </p>
             {finished
               ? <button className="home-action" type="button" onClick={next}>Kita užduotis <ArrowRight size={18}/></button>
               : <button className="home-action" type="submit" disabled={loading || busy}>Patikrinti</button>}
