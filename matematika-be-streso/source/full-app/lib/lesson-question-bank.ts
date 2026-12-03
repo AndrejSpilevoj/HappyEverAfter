@@ -1,5 +1,6 @@
 import { productRootSeed } from './product-root-questions';
 import staticSeeds from './question-seeds.json';
+import { nelygybes7Seed } from './septinta/nelygybes-7-questions';
 import { nelygybes8Seed } from './septinta/nelygybes-8-questions';
 import { powersLessons } from './laipsniu-pamokos';
 
@@ -9,8 +10,20 @@ type Question = Content & { id: string; difficulty: number; enabled: boolean };
 type Bank = { revision: string; questions: Question[] };
 const seeds: Record<string, Seed> = staticSeeds;
 export const testSize = 10;
+const simpleInequalityLesson = 'nelygybes-7';
+const simpleInequalityRevision = 'inequality-4.7-v2:';
+
+function seedRevision(lesson: string) {
+  return lesson === simpleInequalityLesson ? simpleInequalityRevision + 'seed' : 'seed-v1';
+}
+
+function savedRevision(lesson: string) {
+  const prefix = lesson === simpleInequalityLesson ? simpleInequalityRevision : '';
+  return prefix + crypto.randomUUID();
+}
 
 function seedTiers(lesson: string, legacy = false) {
+  if (lesson === simpleInequalityLesson) return nelygybes7Seed.tiers;
   if (lesson === 'nelygybes-8' && !legacy) return nelygybes8Seed.tiers;
   if (lesson === 'saknis-is-sandaugos') return productRootSeed.tiers;
   const seed = Object.hasOwn(seeds, lesson) ? seeds[lesson] :
@@ -69,17 +82,21 @@ export async function readBank(db: D1Database, lesson: string): Promise<Bank> {
   const key = 'lesson_question_bank:' + lesson;
   const saved = await db.prepare('SELECT value FROM app_settings WHERE key=?')
     .bind(key).first<{ value: string }>();
-  if (!saved) return { revision: 'seed-v1', questions: seededQuestions(lesson) };
+  if (!saved) return { revision: seedRevision(lesson), questions: seededQuestions(lesson) };
   const bank: Bank = JSON.parse(saved.value);
-  const reviewed = lesson === 'nelygybes-8' ? reviewedInequalityBank(bank.questions)
-    : lesson === 'saknis-is-sandaugos' && reviewedProductRootBank(bank.questions);
+  const rewriteSimpleInequalities = lesson === simpleInequalityLesson &&
+    !bank.revision.startsWith(simpleInequalityRevision);
+  const reviewed = rewriteSimpleInequalities ||
+    (lesson === 'nelygybes-8' && reviewedInequalityBank(bank.questions)) ||
+    (lesson === 'saknis-is-sandaugos' && reviewedProductRootBank(bank.questions));
   if (!reviewed) return bank;
 
   const replacement: Bank = {
-    revision: crypto.randomUUID(),
+    revision: savedRevision(lesson),
     questions: seededQuestions(lesson).map(question => ({...question, id: crypto.randomUUID()})),
   };
-  const backupKey = 'lesson_question_bank_backup:' + lesson + ':basics-v1';
+  const backupVersion = rewriteSimpleInequalities ? ':simpler-questions-v2' : ':basics-v1';
+  const backupKey = 'lesson_question_bank_backup:' + lesson + backupVersion;
   await db.batch([
     db.prepare(`INSERT INTO app_settings(key,value)
       SELECT ?, value FROM app_settings WHERE key=? AND value=?
@@ -109,12 +126,12 @@ export async function saveBank(db: D1Database, lesson: string, previous: Bank, q
   // Save the entire effective bank on the first edit, including an empty bank
   // after the last deletion. Later writes cannot restore a stale copy.
   const key = 'lesson_question_bank:' + lesson;
-  const bank = { revision: crypto.randomUUID(), questions };
+  const bank = { revision: savedRevision(lesson), questions };
   const value = JSON.stringify(bank);
   if (new TextEncoder().encode(value).length > 1_500_000) {
     throw Object.assign(new Error('Užduočių bankas per didelis.'), {status: 413});
   }
-  const saved = previous.revision === 'seed-v1'
+  const saved = previous.revision === seedRevision(lesson)
     ? await db.prepare('INSERT INTO app_settings(key,value) VALUES(?,?) ON CONFLICT(key) DO NOTHING RETURNING key')
       .bind(key, value).first()
     : await db.prepare("UPDATE app_settings SET value=? WHERE key=? AND json_extract(value,'$.revision')=? RETURNING key")
