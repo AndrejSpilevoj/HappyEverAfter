@@ -10,6 +10,7 @@ export default function HomePage() {
   const [question, setQuestion] = useState<Question | null>(null);
   const [entry, setEntry] = useState('');
   const [feedback, setFeedback] = useState('');
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [finished, setFinished] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -23,13 +24,19 @@ export default function HomePage() {
         const data = await response.json() as Question | {empty:true};
         if (controller.signal.aborted) return;
         if ('empty' in data) {
+          setQuestion(null);
           setFeedback('Šiuo metu daugiau užduočių nėra.');
         } else {
           setQuestion(data);
           if (previous) requestAnimationFrame(() => input.current?.focus());
         }
       } catch {
-        if (!controller.signal.aborted) setFeedback('Nepavyko įkelti užduoties.');
+        if (!controller.signal.aborted) {
+          setQuestion(null);
+          setFeedback('Nepavyko įkelti užduoties.');
+        }
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
       }
     }
     void load();
@@ -38,7 +45,7 @@ export default function HomePage() {
 
   function next() {
     setPrevious(question ? question.lesson + '/' + question.id : '');
-    setQuestion(null);
+    setLoading(true);
     setFinished(false);
     setFeedback('');
     setEntry('');
@@ -47,7 +54,7 @@ export default function HomePage() {
 
   async function check(event: React.FormEvent) {
     event.preventDefault();
-    if (!question || busy || !entry.trim()) return;
+    if (!question || loading || busy || finished || !entry.trim()) return;
     setBusy(true);
     try {
       const response = await fetch('/api/home-quiz', {method:'POST', headers:{'Content-Type':'application/json'},
@@ -82,13 +89,18 @@ export default function HomePage() {
         {question && <form onSubmit={check}>
           <p id="practice-question">{question.expression}</p>
           <label htmlFor="practice-answer">Tavo atsakymas</label>
-          <div className="home-answer"><input id="practice-answer" ref={input} aria-describedby="practice-question" maxLength={160} required autoComplete="off" value={entry} readOnly={finished || busy} onChange={event=>setEntry(event.target.value)} />
-          {!finished && <button className="home-action" disabled={busy}>Patikrinti</button>}</div>
+          <div className="home-answer">
+            <input id="practice-answer" ref={input} aria-describedby="practice-question" maxLength={160} required autoComplete="off" value={entry} readOnly={finished || loading || busy} onChange={event=>setEntry(event.target.value)} />
+            <p role="status">{loading ? 'Įkeliama…' : feedback}</p>
+            {finished
+              ? <button className="home-action" type="button" onClick={next}>Kita užduotis <ArrowRight size={18}/></button>
+              : <button className="home-action" type="submit" disabled={loading || busy}>Patikrinti</button>}
+          </div>
         </form>}
-        <div className="home-feedback">
-          <p role="status">{feedback || (!question ? 'Įkeliama…' : '')}</p>
-          {(finished || (!question && feedback)) && <button className="home-action" onClick={next}>{finished ? 'Kita užduotis' : 'Bandyti dar kartą'} <ArrowRight size={18}/></button>}
-        </div>
+        {!question && <div className="home-feedback">
+          <p role="status">{feedback || 'Įkeliama…'}</p>
+          {feedback && <button className="home-action" type="button" onClick={next}>Bandyti dar kartą <ArrowRight size={18}/></button>}
+        </div>}
       </div>
     </section>
   </main>;
