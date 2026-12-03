@@ -81,18 +81,7 @@ label{display:block}input{max-width:100%;padding:8px;border:1px solid #a9bdcf;bo
 .topic-summary>div{flex:1 1 195px}
 .topic-price{border-left:2px solid #bed8e8;padding-left:14px}
 .topic-price span,.topic-price strong{display:block}
-.topic-price strong,.catalogue-purchase strong{color:#18324c;white-space:nowrap}
-.catalogue-purchase{align-items:center;flex-wrap:wrap;gap:12px 24px}
-.catalogue-purchase p{margin:0}.catalogue-purchase strong{margin-left:6px}
-@media(max-width:760px){
- main:has(> .catalogue-purchase){padding-bottom:12px}
- .catalogue-purchase{justify-content:center;margin-top:16px}
- .catalogue-purchase > .action{
-  display:inline-flex;align-items:center;justify-content:center;
-  width:min(100%,22rem);min-height:52px;text-align:center
- }
- .catalogue-purchase > .action:focus-visible{outline:2px solid #78412b;outline-offset:3px}
-}
+.topic-price strong{color:#18324c;white-space:nowrap}
 
 .grades .card{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:12px 16px}
 .grade-price{padding-left:12px;border-left:2px solid #bed8e8}.grade-price b{white-space:nowrap}
@@ -243,11 +232,12 @@ label{display:block}input{max-width:100%;padding:8px;border:1px solid #a9bdcf;bo
  .lessons li{border-color:#d6c1a8}
 }
 
-.chapter-purchase-columns{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
-.chapter-purchase .code-checkout{grid-template-columns:minmax(0,1fr);gap:12px}
-.chapter-purchase .code-option{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
-.chapter-purchase .code-quantity{grid-column:1/-1}
-.chapter-purchase .code-option span{font-size:1rem}
-.chapter-purchase .code-summary{padding:16px}
-.chapter-purchase #checkout{width:100%;min-height:44px;font:inherit;font-weight:650}
-@media(max-width:820px){.chapter-purchase-columns{grid-template-columns:minmax(0,1fr)}}
+.purchase-columns{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.purchase-columns .grades,.purchase-columns .topic-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.inline-purchase .code-checkout{grid-template-columns:minmax(0,1fr);gap:12px}
+.inline-purchase .code-option{grid-template-columns:minmax(0,1fr) auto;gap:8px 12px}
+.inline-purchase .code-quantity{grid-column:1/-1}
+.inline-purchase .code-option span{font-size:1rem}
+.inline-purchase .code-summary{padding:16px}
+.inline-purchase #checkout{width:100%;min-height:44px;font:inherit;font-weight:650}
+@media(max-width:820px){.purchase-columns{grid-template-columns:minmax(0,1fr)}}
