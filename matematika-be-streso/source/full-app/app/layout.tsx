@@ -14,7 +14,7 @@ export const metadata: Metadata = {
     title: homeTitle,
     description: homeDescription,
     images: [{
-      url: "/social-preview-v2.png",
+      url: "/social-preview-v3.png",
       width: 1200,
       height: 630,
       type: "image/png",
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     description: homeDescription,
     title: homeTitle,
-    images: ["/social-preview-v2.png"],
+    images: ["/social-preview-v3.png"],
   },
   icons: {
     icon: "/favicon.svg",
