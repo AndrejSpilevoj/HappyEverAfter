@@ -61,15 +61,15 @@ export default function HomePage() {
         body: JSON.stringify({...question, answer:entry})});
       if (response.status === 409) {
         setFinished(true);
-        setFeedback('Užduotis pasikeitė. Pasirink kitą užduotį.');
+        setFeedback('Užduotis pasikeitė.');
         return;
       }
       if (!response.ok) throw new Error();
       const result = await response.json() as {correct:boolean; answer:string};
       setFinished(true);
-      setFeedback(result.correct ? 'Teisingai!' : 'Teisingas atsakymas: ' + result.answer);
+      setFeedback(result.correct ? 'Teisingai!' : 'Atsakymas: ' + result.answer);
     } catch {
-      setFeedback('Nepavyko patikrinti atsakymo. Bandyk dar kartą.');
+      setFeedback('Patikrink dar kartą.');
     } finally { setBusy(false); }
   }
 
