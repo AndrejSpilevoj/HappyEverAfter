@@ -54,6 +54,10 @@ function correct(value, answer) {
   const actual = normalize(value);
   const expected = normalize(answer);
   if (!actual) return false;
+  if (/^x\s*[≥≤<>]/.test(expected)) {
+    const relation = text => text.replace(/\s/g, '').replaceAll('>=', '≥').replaceAll('<=', '≤');
+    return relation(actual) === relation(expected);
+  }
   const a = ratio(actual), b = ratio(expected);
   return a && b ? a[0]*b[1] === a[1]*b[0] : actual === expected;
 }

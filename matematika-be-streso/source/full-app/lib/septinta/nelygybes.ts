@@ -1,3 +1,4 @@
+import { systemQuestions } from './nelygybes-9-questions';
 import { lesson, lt, task } from './lesson';
 
 export default {
@@ -41,11 +42,20 @@ export default {
     (n) => task(`3x + 2 < x + ${lt(2*n+2)}. Koks didžiausias sveikasis x?`, n-1, "Atimk x ir 2 iš abiejų pusių.", `Lieka 2x < ${lt(2*n)}. Taigi x < ${lt(n)}. Didžiausias sveikasis: ${lt(n)} − 1 = `),
     (n) => task(`3(x − 2) ≥ x + ${lt(2*n-6)}. Koks mažiausias sveikasis x?`, n, "Tris kartus daugink abu dėmenis skliaustuose.", `3x − 6 ≥ x + ${lt(2*n-6)}. Lieka 2x ≥ ${lt(2*n)}. Mažiausias x: ${lt(2*n)} : 2 = `),
   ]),
-  "nelygybes-9": lesson("4.9. Dviejų nelygybių su vienu nežinomuoju sistema", "Kas gali dalyvauti, jei reikia atitikti abi sąlygas?", "Įsivaizduok du filtrus. Skaičius turi praeiti pro abu. Sprendinių aibę sudaro abiejų sprendinių aibių bendroji dalis.", [
-    (n) => task(`Reikia x ≥ ${lt(n)} ir x ≥ ${lt(n+4)}. Kokia mažiausia tinkama reikšmė?`, n+4, "Rinkis griežtesnę apatinę ribą.", `Mažesni skaičiai netenkina antros sąlygos. Pirmas tinkantis – `),
-    (n) => task(`Reikia x > ${lt(n)} ir x ≤ ${lt(2*n)}. Kiek yra sveikųjų sprendinių?`, n, "Kairysis galas neįeina, dešinysis įeina.", `Nuo ${lt(n+1)} iki ${lt(2*n)} imtinai: ${lt(2*n)} − ${lt(n+1)} + 1 = `),
-    (n) => task(`Reikia 2x ≥ ${lt(2*n)} ir x + 3 < ${lt(2*n+5)}. Kiek yra sveikųjų sprendinių?`, n+2, "Kiekvieną nelygybę išspręsk atskirai.", `x ≥ ${lt(n)} ir x < ${lt(2*n+2)}. Nuo ${lt(n)} iki ${lt(2*n+1)} yra ${lt(2*n+1)} − ${lt(n)} + 1 = `),
-  ]),
+  "nelygybes-9": {
+    title: "4.9. Dviejų nelygybių su vienu nežinomuoju sistema",
+    blocks: [
+      "Kaip patikrinti, ar skaičius yra nelygybių sistemos sprendinys?",
+      "Įrašyk skaičių vietoj x į abi nelygybes. Jei abi teisingos, skaičius yra sistemos sprendinys.",
+      "Ar 2 tenkina abi nelygybes x > −1 ir x ≤ 2?",
+      "Taip. Skaičius 2 yra didesnis už −1 ir lygus antrosios nelygybės ribai.",
+      "Kokie visi šios sistemos sprendiniai?",
+      "Skaičių tiesėje pažymėk abiejų nelygybių sprendinius. Spinduliai persidengia nuo −1 iki 2. Taškas −1 nepriklauso bendrajai daliai, o 2 priklauso. Gauname intervalą (−1; 2].",
+      "Išspręsk sistemą x + 1 ≥ 0 ir 2x < 6.",
+      "Atėmę 1 iš pirmosios nelygybės abiejų pusių, gauname x ≥ −1. Antrąją padaliję iš 2, gauname x < 3. Bendrieji sprendiniai sudaro intervalą [−1; 3).",
+    ],
+    questions: systemQuestions,
+  },
   "nelygybes-10": lesson("4.10. Dvigubųjų nelygybių sprendimas", "Kaip vienu užrašu nurodyti dvi ribas?", "Užrašas 2 ≤ x < 5 sako, kad x bent 2 ir kartu mažesnis už 5. Keisdamas nelygybę tą patį veiksmą atlik visose trijose dalyse.", [
     (n) => task(`${lt(n)} ≤ x < ${lt(n+5)}. Koks mažiausias sveikasis x?`, n, "Ženklas ≤ leidžia lygybę.", `Kairysis galas tinka, tad mažiausias x – `),
     (n) => task(`${lt(n+2)} ≤ x + 2 < ${lt(2*n+2)}. Koks didžiausias sveikasis x?`, 2*n-1, "Iš visų trijų dalių atimk 2.", `${lt(n)} ≤ x < ${lt(2*n)}. Paskutinis tinkantis sveikasis: ${lt(2*n)} − 1 = `),

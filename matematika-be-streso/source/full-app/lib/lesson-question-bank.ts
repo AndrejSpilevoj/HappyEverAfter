@@ -13,13 +13,16 @@ export const testSize = 10;
 const simpleInequalityLesson = 'nelygybes-7';
 const simpleInequalityRevision = 'inequality-4.7-v2:';
 
+const systemRevision = 'inequality-4.9-v2:';
+
 function seedRevision(lesson: string) {
+  if (lesson === 'nelygybes-9') return systemRevision + 'seed';
   return lesson === simpleInequalityLesson ? simpleInequalityRevision + 'seed' : 'seed-v1';
 }
 
 function savedRevision(lesson: string) {
   const prefix = lesson === simpleInequalityLesson ? simpleInequalityRevision : '';
-  return prefix + crypto.randomUUID();
+  return (lesson === 'nelygybes-9' ? systemRevision : prefix) + crypto.randomUUID();
 }
 
 function seedTiers(lesson: string, legacy = false) {
@@ -87,6 +90,7 @@ export async function readBank(db: D1Database, lesson: string): Promise<Bank> {
   const rewriteSimpleInequalities = lesson === simpleInequalityLesson &&
     !bank.revision.startsWith(simpleInequalityRevision);
   const reviewed = rewriteSimpleInequalities ||
+    (lesson === 'nelygybes-9' && !bank.revision.startsWith(systemRevision)) ||
     (lesson === 'nelygybes-8' && reviewedInequalityBank(bank.questions)) ||
     (lesson === 'saknis-is-sandaugos' && reviewedProductRootBank(bank.questions));
   if (!reviewed) return bank;
@@ -210,6 +214,9 @@ function simpleInequality(value: string) {
 
 export function checkAnswer(input: string, expected: string, integerOnly = false) {
   const value = normalize(input);
+  if (/^[[(]-?\d+;\s*-?\d+[)\]]$/.test(expected)) {
+    return value.replace(/^x\s*∈\s*/, '').replace(/\s/g, '') === normalize(expected).replace(/\s/g, '');
+  }
   const targetInequality = simpleInequality(normalize(expected));
   if (targetInequality) return simpleInequality(value) === targetInequality;
   const target = rational(normalize(expected));
