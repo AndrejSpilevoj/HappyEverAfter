@@ -5,6 +5,28 @@
   const imageLists = new Map();
   const blocks = [...document.querySelectorAll('[data-lesson-text]')];
 
+  // Lesson images arrive separately and can outlive their original text.
+  function hasContent(node) {
+    if (node.nodeType === Node.TEXT_NODE) return /\S/.test(node.data);
+    if (node.nodeType !== Node.ELEMENT_NODE ||
+        node.matches('[hidden], .lesson-edit-controls, script, style, template')) return false;
+    return node.matches('img, svg, video, audio, iframe, canvas, object, embed, button, input, select, textarea') ||
+      Array.from(node.childNodes).some(hasContent);
+  }
+
+  const sections = new Set(blocks.map(block => block.closest('section')));
+  for (const section of sections) {
+    if (!section || section.hidden || section.id === 'quiz') continue;
+    const refresh = () => {
+      const empty = !Array.from(section.childNodes).some(hasContent);
+      if (section.hidden !== empty) section.hidden = empty;
+    };
+    new MutationObserver(refresh).observe(section, {
+      subtree: true, childList: true, characterData: true, attributeFilter: ['hidden']
+    });
+    refresh();
+  }
+
   const styles = [
     ['strong','bold','Paryškinti'],
     ['em','italic','Kursyvas'],
@@ -99,7 +121,7 @@
 
   function render(block, text, runs, size) {
     renderRuns(block, runs || [[text, 0]]);
-    block.hidden = !text;
+    block.hidden = !text.trim();
     if (size) block.dataset.textSize = size;
     if (block.tagName === 'SUMMARY' && block.hidden) block.parentElement.open = true;
   }
