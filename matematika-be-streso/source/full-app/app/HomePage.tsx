@@ -83,7 +83,7 @@ export default function HomePage() {
       <img className="home-leonardo" src="/leonardo.webp" alt="" />
       <div className="home-copy">
         <h1>Matematikos<br/><em>pamokos</em></h1>
-        <p className="home-grades">6, 7 ir 8 klasėms</p>
+        <p className="home-grades">7 ir 8 klasėms</p>
         <p>Labas! Čia matematiką aiškinu žingsnis po žingsnio. Pasirink temą, kurią nori geriau suprasti. Kartu panagrinėkime pavyzdžius, o tada pabandyk užduotis išspręsti savarankiškai.</p>
         <a className="home-action" href="/pamokos">Pamokos <ArrowRight size={20}/></a>
       </div>

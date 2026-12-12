@@ -2,7 +2,7 @@ import { publicLessonUrl, topics } from './lesson-offers';
 
 export const siteOrigin = 'https://matematikabestreso.lt';
 export const homeTitle = 'Matematika be streso | Matematikos pamokos ir testai';
-export const homeDescription = 'Matematikos pamokos 6, 7 ir 8 klasėms, sprendimo pavyzdžiai žingsnis po žingsnio ir testai temoms pasikartoti.';
+export const homeDescription = 'Matematikos pamokos 7 ir 8 klasėms, sprendimo pavyzdžiai žingsnis po žingsnio ir testai temoms pasikartoti.';
 
 export const lessonPages = new Map(topics.flatMap(topic => topic.lessons.map(lesson => {
   const url = publicLessonUrl(lesson.path);

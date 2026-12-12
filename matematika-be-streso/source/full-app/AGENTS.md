@@ -32,7 +32,7 @@ A Lithuanian mathematics teaching website with public video lessons, paid remote
 
 ## Public pages and content decisions
 
-- The homepage presents lessons for grades 6, 7 and 8, links to the catalogue via “Pamokos”, and offers a rotating free question. Keep the existing menu and subpage names.
+- The homepage presents lessons for grades 7 and 8, links to the catalogue via “Pamokos”, and offers a rotating free question. Keep the existing menu and subpage names.
 - On chapter pages, show the chapter title and lesson list without an introductory paragraph. For chapters with published paid lessons, show the full access-code price list, quantity controls and payment button beside the lesson list. Stack the panels on mobile.
 - Remove homepage video players, playlists and related copy. Preserve lesson content and publication controls.
 - Services live under "Paslaugos". Preserve the current detailed package copy when making unrelated changes.
