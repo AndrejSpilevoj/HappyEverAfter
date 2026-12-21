@@ -5,6 +5,7 @@ import { renderLockedLesson } from './locked-lesson';
 import { activeLessonPaths, lessonByPath, setLessonPublication } from './lesson-publication';
 import { sitemap } from './site-seo';
 import { renderCatalog } from './lesson-catalog';
+import { grade7DraftRoute } from './grade7-drafts';
 import { topics } from './lesson-offers';
 import { lessonCheckout, lessonWebhook, redeemLessonCode, purchasedLessonPaths, teacherTesterCode } from './lesson-payments';
 import {powersLessons, renderPowersLesson} from './laipsniu-pamokos';
@@ -299,6 +300,10 @@ export async function api(req:Request,path:string[]):Promise<Response>{
  if(!['GET','HEAD'].includes(method)){
   if(req.headers.get('origin')!==url.origin || req.headers.get('sec-fetch-site')==='cross-site')fail('Neteisinga užklausos kilmė.',403);
   if(Number(req.headers.get('content-length')||0)>27*1024*1024)fail('Failai per dideli.',413);
+ }
+ if(path[0]==='grade7-drafts'){
+  teacher(await actor(req));
+  return await grade7DraftRoute(db(),req,path);
  }
  if(key==='home-quiz' && method==='GET'){
   const paths = [...await activeLessonPaths(db())].filter(path => lessonByPath.has(path));

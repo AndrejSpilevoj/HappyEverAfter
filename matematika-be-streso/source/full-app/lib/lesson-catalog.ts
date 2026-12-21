@@ -1,5 +1,6 @@
 import { publicLessonUrl, topics } from './lesson-offers';
 import { siteOrigin } from './site-seo';
+import { grade7DraftSlug } from './grade7-drafts';
 
 const escape = (value: string) => value.replace(/[&<>"']/g, character =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!);
@@ -52,14 +53,16 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
     const lessonTitle = escape(lesson.title);
     if (teacher) {
       const published = active.has(lesson.path);
+      const draft = !published && grade7DraftSlug(lesson.path);
       const titleId = `lesson-title-${index + 1}`;
       return `<li><strong class="lesson-title" id="${titleId}">${lessonTitle}</strong>
         <div class="lesson-actions">
           <span class="lesson-status" data-publication-status>${published ? 'Paskelbta' : 'Nepaskelbta'}</span>
-          <a class="action secondary" href="${path}" aria-describedby="${titleId}">Peržiūrėti pamoką</a>
+          <a class="action secondary" href="${draft ? '/api/grade7-drafts/' + draft + '/editor' : path}" aria-describedby="${titleId}">${draft ? 'Redaguoti juodraštį' : 'Peržiūrėti pamoką'}</a>
           <a class="action secondary" href="${path}#uzduociu-bankas" aria-describedby="${titleId}">Testo užduotys</a>
-          <button class="action publication-action" type="button" data-publication-path="${escape(lesson.path)}"
-            aria-describedby="${titleId}" aria-pressed="${published}">${published ? 'Paslėpti' : 'Paskelbti'}</button>
+          ${draft ? `<a class="action secondary" href="${path}" aria-describedby="${titleId}">Ankstesnė versija</a>`
+            : `<button class="action publication-action" type="button" data-publication-path="${escape(lesson.path)}"
+            aria-describedby="${titleId}" aria-pressed="${published}">${published ? 'Paslėpti' : 'Paskelbti'}</button>`}
         </div></li>`;
     }
     const action = lesson.free || purchased.has(lesson.path)
