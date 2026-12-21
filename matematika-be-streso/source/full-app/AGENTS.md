@@ -113,5 +113,6 @@ Paths are relative to the app directory:
 ## Private Grade 7 drafts
 
 - The teacher can work on textbook transcriptions and separate practice examples in a private editor for eligible unpublished lessons. Keep the five original public lessons excluded even if later hidden. Recheck publication for every read and write.
+- Use the regular lesson editor for drafts. Keep the order of drawing IDs in grade7-layout.json stable because uploaded replacements, deletions and widths use one-based slot numbers. Hand-drawn SVGs in lib/grade7-art can carry through to an explicitly approved rewrite. Keep scans confined to the teacher’s reference view and keep older releases unchanged.
 - Preserve the original teaching text for comparison within each draft. Keep imports separate from lesson overrides, publication state, existing purchases and question banks. A draft can never be served to a pupil by the lesson route. Replace the old catalogue publication button for these drafts with a previous-version link.
 - Do not commit the teacher’s HTML package, book pages, transcriptions, private exports or database files. Test with synthetic data or in isolated in-memory storage.
