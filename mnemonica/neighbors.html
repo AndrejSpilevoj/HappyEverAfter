@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>Neighbors · Mnemonica</title>
+  <link rel="stylesheet" href="neighbors.css">
+</head>
+<body>
+  <main>
+    <header>
+      <a href="mnemonica.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>Back</a>
+      <h1>Neighbors</h1>
+      <button id="options" type="button" aria-label="Voice settings" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9h4l5-5v16l-5-5H2zM15 8q4 4 0 8M18 5q7 7 0 14"/></svg>
+      </button>
+    </header>
+
+    <section id="setup">
+      <div class="intro">
+        <div id="fan" aria-hidden="true"></div>
+        <h2>Recall both neighbors</h2>
+        <p>Listen to the card. After 10 seconds, the next card appears above it and the previous one below.</p>
+      </div>
+      <fieldset>
+        <legend>Say the stack number</legend>
+        <label><input id="before" type="checkbox">At the start, before the card name</label>
+        <label><input id="after" type="checkbox" checked>When I tap the center card</label>
+      </fieldset>
+      <button id="start" type="button" disabled>Loading cards…</button>
+      <p id="notice" role="status"></p>
+    </section>
+
+    <section id="table" aria-label="Recall the neighboring cards" hidden>
+      <div id="above" class="neighbor" aria-hidden="true"><div class="art"></div><span>Next</span></div>
+      <button id="center" type="button" aria-describedby="hint"></button>
+      <div id="below" class="neighbor" aria-hidden="true"><div class="art"></div><span>Previous</span></div>
+      <div id="feedback" aria-hidden="true"></div>
+    </section>
+    <footer hidden>
+      <div class="track" aria-hidden="true"><div id="progress"></div></div>
+      <p id="hint">Tap the center card to continue</p>
+    </footer>
+    <div id="message" role="status" aria-atomic="true"></div>
+  </main>
+  <script src="card-art.js"></script>
+  <script src="neighbors.js"></script>
+</body>
+</html>
