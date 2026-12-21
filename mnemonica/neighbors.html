@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f172a">
   <title>Neighbors · Mnemonica</title>
-  <link rel="stylesheet" href="neighbors.css">
+  <link rel="stylesheet" href="neighbors.css?v=2">
 </head>
 <body>
   <main>
@@ -21,7 +21,14 @@
       <div class="intro">
         <div id="fan" aria-hidden="true"></div>
         <h2>Recall both neighbors</h2>
-        <p>Listen to the card. After 10 seconds, the next card appears above it and the previous one below.</p>
+        <p>Both cards fade in after 10 seconds. Look left for the previous card and right for the next one.</p>
+      </div>
+      <div id="voices">
+        <label for="voice">Voice</label>
+        <div class="voice-row">
+          <select id="voice"><option value="">Device voice</option></select>
+          <button type="button" id="preview" aria-label="Preview voice"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2q0-1 1-.5l10 6q.8.5 0 1l-10 6Q3 15 3 14Z"/></svg>Preview</button>
+        </div>
       </div>
       <fieldset>
         <legend>Say the stack number</legend>
@@ -33,9 +40,9 @@
     </section>
 
     <section id="table" aria-label="Recall the neighboring cards" hidden>
-      <div id="above" class="neighbor" aria-hidden="true"><div class="art"></div><span>Next</span></div>
+      <div id="previous" class="neighbor" aria-hidden="true"><div class="art"></div></div>
       <button id="center" type="button" aria-describedby="hint"></button>
-      <div id="below" class="neighbor" aria-hidden="true"><div class="art"></div><span>Previous</span></div>
+      <div id="next" class="neighbor" aria-hidden="true"><div class="art"></div></div>
       <div id="feedback" aria-hidden="true"></div>
     </section>
     <footer hidden>
@@ -45,6 +52,6 @@
     <div id="message" role="status" aria-atomic="true"></div>
   </main>
   <script src="card-art.js"></script>
-  <script src="neighbors.js"></script>
+  <script src="neighbors.js?v=2"></script>
 </body>
 </html>

@@ -4,7 +4,8 @@
   const setup = byId('setup'), start = byId('start'), options = byId('options');
   const before = byId('before'), after = byId('after');
   const table = byId('table'), center = byId('center'), feedback = byId('feedback');
-  const above = byId('above'), below = byId('below'), progress = byId('progress');
+  const previousCard = byId('previous'), next = byId('next'), progress = byId('progress');
+  const voice = byId('voice'), preview = byId('preview');
   const footer = document.querySelector('footer');
   const key = 'mnemonica.neighbors.voice.v1';
   const delay = 10000;
@@ -14,6 +15,7 @@
   const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty'];
   const ranks = { A: 'Ace', J: 'Jack', Q: 'Queen', K: 'King' };
   const suits = { C: 'clubs', D: 'diamonds', H: 'hearts', S: 'spades' };
+  let voices = [], preferred = '';
   let deck, bag = [], index = -1;
   let timeout, animation, deadline, remaining = delay;
   let advancing = false, speechId = 0, speechTimeout;
@@ -56,13 +58,43 @@
 
   try {
     const preferences = JSON.parse(localStorage.getItem(key));
+    if (typeof preferences?.voice === 'string') preferred = preferences.voice;
     if (typeof preferences?.before === 'boolean') before.checked = preferences.before;
     if (typeof preferences?.after === 'boolean') after.checked = preferences.after;
   } catch { /* The game also works without storage. */ }
-  for (const box of [before, after]) {
-    box.addEventListener('change', () => {
+  // Safari can supply the installed voices asynchronously. Avoid character and effects voices.
+  function refreshVoices() {
+    if (!synth?.getVoices) return;
+    const novelty = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Eddy|Flo|Fred|Good News|Grandma|Grandpa|Jester|Junior|Kathy|Organ|Ralph|Reed|Rocko|Sandy|Shelley|Superstar|Trinoids|Whisper|Wobble|Zarvox)\b/i;
+    const priority = ['daniel', 'serena', 'ava', 'karen', 'moira', 'samantha', 'nicky', 'aaron', 'alex'];
+    function score(v) {
+      const quality = /premium|natural|neural/i.test(v.name) ? 2 : /enhanced/i.test(v.name) ? 1 : 0;
+      const rank = priority.findIndex(name => v.name.toLowerCase().startsWith(name));
+      return quality * 100 + (rank < 0 ? 0 : priority.length - rank);
+    }
+    voices = synth.getVoices()
+      .filter(v => /^en([-_]|$)/i.test(v.lang) && !novelty.test(v.name))
+      .sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name));
+    const choices = voices.map(v => {
+      const region = v.lang.split(/[-_]/)[1];
+      return new Option(v.name + (region ? ' · ' + region : ''), v.voiceURI);
+    });
+    voice.replaceChildren(...choices, new Option('Device voice', 'default'));
+    const match = preferred === 'default' || voices.some(v => v.voiceURI === preferred);
+    voice.value = match ? preferred : (voices[0]?.voiceURI || 'default');
+    voice.disabled = !voices.length;
+  }
+  refreshVoices();
+  synth?.addEventListener?.('voiceschanged', refreshVoices);
+  byId('voices').hidden = !synth;
+  for (const control of [before, after, voice]) {
+    control.addEventListener('change', () => {
+      if (control === voice) {
+        stopSpeech();
+        preferred = voice.value;
+      }
       try {
-        localStorage.setItem(key, JSON.stringify({ before: before.checked, after: after.checked }));
+        localStorage.setItem(key, JSON.stringify({ before: before.checked, after: after.checked, voice: preferred }));
       } catch { /* Retain the current choices in memory. */ }
     });
   }
@@ -83,7 +115,7 @@
       if (failed) {
         if (synth && (synth.speaking || synth.pending)) synth.cancel();
         byId('notice').textContent = 'Voice unavailable. Check your English voice and audio settings.';
-        if (before.checked) feedback.textContent = index + 1;
+        if (!table.hidden && before.checked) feedback.textContent = index + 1;
       }
       // A silent or unavailable voice must never trap the player on a card.
       if (done) speechTimeout = setTimeout(done, failed ? 850 : 180);
@@ -91,14 +123,23 @@
     if (!synth || !window.SpeechSynthesisUtterance) return finish(true);
     try {
       const phrase = new SpeechSynthesisUtterance(words);
-      phrase.lang = 'en-US';
-      phrase.rate = 0.94;
+      const chosen = voices.find(v => v.voiceURI === voice.value);
+      if (chosen) phrase.voice = chosen;
+      phrase.lang = chosen?.lang.replace('_', '-') || 'en-GB';
+      phrase.rate = 1;
       phrase.onend = () => finish(false);
       phrase.onerror = () => finish(true);
       speechTimeout = setTimeout(() => finish(true), 5000);
       synth.speak(phrase);
     } catch { finish(true); }
   }
+
+  preview.addEventListener('click', () => {
+    stopSpeech();
+    if (!voices.length) refreshVoices();
+    if (deck) byId('notice').textContent = '';
+    speak((before.checked ? 'Seven. ' : '') + 'Ace of spades.' + (after.checked ? ' Seven.' : ''));
+  });
 
   // Draw each card once per shuffled deck, including the two ends of the stack.
   function draw() {
@@ -115,13 +156,13 @@
   }
 
   function reveal() {
-    // Face-up stack order: the next card goes above, the previous below.
-    const next = deck[(index + 1) % deck.length];
+    // Read a face-up fan from the bottom left to the top right.
+    const following = deck[(index + 1) % deck.length];
     const previous = deck[(index + deck.length - 1) % deck.length];
-    above.querySelector('.art').innerHTML = cardSVG(next);
-    below.querySelector('.art').innerHTML = cardSVG(previous);
+    previousCard.querySelector('.art').innerHTML = cardSVG(previous);
+    next.querySelector('.art').innerHTML = cardSVG(following);
     table.classList.add('revealed');
-    byId('message').textContent = 'Next, ' + cardName(next) + '. Previous, ' + cardName(previous) + '.';
+    byId('message').textContent = 'Previous on the left, ' + cardName(previous) + '. Next on the right, ' + cardName(following) + '.';
   }
 
   function stopClock() {
@@ -185,7 +226,7 @@
   }
 
   function pause() {
-    if (table.hidden) return;
+    if (table.hidden) { stopSpeech(); return; }
     remaining = Math.max(0, deadline - performance.now());
     stopClock();
     stopSpeech();
@@ -195,10 +236,12 @@
 
   options.addEventListener('click', () => {
     pause();
-    before.focus({ preventScroll: true });
+    (voice.disabled || !synth ? before : voice).focus({ preventScroll: true });
   });
   start.addEventListener('click', () => {
     if (!deck) return loadDeck();
+    stopSpeech();
+    if (!voices.length) refreshVoices();
     showSetup(false);
     if (index === -1 || advancing) nextCard();
     else play();
