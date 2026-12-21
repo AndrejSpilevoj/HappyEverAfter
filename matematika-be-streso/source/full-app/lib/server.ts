@@ -5,7 +5,7 @@ import { renderLockedLesson } from './locked-lesson';
 import { activeLessonPaths, lessonByPath, setLessonPublication } from './lesson-publication';
 import { sitemap } from './site-seo';
 import { renderCatalog } from './lesson-catalog';
-import { grade7DraftRoute } from './grade7-drafts';
+import { grade7DraftRoute, grade7DraftSlug, lessonEdition, publishEdition } from './grade7-drafts';
 import { topics } from './lesson-offers';
 import { lessonCheckout, lessonWebhook, redeemLessonCode, purchasedLessonPaths, teacherTesterCode } from './lesson-payments';
 import {powersLessons, renderPowersLesson} from './laipsniu-pamokos';
@@ -174,6 +174,19 @@ function editableLessonPath(lesson: string) {
   .map(prefix => prefix + lesson).find(candidate => lessonByPath.has(candidate));
 }
 
+// Keep teacher drafts in their own namespace. The canonical slug is still
+// used for access, topic links, payments and the question bank.
+async function editableContent(req: Request, key: string) {
+ const inline = key?.startsWith('inline7-');
+ const slug = inline ? key.slice('inline7-'.length) : key;
+ const path = editableLessonPath(slug);
+ if(!path || !Object.hasOwn(lessonTextBlocks,slug))fail('Pamoka nerasta.',404);
+ if(!inline)return {path,count:lessonTextBlocks[slug]};
+ const edition = await lessonEdition(db(),path,(await actor(req))?.role==='teacher');
+ if(!edition)fail('Pamoka nerasta.',404);
+ return {path,count:edition.sections.length*2};
+}
+
 type LessonTextRun = [string, number];
 
 function validTextRuns(value: unknown, text: string): value is LessonTextRun[] {
@@ -336,10 +349,17 @@ export async function api(req:Request,path:string[]):Promise<Response>{
  }
  if(key==='lesson-publication' && method==='PUT'){
   teacher(await actor(req));
-  const data = await req.json().catch(() => null) as {path?: unknown; active?: unknown} | null;
+  const data = await req.json().catch(() => null) as {path?: unknown; active?: unknown; edition?: unknown} | null;
   if(typeof data?.path!=='string' || !lessonByPath.has(data.path) || typeof data.active!=='boolean')fail('Neteisinga pamoka arba būsena.');
   const {path: lessonPath, active} = data;
-  await setLessonPublication(db(), lessonPath, active);
+  const inline = active && grade7DraftSlug(lessonPath) ? await lessonEdition(db(),lessonPath,true) : undefined;
+  if(inline?.private){
+   if(data.edition!=='inline7-'+inline.slug)fail('Pamoką skelbkite iš redaguoto juodraščio.',409);
+   const problem = await publishEdition(db(),lessonPath,inline);
+   if(problem)fail(problem,409);
+  } else {
+   await setLessonPublication(db(), lessonPath, active);
+  }
   return json({active});
  }
  if(key==='lesson-publication/booking' && method==='GET'){
@@ -456,8 +476,7 @@ export async function api(req:Request,path:string[]):Promise<Response>{
  }
  if(path[0]==='lesson-images'){
   const [,lesson,block,id]=path;
-  const lessonPath = editableLessonPath(lesson);
-  if(!lessonPath || !Object.hasOwn(lessonTextBlocks,lesson))fail('Pamoka nerasta.',404);
+  const {path:lessonPath,count} = await editableContent(req,lesson);
   if(method==='GET'){
    const status = await lessonAccessStatus(req,lessonPath);
    if(status!==200)fail('Pamoka nepasiekiama.',status);
@@ -505,7 +524,7 @@ export async function api(req:Request,path:string[]):Promise<Response>{
     }});
    }
   }
-  if(!/^[1-9][0-9]*$/.test(block) || Number(block)>lessonTextBlocks[lesson])fail('Teksto blokas nerastas.',404);
+  if(!/^[1-9][0-9]*$/.test(block) || Number(block)>count)fail('Teksto blokas nerastas.',404);
   if(method==='POST' && path.length===3){
    const {image,mime,alt,width} = await readLessonImage(req);
    const id = uid();
@@ -554,15 +573,13 @@ export async function api(req:Request,path:string[]):Promise<Response>{
  }
  if(path[0]==='lesson-text' && (method==='GET'||method==='PUT'||method==='DELETE')){
   const [,lesson,block]=path;
-  const count=lessonTextBlocks[lesson];
-  if(!Object.hasOwn(lessonTextBlocks,lesson))fail('Pamoka nerasta.',404);
+  const {path:lessonPath,count} = await editableContent(req,lesson);
   const setting='lesson_text:'+lesson;
   const formatSetting='lesson_format:'+lesson;
   const sizeSetting='lesson_size:'+lesson;
   const videoSetting='lesson_video:'+lesson;
   if(method==='GET' && path.length===2){
-   const lessonPath = editableLessonPath(lesson);
-   const status = lessonPath ? await lessonAccessStatus(req, lessonPath) : 404;
+   const status = await lessonAccessStatus(req, lessonPath);
    if(status!==200)fail('Pamoka nepasiekiama.',status);
    const {results}=await db().prepare("SELECT key,value FROM app_settings WHERE key LIKE ? OR key LIKE ? OR key LIKE ? OR key=?")
     .bind(setting+':%',formatSetting+':%',sizeSetting+':%',videoSetting).all<{key:string;value:string}>();
@@ -632,7 +649,9 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   if(status!==200)fail('Pamoka nerasta.',status);
   const slug=path[1];
   if(!Object.hasOwn(powersLessons,slug))fail('Pamoka nerasta.',404);
-  return new Response(renderPowersLesson(slug as keyof typeof powersLessons),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'}});
+  const edition = grade7DraftSlug('/api/'+key)
+   ? await lessonEdition(db(),'/api/'+key,(await actor(req))?.role==='teacher') : undefined;
+  return new Response(renderPowersLesson(slug as keyof typeof powersLessons,edition),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'}});
  }
  if(path[0]==='aibiu-pamoka' && method==='GET' && path.length===2){
   const status = await lessonAccessStatus(req, '/api/'+key);

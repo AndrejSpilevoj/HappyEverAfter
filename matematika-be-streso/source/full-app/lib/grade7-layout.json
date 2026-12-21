@@ -1,0 +1,377 @@
+{
+  "2.1": {"lines": 18, "page": null, "sections": [
+    ["Kaip apskaičiuoti kvadrato plotą?", 0],
+    ["Ką reiškia pakelti skaičių kvadratu?", 3],
+    ["Kaip apskaičiuoti kubo tūrį?", 7],
+    ["Ką reiškia pakelti skaičių kubu?", 10],
+    ["Kuria tvarka atlikti veiksmus su laipsniais?", 15]
+  ]},
+  "2.2": {"lines": 21, "page": null, "sections": [
+    ["Kaip trumpiau užrašyti vienodų skaičių sandaugą?", 0],
+    ["Ką rodo laipsnio pagrindas ir rodiklis?", 3],
+    ["Kaip užrašyti laipsnį sandauga?", 6],
+    ["Kaip kelti laipsniu sveikuosius skaičius ir trupmenas?", 14],
+    ["Nuo ko priklauso laipsnio ženklas?", 17]
+  ]},
+  "2.3": {"lines": 19, "page": null, "sections": [
+    ["Kiek dauginamųjų bus sandaugoje?", 0],
+    ["Kodėl daugindami sudedame rodiklius?", 4],
+    ["Kiek dauginamųjų lieka suprastinus trupmeną?", 8],
+    ["Kodėl dalydami atimame rodiklius?", 12],
+    ["Kaip laipsnį užrašyti sandauga arba dalmeniu?", 17]
+  ]},
+  "2.4": {"lines": 19, "page": null, "sections": [
+    ["Kaip sugrupuoti dauginamuosius poromis?", 0],
+    ["Kada galime sudauginti laipsnių pagrindus?", 4],
+    ["Kaip dalmenį užrašyti vienodų trupmenų sandauga?", 8],
+    ["Kada galime padalyti laipsnių pagrindus?", 12],
+    ["Kaip pakelti laipsniu sandaugą arba dalmenį?", 17]
+  ]},
+  "2.5": {"lines": 15, "page": null, "sections": [
+    ["Kas nutinka laipsnį keliant laipsniu?", 0],
+    ["Kodėl rodiklius sudauginame?", 4],
+    ["Kaip taikyti taisyklę skaičiams ir raidiniams reiškiniams?", 7],
+    ["Kaip pakeisti laipsnio pagrindą?", 11],
+    ["Kaip rodiklį išskaidyti dauginamaisiais?", 13]
+  ]},
+  "2.6": {"lines": 23, "page": null, "sections": [
+    ["Kaip gauname nulinį rodiklį?", 0],
+    ["Kada nulinis laipsnis lygus vienetui?", 3],
+    ["Kada dalijant gaunamas neigiamas rodiklis?", 8],
+    ["Kaip neigiamą rodiklį pakeisti teigiamu?", 11],
+    ["Kodėl keliant neigiamuoju laipsniu trupmeną apverčiame?", 15],
+    ["Kaip trupmeną užrašyti laipsniu su neigiamu rodikliu?", 21]
+  ]},
+  "2.7": {"lines": 20, "page": null, "sections": [
+    ["Kaip dauginti laipsnius, kai rodikliai skirtingų ženklų?", 0],
+    ["Kokios taisyklės tinka sveikiesiems rodikliams?", 3],
+    ["Kaip patikrinti taisykles pasitelkus trupmenas?", 6],
+    ["Kaip atlikti veiksmus su neigiamais rodikliais?", 12],
+    ["Kaip supaprastinti reiškinius su laipsniais?", 18]
+  ]},
+  "2.8": {"lines": 16, "page": null, "sections": [
+    ["Kur pasitaiko labai didelių ir labai mažų skaičių?", 0],
+    ["Kaip skaičių užrašyti naudojant dešimties laipsnį?", 4],
+    ["Kaip nustatyti skaičiaus eilę?", 8],
+    ["Kaip mokslininkai nusako Žemės amžių?", 14]
+  ]},
+  "3.1": {"lines": 24, "page": null, "sections": [
+    ["Kiek procentų pabrango dviratis?", 0],
+    ["Kaip apskaičiuoti padidėjimą procentais?", 10],
+    ["Kiek procentų atpigo paspirtukas?", 12],
+    ["Kaip apskaičiuoti sumažėjimą procentais?", 22]
+  ]},
+  "3.2": {"lines": 22, "page": null, "sections": [
+    ["Kiek kainuoja pabrangęs dviratis?", 0],
+    ["Iš ko dauginti pradinę kainą, kai ji kyla?", 7],
+    ["Kiek kainuoja atpigęs paspirtukas?", 11],
+    ["Iš ko dauginti pradinę kainą, kai ji mažėja?", 18]
+  ]},
+  "3.3": {"lines": 10, "page": null, "sections": [
+    ["Už ką mokamos palūkanos?", 0],
+    ["Kas yra palūkanų norma ir paprastosios palūkanos?", 1],
+    ["Kiek pinigų turės grąžinti Goda?", 3],
+    ["Kaip apskaičiuoti palūkanas ir grąžintiną sumą?", 6]
+  ]},
+  "3.4": {"lines": 15, "page": null, "sections": [
+    ["Nuo kokios sumos skaičiuojamos sudėtinės palūkanos?", 0],
+    ["Kaip kasmet auga Mato indėlis?", 2],
+    ["Kaip apskaičiuoti indėlio vertę po kelerių metų?", 7]
+  ]},
+  "3.5": {"lines": 21, "page": null, "sections": [
+    ["Kaip keičiasi dviračio kaina po kiekvieno pabrangimo?", 0],
+    ["Kaip kelis pabrangimus užrašyti viena formule?", 4],
+    ["Kaip keičiasi paspirtuko kaina po kiekvienos nuolaidos?", 7],
+    ["Kaip apskaičiuoti kainą po kelių vienodų nuolaidų?", 11],
+    ["Kodėl nuolaidų formulėje atsiranda laipsnis?", 14]
+  ]},
+  "4.1": {"lines": 22, "page": null, "sections": [
+    ["Kuris skaičius didesnis?", 0],
+    ["Ką reiškia ženklai ≥ ir ≤?", 3],
+    ["Kuo skiriasi griežtoji ir negriežtoji nelygybės?", 10],
+    ["Kaip užrašyti dvigubąją nelygybę?", 13],
+    ["Kaip palyginti skaičius pagal jų skirtumą?", 15]
+  ]},
+  "4.2": {"lines": 20, "page": [1103, 1213], "sections": [
+    ["Kaip pažymėti intervalą be jo galų?", 0, [2.36, 2.97, 95.19, 20.28, "Tarp −2 ir 5 pažymėtas intervalas. Abu galai tuščiaviduriai, nes intervalui nepriklauso.", 68]],
+    ["Kada į intervalą įtraukiame abu galus?", 7, [2.36, 26.79, 95.19, 20.2, "Intervalo [−2; 5] galai pažymėti pilnaviduriais taškais.", 68]],
+    ["Ar skaičius priklauso intervalui?", 12],
+    ["Kaip užrašyti visą skaičių tiesę?", 14, [2.36, 50.37, 95.19, 15.91, "Intervalas nuo minus begalybės iki plius begalybės apima visą skaičių tiesę.", 68]],
+    ["Kaip pažymėti intervalą, kuris tęsiasi į dešinę?", 19, [2.36, 74.2, 95.19, 20.53, "Pažymėti skaičius −3 ir visi už jį didesni skaičiai.", 68]]
+  ]},
+  "4.3": {"lines": 25, "page": null, "sections": [
+    ["Kas pasikeičia sukeitus nelygybės puses?", 0],
+    ["Ką galime išvesti iš dviejų nelygybių?", 6],
+    ["Kas nutinka pridėjus arba atėmus tą patį skaičių?", 13],
+    ["Kodėl nelygybės ženklas nesikeičia?", 20]
+  ]},
+  "4.4": {"lines": 24, "page": null, "sections": [
+    ["Kaip dauginame ir dalijame iš teigiamojo skaičiaus?", 0],
+    ["Kodėl nelygybės ženklas lieka toks pat?", 8],
+    ["Kas pasikeičia dauginant ir dalijant iš neigiamojo skaičiaus?", 13],
+    ["Kada reikia apversti nelygybės ženklą?", 21]
+  ]},
+  "4.5": {"lines": 21, "page": [1103, 347], "sections": [
+    ["Kurios nežinomojo reikšmės tinka?", 0],
+    ["Kaip patikrinti, ar skaičius yra sprendinys?", 10],
+    ["Kaip pažymėti visus sprendinius tiesėje?", 16, [2.36, 10.37, 95.19, 70.89, "Skaičius −2 ir visi už jį mažesni skaičiai sudaro intervalą (−∞; −2].", 68]],
+    ["Kas yra sprendinių aibė?", 19]
+  ]},
+  "4.6": {"lines": 22, "page": [1103, 924], "sections": [
+    ["Ką reiškia išspręsti nelygybę?", 0],
+    ["Kaip panaikinti atimamąjį?", 2, [2.36, 3.9, 95.19, 26.62, "Sprendiniai yra visi skaičiai, didesni už −5. Taškas −5 neįtrauktas.", 68]],
+    ["Kaip panaikinti trupmenos vardiklį?", 9, [2.36, 35.17, 95.19, 26.52, "Sprendiniai yra skaičius −6 ir visi už jį mažesni skaičiai.", 68]],
+    ["Kaip dalyti iš neigiamojo skaičiaus?", 16, [2.36, 66.13, 95.19, 26.95, "Sprendiniai yra skaičius 1,5 ir visi už jį didesni skaičiai.", 68]]
+  ]},
+  "4.11": {"lines": 25, "page": null, "sections": [
+    ["Kaip pirkinio kainą užrašyti nelygybe?", 0],
+    ["Kiek galėjo kainuoti pieštukas?", 5],
+    ["Kaip greičio sąlygas užrašyti dviem nelygybėmis?", 11],
+    ["Koks greitis tenkina abi sąlygas?", 17]
+  ]},
+  "5.2": {"lines": 22, "page": [998, 824], "sections": [
+    ["Kiek laiko truks kelionė?", 0, [1.5, 74.03, 96.79, 24.88, "Greičiams 1, 2, 3, 4, 6 ir 12 km/h atitinkamai tenka 12, 6, 4, 3, 2 ir 1 valanda.", 68]],
+    ["Kaip keičiasi kelionės laikas didėjant greičiui?", 8, [0.9, 0.0, 97.39, 74.15, "Greičiui didėjant laikas trumpėja. Kiekviename kreivės taške greičio ir laiko sandauga lygi 12.", 60]],
+    ["Kaip sudaryti proporciją?", 13],
+    ["Kodėl reikšmių sandauga nekinta?", 17]
+  ]},
+  "5.3": {"lines": 9, "page": [998, 974], "sections": [
+    ["Kaip lentelės duomenis perkelti į grafiką?", 0],
+    ["Kaip iš grafiko nustatyti kelionės laiką?", 5, [0, 0, 100, 100, "Kreivės taškas (2,4; 5) rodo, kad einant 2,4 km/h greičiu kelionė trunka 5 valandas.", 60]]
+  ]},
+  "5.4": {"lines": 15, "page": [998, 557], "sections": [
+    ["Per kiek dienų darbą atliktų trys darbininkai?", 0],
+    ["Kaip apskaičiuoti laiką pagal vieno darbininko spartą?", 1],
+    ["Kaip darbo laiką rasti iš proporcijos?", 4],
+    ["Kaip pritaikyti pastovios sandaugos savybę?", 8, [0, 0, 100, 100, "Kairėje keturios eilės po šešis langelius, dešinėje trys eilės po aštuonis. Abiem atvejais iš viso yra 24 langeliai.", 65]]
+  ]},
+  "6.1": {"lines": 15, "page": [998, 633], "sections": [
+    ["Kaip pažymėti, ar taškas priklauso tiesei?", 0, [1.2, 2.69, 82.87, 31.6, "Taškas A yra tiesėje a, o taškas B yra virš jos.", 57]],
+    ["Kiek tiesių galima nubrėžti per du taškus?", 7],
+    ["Kaip išmatuoti atstumą tarp taškų?", 10],
+    ["Kur yra atkarpos vidurio taškas?", 13, [0.9, 44.08, 98.1, 54.19, "Taškas C padalija 1,6 cm ilgio atkarpą AB į dvi lygias dalis po 0,8 cm.", 66]]
+  ]},
+  "6.2": {"lines": 12, "page": [998, 557], "sections": [
+    ["Kokie kampai susidaro susikirtus tiesėms?", 0, [0.8, 1.44, 48.2, 96.77, "Tiesės a ir b kertasi taške O. Kryžminiai kampai 1 ir 3 yra lygūs, kaip ir kampai 2 ir 4.", 38]],
+    ["Kada tiesės yra statmenos?", 5],
+    ["Kaip nubrėžti statmenį kampainiu?", 8],
+    ["Kaip rasti atstumą nuo taško iki tiesės?", 10, [50.8, 0.0, 48.1, 91.38, "Iš taško A į tiesę a nubrėžtas statmuo AB. Tiesės a ir b taške B sudaro statųjį kampą.", 38]]
+  ]},
+  "6.3": {"lines": 11, "page": [998, 541], "sections": [
+    ["Kokias tieses vadiname lygiagrečiomis?", 0],
+    ["Kaip braižyti lygiagrečiąsias tieses?", 3],
+    ["Kiek lygiagrečiųjų tiesių galima nubrėžti per duotą tašką?", 5],
+    ["Kada dvi atkarpos yra lygiagrečios?", 8, [1.0, 9.06, 48.1, 87.8, "Atkarpos AB ir CD yra lygiagrečiose tiesėse a ir b.", 40]],
+    ["Kaip išmatuoti atstumą tarp lygiagrečiųjų tiesių?", 10, [51.0, 1.29, 47.9, 95.93, "Tiesė c statmena tiesėms a ir b. Atkarpos AB ilgis yra atstumas tarp šių tiesių.", 40]]
+  ]},
+  "6.4": {"lines": 20, "page": [998, 1352], "sections": [
+    ["Kas yra kirstinė?", 0],
+    ["Kaip atpažinti kampų poras?", 2, [1.2, 0.0, 97.6, 58.06, "Kirstinė c kerta tieses a ir b. Iš aštuonių kampų išskirti vidaus priešiniai kampai 2 ir 8.", 62]],
+    ["Kodėl lygūs vidaus priešiniai kampai rodo tiesių lygiagretumą?", 10, [0.9, 59.17, 98.2, 40.38, "Kirstinės AB vidurio taškas O ir statmuo CC₁ sudaro du lygius trikampius OCA ir OC₁B.", 66]],
+    ["Ką parodo vidaus vienašalių kampų suma?", 18],
+    ["Ką parodo lygūs atitinkamieji kampai?", 19]
+  ]},
+  "6.5": {"lines": 21, "page": [998, 1887], "sections": [
+    ["Kurie priešiniai kampai yra lygūs?", 0, [1.2, 0.0, 97.6, 41.6, "Kirstinė c kerta lygiagrečiąsias tieses a ir b. Išskirti lygūs vidaus priešiniai kampai 2 ir 8.", 62]],
+    ["Kaip įrodyti priešinių kampų lygybę?", 2, [1.0, 42.4, 98.0, 27.5, "Kirstinė AB su lygiagrečiosiomis tiesėmis a ir b sudaro lygius priešinius kampus 1 ir 2.", 65]],
+    ["Kokia yra vidaus vienašalių kampų suma?", 7, [0.6, 71.17, 48.1, 28.14, "Kampai 1 ir 3 lygūs, o kampai 1 ir 2 gretutiniai. Kampų 2 ir 3 suma lygi 180°.", 40]],
+    ["Kodėl atitinkamieji kampai yra lygūs?", 14, [51.2, 71.17, 47.9, 28.14, "Kampai 1 ir 2 yra priešiniai, o 2 ir 3 kryžminiai. Todėl atitinkamieji kampai 1 ir 3 yra lygūs.", 40]]
+  ]},
+  "7.1": {"lines": 15, "page": [1091, 1544], "sections": [
+    ["Kuo skiriasi trikampiai?", 0, [10.25, 13.54, 50.76, 8.55, "Trikampiai ABC, DEF ir GHI su pažymėtomis lygiomis kraštinėmis ir stačiuoju kampu.", 78]],
+    ["Kaip skirstome trikampius pagal kampų dydžius?", 1],
+    ["Kaip skirstome trikampius pagal kraštinių ilgius?", 8]
+  ]},
+  "7.2": {"lines": 8, "page": [1091, 1544], "sections": [
+    ["Kaip nubrėžti trikampio aukštines?", 0, [10.08, 16.51, 55.8, 8.67, "Smailiojo trikampio ABC, stačiojo DEF ir bukojo MNK aukštinės pažymėtos raudonai.", 85]],
+    ["Kur yra trikampio aukštinės?", 1],
+    ["Kaip žymime aukštinių ilgius?", 6, [9.92, 47.62, 38.66, 8.19, "Pirmajame brėžinyje pažymėtas aukštinės ilgis h, antrajame – visų trijų aukštinių ilgiai.", 65]]
+  ]},
+  "7.3": {"lines": 11, "page": [1091, 1544], "sections": [
+    ["Kaip nubrėžti trikampio pusiaukraštinę?", 0, [73.11, 11.52, 16.81, 9.86, "Atkarpa BB₁ jungia viršūnę B su kraštinės AC vidurio tašku B₁.", 33]],
+    ["Kiek pusiaukraštinių turi trikampis?", 2, [73.11, 26.48, 16.81, 9.74, "Trikampio ABC pusiaukraštinės AA₁, BB₁ ir CC₁.", 33]],
+    ["Kada aukštinė yra ir pusiaukraštinė?", 4, [71.93, 36.22, 17.98, 7.13, "Lygiašonio trikampio ABC aukštinė BB₁, nubrėžta į pagrindą AC.", 36]],
+    ["Kaip įrodyti, kad aukštinė dalija pagrindą pusiau?", 6]
+  ]},
+  "7.4": {"lines": 7, "page": [1091, 1544], "sections": [
+    ["Kaip nubrėžti trikampio pusiaukampinę?", 0, [10.25, 14.96, 19.5, 7.24, "Pusiaukampinė AA₁ dalija trikampio kampą A į du lygius kampus.", 38]],
+    ["Kiek pusiaukampinių turi trikampis?", 2, [10.25, 29.45, 19.5, 8.31, "Trikampio ABC pusiaukampinės AA₁, BB₁ ir CC₁.", 38]],
+    ["Kada aukštinė dalija kampą pusiau?", 4, [71.93, 41.09, 17.98, 7.48, "Lygiašonio trikampio aukštinė BB₁ statmena pagrindui AC.", 36]]
+  ]},
+  "7.5": {"lines": 19, "page": [1091, 1544], "sections": [
+    ["Kaip atpažinti lygiagretainį?", 0, [71.09, 11.88, 18.66, 7.84, "Dvi poros lygiagrečiųjų tiesių susikirsdamos sudaro lygiagretainį ABCD.", 36]],
+    ["Kokia dviejų gretimų lygiagretainio kampų suma?", 2],
+    ["Kokias savybes turi lygiagretainis?", 4, [77.48, 25.77, 12.1, 9.38, "Pažymėtos lygios priešingosios kraštinės, lygūs priešingieji kampai ir lygios kiekvienos įstrižainės dalys.", 25]],
+    ["Kodėl priešingosios kraštinės ir priešingieji kampai yra lygūs?", 7, [73.45, 36.82, 16.3, 6.41, "Įstrižainė AC dalija lygiagretainį į trikampius ABC ir CDA. Prie įstrižainės pažymėti keturi kampai.", 36]],
+    ["Kaip įrodyti, kad įstrižainės viena kitą dalija pusiau?", 17],
+    ["Kaip nubrėžti lygiagretainio aukštines?", 18, [73.78, 57.96, 16.13, 8.55, "Lygiagretainio ABCD aukštinės EE₁ ir FF₁ su pažymėtais stačiaisiais kampais.", 35]]
+  ]},
+  "7.6": {"lines": 15, "page": [1091, 1544], "sections": [
+    ["Kuris lygiagretainis yra stačiakampis?", 0, [10.08, 14.85, 15.97, 6.89, "Stačiakampis ABCD su pažymėtais keturiais stačiaisiais kampais.", 33]],
+    ["Kokias savybes turi stačiakampis?", 2],
+    ["Kodėl stačiakampio įstrižainės lygios?", 7, [73.61, 41.09, 16.13, 6.89, "Stačiakampio priešingosios kraštinės AB ir CD bei įstrižainės AC ir BD.", 33]],
+    ["Į kokias atkarpas susikirtimo taškas dalija įstrižaines?", 14, [73.61, 52.02, 16.13, 7.01, "Taškas O dalija stačiakampio įstrižaines į keturias lygias atkarpas.", 33]]
+  ]},
+  "7.7": {"lines": 24, "page": [1091, 1544], "sections": [
+    ["Kuris lygiagretainis yra rombas?", 0, [72.44, 11.28, 11.93, 6.89, "Rombas ABCD su pažymėtomis keturiomis lygiomis kraštinėmis.", 25]],
+    ["Kokias lygiagretainio savybes turi rombas?", 2, [72.44, 21.97, 17.82, 5.7, "Rombo priešingieji kampai lygūs, o įstrižainės viena kitą dalija pusiau.", 38]],
+    ["Kuo ypatingos rombo įstrižainės?", 5, [56.47, 30.17, 18.15, 5.58, "Rombo įstrižainės dalija kampus pusiau ir kertasi stačiuoju kampu.", 38]],
+    ["Kodėl rombo įstrižainės dalija kampus pusiau?", 8, [69.92, 37.53, 13.11, 7.6, "Rombo ABCD įstrižainės AC ir BD susikerta taške O.", 29]],
+    ["Kodėl rombo įstrižainės statmenos viena kitai?", 17, [77.14, 53.56, 12.94, 7.36, "Rombo ABCD kampų dalys prie viršūnių A, B ir C pažymėtos skaitmenimis 1 ir 2.", 29]]
+  ]},
+  "7.8": {"lines": 11, "page": [1091, 1544], "sections": [
+    ["Kuris lygiagretainis yra kvadratas?", 0, [10.25, 16.51, 10.92, 6.77, "Kvadratas ABCD su pažymėtomis lygiomis kraštinėmis ir stačiaisiais kampais.", 25]],
+    ["Kodėl kvadratas yra ir stačiakampis, ir rombas?", 4],
+    ["Kokios yra kvadrato įstrižainės?", 8, [74.62, 45.61, 8.07, 5.7, "Kvadrato įstrižainės dalija kampus pusiau ir susikirsdamos sudaro keturias lygias atkarpas.", 25]]
+  ]},
+  "7.9": {"lines": 6, "page": [1091, 1544], "sections": [
+    ["Kaip atpažinti trapeciją?", 0, [10.25, 15.08, 21.01, 9.03, "Trapecijos ABCD pagrindai AD ir BC lygiagretūs, o kraštinės AB ir DC nelygiagrečios.", 42]],
+    ["Kurios trapecijos kraštinės vadinamos pagrindais?", 3, [66.39, 34.09, 23.53, 9.38, "Trapecijos ABCD pagrindai AD ir BC bei šoninės kraštinės AB ir CD.", 48]],
+    ["Kokia kampų prie tos pačios šoninės kraštinės suma?", 4],
+    ["Kaip nubrėžti trapecijos aukštines?", 5, [71.76, 48.1, 18.15, 8.67, "Trapecijos ABCD aukštinės BB₁, EE₁ ir DD₁ pažymėtos raudonai.", 37]]
+  ]},
+  "7.10": {"lines": 17, "page": [1091, 1544], "sections": [
+    ["Kaip atpažinti lygiašonę ir stačiąją trapecijas?", 0, [56.13, 13.3, 33.78, 7.13, "Lygiašonės trapecijos ABCD šoninės kraštinės lygios, o stačiosios trapecijos KLMN kraštinė KL statmena pagrindams.", 63]],
+    ["Kokias savybes turi lygiašonė trapecija?", 6],
+    ["Kodėl lygiašonės trapecijos kampai prie pagrindo lygūs?", 9, [73.28, 38.36, 16.64, 7.6, "Atkarpa CE lygiagreti kraštinei AB ir dalija trapeciją į lygiagretainį ABCE ir trikampį ECD.", 36]],
+    ["Kaip įrodyti, kad lygiašonės trapecijos įstrižainės lygios?", 15]
+  ]},
+  "7.11": {"lines": 15, "page": [1091, 1544], "sections": [
+    ["Kokios yra lygiagretainio viršūnių koordinatės?", 0, [10.92, 13.54, 21.68, 14.01, "Lygiagretainis ABCD ketvirtajame koordinačių plokštumos ketvirtyje.", 44]],
+    ["Kaip keičiasi koordinatės pastūmus figūrą į viršų?", 1, [32.61, 13.54, 24.03, 14.01, "Lygiagretainis ABCD ir keturiais vienetais aukščiau esantis lygiagretainis A₁B₁C₁D₁.", 48]],
+    ["Kaip keičiasi koordinatės pastūmus figūrą į kairę?", 8, [56.64, 13.54, 31.26, 14.01, "Lygiagretainis ABCD ir šešiais vienetais į kairę pastumtas lygiagretainis A₂B₂C₂D₂.", 62]]
+  ]},
+  "8.1": {"lines": 12, "page": [1091, 1544], "sections": [
+    ["Kaip apskaičiuoti stačiakampio plotą?", 0, [75.29, 13.06, 12.61, 5.64, "Stačiakampio gretimų kraštinių ilgiai a ir b.", 25], [10.08, 20.43, 19.16, 7.84, "Stačiakampis, kurio ilgis 3 cm, o plotis 1,5 cm.", 38]],
+    ["Kuo ypatinga kvadrato ploto formulė?", 4, [73.11, 30.4, 7.56, 5.94, "Kvadrato kraštinės ilgis a.", 25], [10.42, 38.84, 9.92, 7.96, "Kvadratas, kurio kraštinės ilgis 1,5 cm.", 26]],
+    ["Kaip rasti stačiojo trikampio plotą?", 8, [75.29, 48.93, 13.45, 5.76, "Stačiojo trikampio statinių ilgiai a ir b.", 28], [10.08, 56.53, 18.99, 7.6, "Statusis trikampis, kurio statinių ilgiai 3 cm ir 1,5 cm.", 38]]
+  ]},
+  "8.2": {"lines": 8, "page": [1091, 1544], "sections": [
+    ["Kaip nubrėžti aukštinę į pasirinktą kraštinę?", 0, [9.75, 15.2, 19.66, 9.62, "Trikampio ABC aukštinė AA₁ yra statmena kraštinei BC.", 40]],
+    ["Kodėl kraštinės ir aukštinės ilgių sandaugą dalijame pusiau?", 1, [75.97, 35.15, 14.29, 6.53, "Trikampio pagrindas a ir į jį nubrėžta aukštinė h.", 32]],
+    ["Kaip rasti trikampio plotą pagal brėžinį?", 5, [9.75, 45.72, 19.83, 9.5, "Trikampio ABC kraštinė AC lygi 8 cm, aukštinė BB₁ lygi 4 cm.", 40]]
+  ]},
+  "8.3": {"lines": 11, "page": [1091, 1544], "sections": [
+    ["Kaip įstrižainė padalija lygiagretainį?", 0, [10.08, 15.08, 24.37, 9.09, "Lygiagretainio ABCD įstrižainė BD ir aukštinė BB₁.", 46]],
+    ["Kaip išvesti lygiagretainio ploto formulę?", 1, [70.76, 30.76, 18.99, 6.29, "Lygiagretainio pagrindas a ir jam statmena aukštinė h.", 36]],
+    ["Kaip rasti kitos aukštinės ilgį?", 5, [10.08, 40.62, 23.19, 8.49, "Lygiagretainio KLMN kraštinės KL ir KN bei aukštinės NN₁ ir MM₁.", 46]]
+  ]},
+  "8.4": {"lines": 13, "page": [1091, 1544], "sections": [
+    ["Kaip nubrėžti rombo aukštinę?", 0, [10.08, 14.96, 18.66, 9.62, "Rombo ABCD kraštinė AD ir į ją nubrėžta aukštinė BB₁.", 39]],
+    ["Kaip rasti plotą pagal kraštinę ir aukštinę?", 1, [72.27, 28.03, 11.93, 5.88, "Rombe pažymėta kraštinė a ir aukštinė h.", 28]],
+    ["Kaip įstrižainės padalija rombą?", 4, [71.09, 33.91, 19.16, 7.78, "Rombo KLMN įstrižainės susikerta taške O ir sudaro keturis lygius stačiuosius trikampius.", 42]],
+    ["Kaip apskaičiuoti plotą pagal įstrižaines?", 5, [75.29, 48.1, 14.96, 6.06, "Statmenos rombo įstrižainės, kurių ilgiai d₁ ir d₂.", 35]],
+    ["Kaip iš perimetro ir aukštinės rasti rombo plotą?", 9, [69.75, 54.16, 20.5, 8.55, "Rombo CDEF aukštinė DD₁ yra 5 cm ilgio.", 42]]
+  ]},
+  "8.5": {"lines": 13, "page": [1091, 1544], "sections": [
+    ["Kur brėžiamos trapecijos aukštinės?", 0, [9.92, 15.2, 24.54, 9.62, "Trapecijos ABCD pagrindai AD ir BC bei vienodo ilgio aukštinės BB₁ ir DD₁.", 48]],
+    ["Kaip iš trikampių plotų gauti trapecijos plotą?", 1, [74.12, 32.9, 15.8, 6.95, "Trapecijos pagrindų ilgiai a ir b, aukštinės ilgis h.", 36]],
+    ["Ką žinome apie stačiąją trapeciją?", 5, [70.42, 39.85, 19.5, 8.49, "Stačiosios trapecijos CDEF pagrindai yra 6 cm ir 4 cm ilgio, o kampas C lygus 45°.", 44]],
+    ["Kaip rasti trūkstamą aukštinę ir plotą?", 7]
+  ]},
+  "9.1": {"lines": 12, "page": [1091, 1544], "sections": [
+    ["Kas yra apskritimas ir jo centras?", 0, [78.32, 11.28, 11.93, 8.31, "Apskritimas, kurio centras yra taškas O.", 25]],
+    ["Kodėl visi apskritimo spinduliai lygūs?", 2, [76.81, 19.83, 13.45, 9.38, "Iš centro O į apskritimo taškus A, B ir C nubrėžti spinduliai.", 30]],
+    ["Kuri styga vadinama skersmeniu?", 7, [76.97, 35.63, 13.28, 8.91, "Stygos DE ir FG. Per centrą O eina tik styga FG.", 31]],
+    ["Kaip susiję spindulio ir skersmens ilgiai?", 10, [78.32, 48.69, 11.93, 8.31, "Skersmenį d centras dalija į du spindulius r.", 26]]
+  ]},
+  "9.2": {"lines": 14, "page": [1091, 1544], "sections": [
+    ["Kaip išmatuoti apskritimo ilgį siūlu?", 0, [9.92, 16.75, 50.92, 7.72, "Perkirpus siūlą taške A ir jį ištiesus, gaunama apskritimo ilgio atkarpa AA₁.", 78]],
+    ["Ką reiškia skaičius π?", 1],
+    ["Kaip apskaičiuoti apskritimo ilgį žinant skersmenį?", 5, [70.76, 39.19, 9.08, 6.41, "Apskritime pažymėtas skersmuo d.", 25]],
+    ["Kaip rasti apskritimo ilgį žinant spindulį?", 8, [70.76, 50, 9.08, 6.18, "Apskritime pažymėtas spindulys r.", 25]],
+    ["Kada taikome apytikslę π reikšmę?", 12]
+  ]},
+  "9.3": {"lines": 13, "page": [1091, 1544], "sections": [
+    ["Kaip du taškai padalija apskritimą į lankus?", 0, [9.75, 15.44, 35.97, 10.21, "Apskritimo taškai A ir B skiria du lankus. Viename pažymėtas taškas C, kitame – D.", 64]],
+    ["Kokius kampus atitinka lankai ir kaip juos žymime?", 3, [50.25, 14.96, 15.8, 10.69, "Lanką ACB atitinka kampas α, o lanką ADB – kampas β.", 33]],
+    ["Kada lankas yra pusapskritimis?", 5, [70.42, 15.56, 15.46, 10.1, "Skersmuo AB dalija apskritimą į du pusapskritimius.", 33]],
+    ["Kaip apskaičiuoti lanko ilgį pagal kampą?", 7, [76.81, 53.33, 13.28, 8.67, "Spinduliai OA ir OB sudaro 60° kampą. Jį atitinkantis lankas AB pažymėtas raudonai.", 31]]
+  ]},
+  "9.4": {"lines": 15, "page": [1091, 1544], "sections": [
+    ["Kuo skritulys skiriasi nuo apskritimo?", 0, [78.49, 11.4, 11.6, 7.84, "Skritulys, kurio centras O, o spindulys r.", 26]],
+    ["Kaip iš skritulio dalių sudėlioti stačiakampį primenančią figūrą?", 5, [10.08, 26.06, 57.48, 7.84, "Skritulio dalys sudėtos į stačiakampį primenančią figūrą, kurios ilgis ½C, o plotis r.", 87]],
+    ["Kaip gauname skritulio ploto formulę?", 7, [80.84, 45.72, 9.08, 5.46, "Skritulyje pažymėtas spindulys r.", 25]],
+    ["Kaip rasti skritulio dalies plotą?", 10, [78.49, 51.17, 11.6, 8.57, "Nuspalvinta skritulio dalis, kurią riboja spinduliai OA bei OB ir lankas AB. Kampas AOB lygus 120°.", 28]]
+  ]},
+  "10.1": {"lines": 7, "page": [1091, 1544], "sections": [
+    ["Kaip žymime plokštumą?", 0, [9.92, 23.16, 43.36, 11.4, "Kubas ir plokštumos α bei β. Plokštuma taip pat žymima trimis vienoje tiesėje nesančiais taškais.", 65]],
+    ["Kada dvi plokštumos lygiagrečios?", 2, [54.62, 23.87, 21.01, 10.69, "Lygiagrečios plokštumos α ir β eina per priešingas kubo sienas.", 33]],
+    ["Kada tiesė statmena plokštumai?", 3, [9.92, 36.22, 77.31, 9.86, "Gretasienio briauna DD₁ statmena tiesėms AD, DC, BD ir kitoms plokštumos α tiesėms, einančioms per D.", 100]],
+    ["Kaip matuojame atstumą nuo taško iki plokštumos?", 5, [69.75, 54.51, 20, 9.86, "Statmuo AB jungia tašką A su plokštuma α. Taškas B yra statmens pagrindas.", 32]]
+  ]},
+  "10.2": {"lines": 14, "page": [1091, 1544], "sections": [
+    ["Kaip nubraižyti stačiąją prizmę?", 0, [9.75, 15.08, 59.16, 8.79, "Iš trikampio ABC viršūnių iškelti statmenys kerta lygiagrečią plokštumą taškuose A₁, B₁ ir C₁.", 86]],
+    ["Kur yra prizmės viršūnės, sienos ir briaunos?", 2, [67.23, 29.45, 23.36, 12.47, "Trikampės prizmės pagrindai, viršūnė, šoninė siena ir dviejų rūšių briaunos.", 43, [0, 91, 8, 9]]],
+    ["Nuo ko priklauso prizmės pavadinimas?", 8],
+    ["Kaip nustatyti stačiosios prizmės aukštį?", 10, [76.3, 56.18, 13.95, 11.4, "Atkarpa OO₁ ir šoninės briaunos yra vienodo ilgio prizmės aukštinės.", 28]]
+  ]},
+  "10.3": {"lines": 15, "page": [1091, 1544], "sections": [
+    ["Kaip apskaičiuoti stačiakampio gretasienio tūrį?", 0, [9.75, 13.18, 14.45, 8.55, "Stačiakampio gretasienio ilgis a, plotis b ir aukštis c.", 27]],
+    ["Kaip rasti kubo tūrį?", 3, [78.15, 26.37, 12.1, 9.62, "Kubas, kurio visų briaunų ilgis a.", 25]],
+    ["Kokia formulė tinka bet kuriai stačiajai prizmei?", 7, [77.48, 36.22, 12.77, 7.96, "Trikampės prizmės pagrindas nuspalvintas, o aukštis pažymėtas H.", 25]],
+    ["Kaip apskaičiuoti prizmės tūrį, kai jos pagrindas yra statusis trikampis?", 9, [75.8, 45.96, 14.45, 9.5, "Prizmės pagrindo statiniai yra 3 cm ir 4 cm ilgio, o prizmės aukštis – 2 cm.", 29]]
+  ]},
+  "10.4": {"lines": 11, "page": [1091, 1544], "sections": [
+    ["Kaip nubraižyti piramidę?", 0, [9.92, 15.2, 51.76, 11.4, "Sujungę tašką S su trikampio ABC viršūnėmis, gauname piramidę SABC.", 77]],
+    ["Kur yra piramidės viršūnės, sienos ir briaunos?", 3, [62.18, 28.74, 27.9, 12.83, "Piramidės SABC viršūnė, šoninė siena, šoninė briauna, pagrindas, jo viršūnė ir briauna.", 47]],
+    ["Kaip piramidę pavadinti pagal jos pagrindą?", 6],
+    ["Kas yra piramidės aukštinė?", 7, [74.12, 48.93, 15.97, 11.64, "Iš piramidės viršūnės S nubrėžta aukštinė SO statmena pagrindo plokštumai.", 29]]
+  ]},
+  "10.5": {"lines": 10, "page": [1091, 1544], "sections": [
+    ["Kaip atpažinti taisyklingąją piramidę?", 0],
+    ["Kas yra piramidės apotema?", 2, [71.43, 11.4, 18.82, 12.47, "Kvadratinio pagrindo piramidės šoninės sienos aukštinė SM yra apotema.", 34]],
+    ["Kaip nubraižyti taisyklingąją keturkampę piramidę?", 3, [11.6, 32.66, 58.15, 11.64, "Piramidės braižymo eiga nuo pagrindo įstrižainių iki aukštinės ir šoninių briaunų.", 91]],
+    ["Kur yra taisyklingosios trikampės piramidės aukštinės pagrindas?", 8, [74.96, 47.27, 15.13, 11.64, "Aukštinė SO remiasi į lygiakraščio trikampio ABC pusiaukraštinių susikirtimo tašką O.", 29]],
+    ["Kaip apskaičiuoti taisyklingosios piramidės tūrį?", 9]
+  ]},
+  "11.1": {"lines": 7, "page": [1091, 1544], "sections": [
+    ["Kas yra sukinys?", 0, [10.08, 15.2, 37.65, 10.69, "Sukant stačiakampį, statųjį trikampį ir pusę skritulio gaunamas ritinys, kūgis ir rutulys.", 64]],
+    ["Kaip iš stačiakampio gaunamas ritinys?", 2, [9.92, 30.05, 26.39, 9.98, "Stačiakampis sukamas apie vertikalią arba horizontalią kraštinę.", 43]],
+    ["Kur yra ritinio aukštinė, pagrindai ir šoninis paviršius?", 3, [9.92, 43.71, 43.87, 9.62, "Ritinio aukštinė OO₁, pagrindų spinduliai OA ir O₁A₁ bei abu skritulio formos pagrindai.", 72]]
+  ]},
+  "11.2": {"lines": 13, "page": [1091, 1544], "sections": [
+    ["Iš kokių figūrų sudaryta ritinio išklotinė?", 0, [9.92, 13.3, 54.62, 15.44, "Išskleisto ritinio pagrindai yra du skrituliai, o šoninis paviršius – stačiakampis.", 87]],
+    ["Kaip iš išklotinės rasti ritinio paviršiaus plotą?", 2, [74.12, 32.54, 16.3, 12.95, "Išklotinės stačiakampio kraštinių ilgiai yra H ir 2πr. Pagrindų spinduliai lygūs r.", 30]],
+    ["Kaip apskaičiuoti ritinio tūrį?", 7],
+    ["Kokias formules taikome, kai žinome ritinio spindulį ir aukštį?", 9, [67.39, 52.49, 9.92, 8.79, "Ritinio pagrindo spindulys r ir aukštis H.", 25]]
+  ]},
+  "11.3": {"lines": 4, "page": [1091, 1544], "sections": [
+    ["Kaip iš stačiojo trikampio gaunamas kūgis?", 0, [9.92, 14.96, 28.74, 18.53, "Statųjį trikampį sukant apie vieną ar kitą statinį gaunami skirtingi kūgiai.", 43]],
+    ["Kaip atskirti kūgio aukštinę, pagrindo spindulį ir sudaromąją?", 1, [9.92, 37.77, 38.32, 13.18, "Kūgio aukštinė SO pažymėta H, pagrindo spindulys OA – r, o sudaromoji SA – l.", 65]]
+  ]},
+  "11.4": {"lines": 15, "page": [1091, 1544], "sections": [
+    ["Iš kokių figūrų sudaryta kūgio išklotinė?", 0, [9.92, 13.54, 34.12, 13.93, "Išskleisto kūgio pagrindas yra skritulys, o šoninis paviršius – skritulio išpjova.", 57]],
+    ["Kaip rasti kūgio šoninio ir viso paviršiaus plotą?", 2, [74.12, 33.85, 15.8, 14.49, "Kūgio išklotinėje išpjovos spindulys l lygus sudaromosios ilgiui, o lanko ilgis yra 2πr.", 29]],
+    ["Kaip apskaičiuoti kūgio tūrį?", 9],
+    ["Kada reikia kūgio aukštinės, o kada – sudaromosios?", 11, [77.98, 52.73, 11.76, 10.45, "Kūgio aukštis H, pagrindo spindulys r ir sudaromosios ilgis l.", 25]]
+  ]},
+  "12.1": {"lines": 12, "page": [1091, 1544], "sections": [
+    ["Kokį požymį tirsime?", 0],
+    ["Kas sudaro tyrimo populiaciją?", 4],
+    ["Kaip sudaryti apklausos anketą?", 5, [10.27, 40.74, 58.11, 6.93, "Anketoje mokinys pažymi savo klasę ir kiek laiko vakar praleido gryname ore.", 85]],
+    ["Kodėl svarbu surinkti tikslius duomenis?", 10]
+  ]},
+  "12.2": {"lines": 10, "page": [1091, 1544], "sections": [
+    ["Kada sunku nustatyti populiacijos dydį?", 0],
+    ["Kas yra imtis ir jos dydis?", 3],
+    ["Kada imtis atspindi visą populiaciją?", 7],
+    ["Kaip atsitiktinai atrinkti mokinius?", 9]
+  ]},
+  "12.3": {"lines": 10, "page": [1091, 1544], "sections": [
+    ["Kaip sudaryti sisteminę atsitiktinę imtį?", 0],
+    ["Kaip atrinkti žmones iš kiekvieno sluoksnio?", 6],
+    ["Kaip sudaryti lizdinę atsitiktinę imtį?", 8]
+  ]},
+  "12.4": {"lines": 8, "page": [1091, 1544], "sections": [
+    ["Kuo kintamasis skiriasi nuo duomenų?", 0],
+    ["Kaip atskirti kokybinius ir kiekybinius kintamuosius?", 3],
+    ["Kada kintamasis yra tolydusis, o kada diskretusis?", 6]
+  ]},
+  "12.5": {"lines": 22, "page": [1091, 1544], "sections": [
+    ["Kaip surašyti apklausos rezultatus į lentelę?", 0, [10.17, 20.08, 79.29, 6.87, "Lentelėje kiekvienam atsakymui nurodytas mokinių skaičius ir jų dalis procentais.", 100]],
+    ["Ką rodo stulpelinė ir skritulinė diagramos?", 5, [10.36, 28.89, 50.5, 13.99, "Stulpeliai rodo mokinių skaičių, o skritulio dalys – procentus. Pusė mokinių dirbtiniu intelektu naudojasi retai.", 80]],
+    ["Kaip procentus paversti laipsniais?", 15],
+    ["Kaip apskaičiuoti kampą taikant proporciją?", 19]
+  ]}
+}
