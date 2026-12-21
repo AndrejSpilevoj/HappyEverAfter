@@ -1,5 +1,6 @@
 import { topics } from './lesson-offers';
-import { activeLessonPaths } from './lesson-publication';
+import { activeLessonPaths, ensureLessonPublication } from './lesson-publication';
+import { buildEdition, referenceView, type Draft, type Edition } from './grade7-sections';
 
 // Keep these five out of this project even if the owner hides them later.
 const protectedLessons = new Set([
@@ -132,6 +133,52 @@ async function save(db: D1Database, req: Request, path: string) {
   return created.meta.changes === 1 ? json({revision: 1}) : conflict();
 }
 
+async function readDraft(db: D1Database, path: string) {
+  await ensureDrafts(db);
+  return db.prepare(`SELECT text, reference, example, source, pages FROM grade7_drafts
+    WHERE path=? AND ${inactive}`).bind(path, path).first<Draft>();
+}
+
+export async function lessonEdition(db: D1Database, path: string, teacher: boolean) {
+  const slug = grade7DraftSlug(path);
+  if (!slug) return;
+  await ensureLessonPublication(db);
+  if (teacher) {
+    const draft = await readDraft(db, path);
+    if (draft) return buildEdition(slug, draftIndex.get(slug)!.id, draft);
+  }
+  // Existing purchases on an inactive lesson cannot see work in progress.
+  const row = await db.prepare(`SELECT value FROM app_settings WHERE key=?
+    AND EXISTS (SELECT 1 FROM lesson_publication WHERE path=? AND active=1)`)
+    .bind('grade7_release:'+slug,path).first<{value:string}>();
+  if (row) return JSON.parse(row.value) as Edition;
+}
+
+// The public template has its own copy of the teacher's approved blocks. No
+// references, crops, page URLs or unrevised textbook paragraphs are copied.
+export async function publishEdition(db: D1Database, path: string, edition: Edition) {
+  const key = 'lesson_text:inline7-' + edition.slug + ':';
+  const {results} = await db.prepare('SELECT key,value FROM app_settings WHERE key LIKE ?')
+    .bind(key+'%').all<{key:string;value:string}>();
+  const edits = new Map(results.map(row => [row.key,row.value]));
+  const release: Edition = {slug:edition.slug, private:false, page:null, sections:[]};
+  for (const [i,section] of edition.sections.entries()) {
+    const heading = edits.get(key+(2*i+1)) ?? section.heading;
+    const text = edits.get(key+(2*i+2));
+    if (section.text && (text === undefined || text.trim() === section.text.trim())) {
+      return 'Prieš skelbdami perrašykite arba ištrinkite šios dalies tekstą „' + heading + '“.';
+    }
+    release.sections.push({heading, text:text ?? '', figures:section.figures.map(() => null)});
+  }
+  await db.batch([
+    db.prepare(`INSERT INTO app_settings(key,value) VALUES(?,?)
+      ON CONFLICT(key) DO UPDATE SET value=excluded.value`)
+      .bind('grade7_release:'+edition.slug,JSON.stringify(release)),
+    db.prepare(`INSERT INTO lesson_publication(path,active) VALUES(?,1)
+      ON CONFLICT(path) DO UPDATE SET active=1`).bind(path),
+  ]);
+}
+
 // server.ts has already enforced teacher authentication and same-origin writes.
 export async function grade7DraftRoute(db: D1Database, req: Request, route: string[]) {
   const [,slug,action,index] = route;
@@ -143,7 +190,17 @@ export async function grade7DraftRoute(db: D1Database, req: Request, route: stri
   }
   const path = draftIndex.get(slug)?.path;
   if (!path || active.has(path)) return missing();
-  if (req.method === 'GET' && route.length === 3 && action === 'editor') return editor();
+  if (req.method === 'GET' && route.length === 3 && (action === 'editor' || action === 'reference')) {
+    const draft = await readDraft(db, path);
+    if (!draft) return editor();
+    if (action === 'editor') return new Response(null, {
+      status:302, headers:{...headers, Location:'/pamokos/'+slug},
+    });
+    return new Response(referenceView(slug,draft), {headers:{...headers,
+      'Content-Type':'text/html; charset=utf-8',
+      'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
+    }});
+  }
   if (route.length === 2) {
     await ensureDrafts(db);
     if (req.method === 'PUT') return save(db, req, path);

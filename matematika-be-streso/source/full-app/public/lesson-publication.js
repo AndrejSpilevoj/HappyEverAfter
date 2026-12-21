@@ -1,4 +1,4 @@
-export function bindPublication(button, status, message, initial) {
+export function bindPublication(button, status, message, initial, edition) {
   function render(active) {
     button.setAttribute('aria-pressed', String(active));
     button.textContent = active ? 'Paslėpti' : 'Paskelbti';
@@ -7,15 +7,25 @@ export function bindPublication(button, status, message, initial) {
   render(initial);
   button.addEventListener('click', async () => {
     const active = button.getAttribute('aria-pressed') !== 'true';
+    if (edition && document.querySelector('.lesson-rich-input, .lesson-edit-controls form:not([hidden])')) {
+      message.textContent = 'Pirmiausia išsaugokite pakeitimus arba atšaukite redagavimą.';
+      return;
+    }
+    if (edition && active && !window.confirm('Skelbti pamoką mokiniams? Patikrinkite, ar perrašėte tekstus ir pakeitėte vaizdus. Vadovėlio iliustracijos liks privačios.')) return;
     button.disabled = true;
     message.textContent = '';
     try {
       const response = await fetch('/api/lesson-publication', {
         method: 'PUT',
         headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({path: button.dataset.publicationPath, active}),
+        body: JSON.stringify({path: button.dataset.publicationPath, active, edition}),
       });
+      if (edition && response.status === 409) {
+        message.textContent = (await response.json()).error;
+        return;
+      }
       if (!response.ok) throw new Error();
+      if (edition) location.reload();
       render((await response.json()).active);
       message.textContent = 'Pamokos būsena išsaugota.';
     } catch {

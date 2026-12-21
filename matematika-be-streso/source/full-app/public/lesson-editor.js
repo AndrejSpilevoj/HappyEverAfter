@@ -1,7 +1,8 @@
 (() => {
   const lesson = document.currentScript.dataset.lesson;
-  const endpoint = '/api/lesson-text/' + lesson;
-  const imageEndpoint = '/api/lesson-images/' + lesson;
+  const edition = document.currentScript.dataset.edition;
+  const endpoint = '/api/lesson-text/' + (edition || lesson);
+  const imageEndpoint = '/api/lesson-images/' + (edition || lesson);
   const imageLists = new Map();
   const blocks = [...document.querySelectorAll('[data-lesson-text]')];
 
@@ -267,9 +268,9 @@
       }
       const url = imageEndpoint + '/original/' + slot;
       let visual = original;
-      let width = saved?.width ?? 100;
+      let width = saved?.width ?? Number(original.dataset.width || 100);
       const resize = value => {
-        if (visual.tagName === 'IMG') visual.style.maxWidth = value + '%';
+        if (visual.tagName === 'IMG' || visual.dataset.width) visual.style.maxWidth = value + '%';
         else visual.style.zoom = value + '%';
       };
       const installReplacement = () => {
@@ -283,7 +284,7 @@
       };
       if (saved?.replaced) installReplacement();
       else if (saved) resize(width);
-      if (!editable) return;
+      if (!editable || (edition && visual.hasAttribute('hidden'))) return;
       const controls = document.createElement('div');
       controls.className = 'lesson-edit-controls';
       const size = widthControl(width);
@@ -302,6 +303,7 @@
       };
       const replace = replaceControl(url, () => width, () => {
         installReplacement();
+        controls.querySelector('[data-enlarge]')?.remove();
         size.input.value = String(width);
         size.input.dispatchEvent(new Event('input'));
       }, setBusy, status);
@@ -337,6 +339,26 @@
           setBusy(false);
         }
       };
+      if (edition && !saved?.replaced && original.dataset.width) {
+        const enlarge = document.createElement('button');
+        enlarge.type = 'button';
+        enlarge.dataset.enlarge = '';
+        enlarge.textContent = 'Padidinti';
+        enlarge.onclick = () => {
+          const dialog = document.createElement('dialog');
+          const close = document.createElement('button');
+          close.textContent = 'Uždaryti';
+          close.onclick = () => dialog.close();
+          const copy = original.cloneNode(true);
+          copy.style.maxWidth = '100%';
+          dialog.style.cssText = 'width:min(96vw,960px);max-height:92vh;border:none;border-radius:16px';
+          dialog.append(close, copy);
+          dialog.onclose = () => dialog.remove();
+          document.body.append(dialog);
+          dialog.showModal();
+        };
+        controls.append(enlarge);
+      }
       controls.append(size.label, save, replace, remove, status);
       visual.after(controls);
     });
@@ -539,6 +561,31 @@
       addNotationButton('msup', 'Laipsnis', powerPattern,
         'Įrašyk pagrindą ir rodiklį, pvz., 5^2, 5^3 arba x^2.',
         'Įrašyk laipsnį, pvz., 5^2.');
+      if (edition) {
+        const chapter = lesson.split('-')[0];
+        const symbols = ({
+          nelygybes:'<>≤≥≠−∈∉∅∞∪∩', procentai:'%€·÷≈−', priklausomybes:'·÷≈∝−',
+          tieses:'∠°∥⊥∈∉αβγ', daugiakampiai:'△∠°∥⊥≅αβγ', plotai:'²△∠°⊥π',
+          apskritimai:'π²∠°≈', briaunainiai:'²³∠°∥⊥αβ', sukiniai:'π²³≈', statistika:'%°≈∑',
+        })[chapter] || '²³·÷−';
+        for (const sign of new Set(symbols + '√∛±×')) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.textContent = sign;
+          button.title = sign === '√' ? 'Kvadratinė šaknis' : 'Įterpti ' + sign;
+          button.onmousedown = event => event.preventDefault();
+          button.onclick = () => {
+            input.focus();
+            if (range && input.contains(range.commonAncestorContainer)) {
+              selection.removeAllRanges();
+              selection.addRange(range);
+            }
+            document.execCommand('insertText', false, sign);
+            remember();
+          };
+          toolbar.append(button);
+        }
+      }
       input.onpaste = event => {
         event.preventDefault();
         document.execCommand('insertText',false,event.clipboardData.getData('text/plain'));
@@ -706,7 +753,8 @@
     }).catch(() => {});
     if (!publication) return;
     import('/lesson-question-bank.js').then(({mountQuestionBank}) => mountQuestionBank(lesson)).catch(() => {});
-    const {bindPublication} = await import('/lesson-publication.js');
+    const {bindPublication} = edition ? await import('/lesson-publication.js?v=inline7-v1')
+      : await import('/lesson-publication.js');
     const controls = document.createElement('div');
     controls.className = 'lesson-edit-controls';
     const status = document.createElement('span');
@@ -717,7 +765,15 @@
     message.setAttribute('role', 'status');
     controls.append(status, ' ', button, message);
     underTitle?.after(controls);
-    bindPublication(button, status, message, publication.active);
+    if (edition && !publication.active) {
+      const book = document.createElement('a');
+      book.href = '/api/grade7-drafts/' + lesson + '/reference';
+      book.textContent = 'Vadovėlis';
+      book.target = '_blank';
+      book.rel = 'noopener';
+      controls.insertBefore(book, message);
+    }
+    bindPublication(button, status, message, publication.active, edition);
   }).catch(() => {
     // The original lesson stays readable when the API is unavailable.
   });

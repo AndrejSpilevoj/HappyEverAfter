@@ -70,7 +70,8 @@ assert.equal(index.find(entry => entry.slug === 'priklausomybes-2').id, '5.2');
 assert.deepEqual(index.find(entry => entry.slug === slug), {
   id:'7.1', slug, title:'Trikampių rūšys', topic:'Trikampiai ir keturkampiai',
 });
-assert.match(await catalogue(teacher), /href="\/api\/grade7-drafts\/daugiakampiai-1\/editor"/);
+assert.match(await catalogue(teacher), /href="\/pamokos\/daugiakampiai-1"[^>]*>Redaguoti pamoką/);
+assert.match(await catalogue(teacher), /href="\/api\/grade7-drafts\/daugiakampiai-1\/reference"/);
 assert.match(await catalogue(teacher), /href="\/pamokos\/daugiakampiai-1#uzduociu-bankas"/);
 assert.doesNotMatch(await catalogue({}), /grade7-drafts/);
 assert.doesNotMatch(await catalogue(teacher), /data-publication-path="\/api\/laipsniu-pamoka\/daugiakampiai-1"/);
@@ -157,3 +158,67 @@ for (const [index,value] of pages.entries()) {
   assert.equal('data:image/jpeg;base64,' + Buffer.from(await response.arrayBuffer()).toString('base64'), value);
 }
 console.log('PASS: 62 eligible Grade 7 drafts, stable index, immutable references and exclusions, editable examples, teacher-only text/scans, duplicate and concurrent imports, stale saves, publication races and quiz preservation.');
+
+// Exercise the same alias, authoring controls and access boundary as the lesson page.
+const edition = 'inline7-' + slug;
+const editPath = 'lesson-text/' + edition;
+const imagesPath = 'lesson-images/' + edition;
+const lessonRoute = path.slice(5);
+const lessonHtml = async (headers = teacher) => (await call(lessonRoute,'GET',undefined,200,headers)).text();
+const oldLink = await call(endpoint+'/editor','GET',undefined,302);
+assert.equal(oldLink.headers.get('Location'),'/pamokos/'+slug);
+assert.match(await (await call(endpoint+'/reference')).text(), /Mokytojo tekstas √2/);
+assert.match(await lessonHtml(), /data-lesson="daugiakampiai-1" data-edition="inline7-daugiakampiai-1"/);
+assert.match(await lessonHtml(), /Kuo skiriasi trikampiai\?/);
+assert.match(await lessonHtml(), /Pakeistas tekstas ∠ABC/);
+assert.match(await lessonHtml(), /<image href="\/api\/grade7-drafts\/daugiakampiai-1\/page\/0"/);
+assert.deepEqual((await get(editPath)).publication,{path,active:false});
+for (const id of [...protectedIds, 'saknys']) {
+  for (const prefix of ['lesson-text/','lesson-images/']) await call(prefix+'inline7-'+id,'GET',undefined,404);
+}
+const orderId = '12345678-0000-0000-0000-000000000001';
+const token = 'A'.repeat(32);
+const codeHash = Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))).toString('hex');
+db.prepare('INSERT INTO lesson_orders(id,kind,offer_id,cents,session_id,code_hash,expires_at) VALUES(?,?,?,?,?,?,?)')
+  .run(orderId,'lesson',slug,100,'cs_test_local',codeHash,Date.now()+3600000);
+db.prepare('INSERT INTO lesson_order_publication(order_id,paths) VALUES(?,?)').run(orderId,JSON.stringify([path]));
+const buyer = {cookie:'math_lesson_'+orderId+'='+token};
+assert.doesNotMatch(await lessonHtml(buyer), /data-edition|grade7-drafts|Pakeistas tekstas/);
+for (const user of [{},pupil,buyer]) {
+  for (const route of [editPath,imagesPath,imagesPath+'/original/1']) await call(route,'GET',undefined,404,user);
+  await call(endpoint+'/reference','GET',undefined,403,user);
+}
+const attemptedRelease = () => call('lesson-publication','PUT',{path,active:true,edition},409);
+await call('lesson-publication','PUT',{path,active:true},409);
+await attemptedRelease();
+await call(editPath+'/9','PUT',{text:'no'},404);
+await call(editPath+'/1','PUT',{text:'Antraštė <x>',size:'larger',runs:[['Antraštė <x>',1]]});
+await call(editPath+'/8','PUT',{text:'Savas pavyzdys √9'});
+assert.equal((await get(editPath)).blocks['8'],'Savas pavyzdys √9');
+assert.deepEqual((await get(editPath)).formatting['1'],[['Antraštė <x>',1]]);
+assert.equal((await get(editPath)).sizes['1'],'larger');
+const upload = new FormData();
+upload.set('width','64');
+upload.set('image',new File([Uint8Array.of(255,216,255,1,255,217)],'test.jpg',{type:'image/jpeg'}));
+const replace = new Request(origin+'/api/'+imagesPath+'/original/1',{method:'PUT',headers:{origin,...teacher},body:upload});
+assert.equal((await api(replace,(imagesPath+'/original/1').split('/'))).status,200);
+assert.equal((await get(imagesPath)).originals[0].replaced,1);
+await call(imagesPath+'/original/1','PATCH',{width:52});
+assert.equal((await get(imagesPath)).originals[0].width,52);
+assert.equal((await get(endpoint)).draft.text,edit.text);
+await attemptedRelease();
+for (const i of [2,4,6]) await call(editPath+'/'+i,'PUT',{text:'Mokytojo pamoka '+i});
+await call('lesson-publication','PUT',{path,active:true,edition});
+const released = await lessonHtml(buyer);
+assert.match(released,/Antraštė &lt;x&gt;/);
+assert.match(released,/Mokytojo pamoka 2/);
+assert.doesNotMatch(released,/grade7-drafts|Pakeistas tekstas|Mokytojo tekstas √2|∠ABC|<image /);
+assert.equal((await call(imagesPath+'/original/1','GET',undefined,200,buyer)).headers.get('Content-Type'),'image/jpeg');
+await call(endpoint+'/page/0','GET',undefined,404);
+await call(endpoint+'/reference','GET',undefined,404);
+await call('lesson-publication','PUT',{path,active:false,edition});
+await call(editPath+'/2','PUT',{text:'Dar neviešinti'});
+await call(editPath,'GET',undefined,404,buyer);
+assert.doesNotMatch(await lessonHtml(buyer),/grade7-drafts|data-edition|Dar neviešinti/);
+for (const key of existing) assert.equal(db.prepare('SELECT value FROM app_settings WHERE key=?').get(key).value,'untouched');
+console.log('PASS: private sections, inline formatting, replacement images, explicit release, escaping and prior purchasers.');

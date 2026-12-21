@@ -58,9 +58,9 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
       return `<li><strong class="lesson-title" id="${titleId}">${lessonTitle}</strong>
         <div class="lesson-actions">
           <span class="lesson-status" data-publication-status>${published ? 'Paskelbta' : 'Nepaskelbta'}</span>
-          <a class="action secondary" href="${draft ? '/api/grade7-drafts/' + draft + '/editor' : path}" aria-describedby="${titleId}">${draft ? 'Redaguoti juodraštį' : 'Peržiūrėti pamoką'}</a>
+          <a class="action secondary" href="${path}" aria-describedby="${titleId}">${draft ? 'Redaguoti pamoką' : 'Peržiūrėti pamoką'}</a>
           <a class="action secondary" href="${path}#uzduociu-bankas" aria-describedby="${titleId}">Testo užduotys</a>
-          ${draft ? `<a class="action secondary" href="${path}" aria-describedby="${titleId}">Ankstesnė versija</a>`
+          ${draft ? `<a class="action secondary" href="/api/grade7-drafts/${draft}/reference" aria-describedby="${titleId}">Vadovėlis</a>`
             : `<button class="action publication-action" type="button" data-publication-path="${escape(lesson.path)}"
             aria-describedby="${titleId}" aria-pressed="${published}">${published ? 'Paslėpti' : 'Paskelbti'}</button>`}
         </div></li>`;
