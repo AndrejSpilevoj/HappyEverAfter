@@ -161,14 +161,14 @@ export async function publishEdition(db: D1Database, path: string, edition: Edit
   const {results} = await db.prepare('SELECT key,value FROM app_settings WHERE key LIKE ?')
     .bind(key+'%').all<{key:string;value:string}>();
   const edits = new Map(results.map(row => [row.key,row.value]));
-  const release: Edition = {slug:edition.slug, private:false, page:null, sections:[]};
+  const release: Edition = {slug:edition.slug, private:false, sections:[]};
   for (const [i,section] of edition.sections.entries()) {
     const heading = edits.get(key+(2*i+1)) ?? section.heading;
     const text = edits.get(key+(2*i+2));
     if (section.text && (text === undefined || text.trim() === section.text.trim())) {
       return 'Prieš skelbdami perrašykite arba ištrinkite šios dalies tekstą „' + heading + '“.';
     }
-    release.sections.push({heading, text:text ?? '', figures:section.figures.map(() => null)});
+    release.sections.push({heading, text:text ?? '', figures:section.figures});
   }
   await db.batch([
     db.prepare(`INSERT INTO app_settings(key,value) VALUES(?,?)

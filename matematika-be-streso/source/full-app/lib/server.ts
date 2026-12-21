@@ -6,6 +6,7 @@ import { activeLessonPaths, lessonByPath, setLessonPublication } from './lesson-
 import { sitemap } from './site-seo';
 import { renderCatalog } from './lesson-catalog';
 import { grade7DraftRoute, grade7DraftSlug, lessonEdition, publishEdition } from './grade7-drafts';
+import type { OriginalImage } from './grade7-sections';
 import { topics } from './lesson-offers';
 import { lessonCheckout, lessonWebhook, redeemLessonCode, purchasedLessonPaths, teacherTesterCode } from './lesson-payments';
 import {powersLessons, renderPowersLesson} from './laipsniu-pamokos';
@@ -258,6 +259,14 @@ function ensureLessonImages() {
  });
 }
 
+async function originalImages(lesson: string) {
+ await ensureLessonImages();
+ const {results} = await db().prepare(
+  'SELECT slot,width,removed,mime IS NOT NULL AS replaced FROM lesson_original_images WHERE lesson=?'
+ ).bind(lesson).all<OriginalImage>();
+ return results;
+}
+
 export async function lessonAccessStatus(req: Request, path: string) {
  if ((await actor(req))?.role === 'teacher' || (await purchasedLessonPaths(req, db())).includes(path)) return 200;
  const active = await activeLessonPaths(db());
@@ -488,10 +497,7 @@ export async function api(req:Request,path:string[]):Promise<Response>{
    const {results} = await db().prepare(`SELECT i.id,i.block,i.alt,COALESCE(d.width,100) AS width FROM lesson_images i
     LEFT JOIN lesson_image_display d ON d.id=i.id WHERE i.lesson=? ORDER BY i.created,i.id`)
     .bind(lesson).all<{id:string;block:number;alt:string;width:number}>();
-   const {results: originals} = await db().prepare(
-    'SELECT slot,width,removed,mime IS NOT NULL AS replaced FROM lesson_original_images WHERE lesson=?'
-   ).bind(lesson).all<{slot:number;width:number;removed:number;replaced:number}>();
-   return json({images:results,originals});
+   return json({images:results,originals:await originalImages(lesson)});
   }
   if(block==='original' && path.length===4 && /^[1-9][0-9]?$/.test(id)){
    const slot=Number(id);
@@ -651,7 +657,9 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   if(!Object.hasOwn(powersLessons,slug))fail('Pamoka nerasta.',404);
   const edition = grade7DraftSlug('/api/'+key)
    ? await lessonEdition(db(),'/api/'+key,(await actor(req))?.role==='teacher') : undefined;
-  return new Response(renderPowersLesson(slug as keyof typeof powersLessons,edition),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'}});
+  const originals = edition?.sections.some(section => section.figures.some(Boolean))
+   ? await originalImages('inline7-'+slug) : undefined;
+  return new Response(renderPowersLesson(slug as keyof typeof powersLessons,edition,originals),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'}});
  }
  if(path[0]==='aibiu-pamoka' && method==='GET' && path.length===2){
   const status = await lessonAccessStatus(req, '/api/'+key);

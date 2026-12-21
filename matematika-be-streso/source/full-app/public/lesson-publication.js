@@ -11,7 +11,7 @@ export function bindPublication(button, status, message, initial, edition) {
       message.textContent = 'Pirmiausia išsaugokite pakeitimus arba atšaukite redagavimą.';
       return;
     }
-    if (edition && active && !window.confirm('Skelbti pamoką mokiniams? Patikrinkite, ar perrašėte tekstus ir pakeitėte vaizdus. Vadovėlio iliustracijos liks privačios.')) return;
+    if (edition && active && !window.confirm('Skelbti pamoką mokiniams? Patikrinkite, ar perrašėte tekstus. Mokiniai matys paliktus brėžinius ir jūsų įkeltus vaizdus. Vadovėlio puslapiai liks privatūs.')) return;
     button.disabled = true;
     message.textContent = '';
     try {

@@ -171,7 +171,8 @@ assert.match(await (await call(endpoint+'/reference')).text(), /Mokytojo tekstas
 assert.match(await lessonHtml(), /data-lesson="daugiakampiai-1" data-edition="inline7-daugiakampiai-1"/);
 assert.match(await lessonHtml(), /Kuo skiriasi trikampiai\?/);
 assert.match(await lessonHtml(), /Pakeistas tekstas ∠ABC/);
-assert.match(await lessonHtml(), /<image href="\/api\/grade7-drafts\/daugiakampiai-1\/page\/0"/);
+assert.match(await lessonHtml(), /<img class="diagram" [^>]+src="data:image\/svg\+xml/);
+assert.doesNotMatch(await lessonHtml(), /\/page\/0|<image /);
 assert.deepEqual((await get(editPath)).publication,{path,active:false});
 for (const id of [...protectedIds, 'saknys']) {
   for (const prefix of ['lesson-text/','lesson-images/']) await call(prefix+'inline7-'+id,'GET',undefined,404);
@@ -212,6 +213,9 @@ await call('lesson-publication','PUT',{path,active:true,edition});
 const released = await lessonHtml(buyer);
 assert.match(released,/Antraštė &lt;x&gt;/);
 assert.match(released,/Mokytojo pamoka 2/);
+assert.match(released,/data-replacement src="\/api\/lesson-images\/inline7-daugiakampiai-1\/original\/1"/);
+assert.match(released,/max-width:52%/);
+assert.doesNotMatch(released,/data:image\/svg/);
 assert.doesNotMatch(released,/grade7-drafts|Pakeistas tekstas|Mokytojo tekstas √2|∠ABC|<image /);
 assert.equal((await call(imagesPath+'/original/1','GET',undefined,200,buyer)).headers.get('Content-Type'),'image/jpeg');
 await call(endpoint+'/page/0','GET',undefined,404);
@@ -222,3 +226,60 @@ await call(editPath,'GET',undefined,404,buyer);
 assert.doesNotMatch(await lessonHtml(buyer),/grade7-drafts|data-edition|Dar neviešinti/);
 for (const key of existing) assert.equal(db.prepare('SELECT value FROM app_settings WHERE key=?').get(key).value,'untouched');
 console.log('PASS: private sections, inline formatting, replacement images, explicit release, escaping and prior purchasers.');
+
+// All artwork is self-contained, correctly ordered and independent of private pages.
+const {buildEdition,renderEdition} = await import('../lib/grade7-sections.ts');
+const layouts = JSON.parse(readFileSync('lib/grade7-layout.json', 'utf8'));
+const drawings = new Set();
+const images = html => [...html.matchAll(/src="data:image\/svg\+xml;charset=utf-8,([^"]+)"/g)]
+  .map(match => decodeURIComponent(match[1]));
+let illustrated = 0;
+for (const {id,slug} of index) {
+  const mock = buildEdition(slug,id,{text:'Tekstas',example:'',source:'',reference:'',pages:0});
+  const html = renderEdition(mock);
+  const keys = mock.sections.flatMap(section => section.figures);
+  const vectors = images(html);
+  assert.equal(vectors.length,keys.length,id);
+  if (keys.length) illustrated++;
+  assert.equal((html.match(/<img class="diagram" [^>]+alt="[^"]+"/g)||[]).length,keys.length,id);
+  for (const [i,key] of keys.entries()) {
+    assert.equal(key,id+'-'+(i+1));
+    drawings.add(key);
+    const svg = vectors[i];
+    assert.match(svg,/^<svg [^>]*viewBox="0 0 \d+ \d+"[^>]*>[\s\S]+<\/svg>$/);
+    assert.doesNotMatch(svg,/<(?:script|image|use|style|foreignObject|iframe)\b|\b(?:on\w+|href)\s*=|url\((?!#)|<!|grade7-drafts/i);
+  }
+  // Old releases stored empty slots. They must never start showing the new art.
+  const legacy = {...mock,private:false,sections:mock.sections.map(section =>
+    ({...section,figures:section.figures.map(() => null)}))};
+  const old = renderEdition(legacy);
+  assert.equal(images(old).length,0);
+  assert.equal((old.match(/class="diagram"/g)||[]).length, keys.length);
+}
+assert.equal(illustrated,43);
+assert.equal(drawings.size,123);
+
+// Simulate keeping, resizing and removing different images, then explicitly
+// releasing rewritten text. A removal must not shift later slots.
+const multi = 'nelygybes-2', multiKey = 'inline7-'+multi;
+const multiPath = '/api/laipsniu-pamoka/'+multi;
+const multiHtml = async (headers=teacher) => (await call(multiPath.slice(5),'GET',undefined,200,headers)).text();
+await call(root+'/'+multi,'PUT',seed);
+const all = images(await multiHtml());
+assert.equal(all.length,4);
+await call('lesson-images/'+multiKey+'/original/2','DELETE');
+await call('lesson-images/'+multiKey+'/original/3','PATCH',{width:57});
+const remaining = [all[0],all[2],all[3]];
+assert.deepEqual(images(await multiHtml()),remaining);
+for (let i=1;i<=layouts['4.2'].sections.length;i++) {
+  await call('lesson-text/'+multiKey+'/'+(2*i),'PUT',{text:'Naujas paaiškinimas '+i});
+}
+await call('lesson-publication','PUT',{path:multiPath,active:true,edition:multiKey});
+const rewritten = await multiHtml();
+assert.deepEqual(images(rewritten),remaining);
+assert.match(rewritten,/max-width:57%/);
+assert.doesNotMatch(rewritten,/grade7-drafts|Mokytojo tekstas √2/);
+const snapshot = db.prepare('SELECT value FROM app_settings WHERE key=?').get('grade7_release:'+multi).value;
+assert.match(snapshot,/4\.2-1/);
+assert.doesNotMatch(snapshot,/svg|jpeg|reference|Mokytojo tekstas √2/);
+console.log('PASS: 123 vector drawings in 43 drafts, released rewrites, legacy slots, removal and resizing.');

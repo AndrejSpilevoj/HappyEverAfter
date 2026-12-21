@@ -1,4 +1,4 @@
-import { renderEdition, type Edition } from './grade7-sections';
+import { renderEdition, type Edition, type OriginalImage } from './grade7-sections';
 import equalExponents from './laipsniai/vienodi-rodikliai.json';
 import { diagrams } from './septinta/diagrams';
 import procentai from './septinta/procentai';
@@ -55,14 +55,14 @@ export const powersLessons = {
   'standartine-israiska': lesson8,
 };
 
-export function renderPowersLesson(slug: keyof typeof powersLessons, edition?: Edition) {
+export function renderPowersLesson(slug: keyof typeof powersLessons, edition?: Edition, originals?: OriginalImage[]) {
   const lesson = powersLessons[slug];
   const title = lesson.title.replace(/^\d+(?:\.\d+)*\.\s+/, '');
   const prefix = slug.split("-")[0];
   const topicId = Object.hasOwn(topicTitles, prefix) ? prefix : "laipsniu";
   const topicTitle = topicTitles[topicId] || "Laipsniai";
   const grid = '<div class="diagram" role="img" aria-label="Trys eilės po tris plyteles"><span class="grid" style="--n:3;--size:108px">' + '<i></i>'.repeat(9) + '</span></div>';
-  const sections = edition ? renderEdition(edition) : lesson.blocks.map((text, index) => {
+  const sections = edition ? renderEdition(edition, originals) : lesson.blocks.map((text, index) => {
     const heading = index % 2 === 0;
     const tag = heading ? 'h2' : 'p';
     const visual = slug === 'kvadratas-ir-kubas' && index === 1 ? grid : index === 1 ? (diagrams[slug] || '') : '';
@@ -73,5 +73,5 @@ export function renderPowersLesson(slug: keyof typeof powersLessons, edition?: E
 <link rel="stylesheet" href="/bandymai/temu-pamokos.css"><link rel="stylesheet" href="/bandymai/lesson-navigation.css"></head>
 <body><header class="lesson-site-header"><nav aria-label="Pagrindinė navigacija"><a class="lesson-brand" href="/"><img src="/logo.webp" alt="Matematika be streso"></a><a href="/pamokos">Pamokos ir testai</a><a href="/prieiga#kodas">Įvesti kodą</a><a href="/?area=teacher" data-teacher-link hidden>Mokytojo erdvė</a></nav></header><main><header><a href="/${topicId}-tema">← ${topicTitle}</a><p><small>7 klasė · ${topicTitle}</small></p><h1>${title}</h1></header>
 ${sections}<button id="start" class="primary">PASITIKRINK</button>
-<div id="history"></div><section id="quiz" hidden><h2 id="heading" tabindex="-1"></h2><div id="exercise"><p id="prompt"></p><p class="math" id="expression"></p><form id="form"><label for="answer">Tavo atsakymas</label><span class="answer-box"><input id="answer" type="text" required autocomplete="off" maxlength="32"><span id="confetti" aria-hidden="true"></span></span> <button class="primary" id="check">Tikrinti</button></form></div><div id="attempts"></div><p id="feedback" role="status"></p><div class="actions"><button id="solution" hidden>Rodyti sprendimą</button><button id="next" hidden>Toliau</button><button id="retry" hidden>Pakartoti klaidas</button><button id="again" hidden>Naujas testas</button></div></section></main><script src="/bandymai/temu-testas.js?v=bank-v1" defer></script><script src="/lesson-preview.js" defer></script><script src="/lesson-editor.js?v=${edition ? 'inline7-v1' : 'bank-v1'}" data-lesson="${slug}"${edition ? ` data-edition="inline7-${slug}"` : ''} defer></script></body></html>`;
+<div id="history"></div><section id="quiz" hidden><h2 id="heading" tabindex="-1"></h2><div id="exercise"><p id="prompt"></p><p class="math" id="expression"></p><form id="form"><label for="answer">Tavo atsakymas</label><span class="answer-box"><input id="answer" type="text" required autocomplete="off" maxlength="32"><span id="confetti" aria-hidden="true"></span></span> <button class="primary" id="check">Tikrinti</button></form></div><div id="attempts"></div><p id="feedback" role="status"></p><div class="actions"><button id="solution" hidden>Rodyti sprendimą</button><button id="next" hidden>Toliau</button><button id="retry" hidden>Pakartoti klaidas</button><button id="again" hidden>Naujas testas</button></div></section></main><script src="/bandymai/temu-testas.js?v=bank-v1" defer></script><script src="/lesson-preview.js" defer></script><script src="/lesson-editor.js?v=${edition ? 'inline7-v2' : 'bank-v1'}" data-lesson="${slug}"${edition ? ` data-edition="inline7-${slug}"` : ''} defer></script></body></html>`;
 }

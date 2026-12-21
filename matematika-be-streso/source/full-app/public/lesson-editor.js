@@ -282,7 +282,7 @@
         visual = picture;
         resize(width);
       };
-      if (saved?.replaced) installReplacement();
+      if (saved?.replaced && !original.hasAttribute('data-replacement')) installReplacement();
       else if (saved) resize(width);
       if (!editable || (edition && visual.hasAttribute('hidden'))) return;
       const controls = document.createElement('div');
@@ -351,6 +351,8 @@
           close.onclick = () => dialog.close();
           const copy = original.cloneNode(true);
           copy.style.maxWidth = '100%';
+          // Allow wide multi-part drawings to scroll at full size on phones.
+          if (copy.tagName === 'IMG') copy.style.minWidth = original.getAttribute('width') + 'px';
           dialog.style.cssText = 'width:min(96vw,960px);max-height:92vh;border:none;border-radius:16px';
           dialog.append(close, copy);
           dialog.onclose = () => dialog.remove();
@@ -753,7 +755,7 @@
     }).catch(() => {});
     if (!publication) return;
     import('/lesson-question-bank.js').then(({mountQuestionBank}) => mountQuestionBank(lesson)).catch(() => {});
-    const {bindPublication} = edition ? await import('/lesson-publication.js?v=inline7-v1')
+    const {bindPublication} = edition ? await import('/lesson-publication.js?v=inline7-v2')
       : await import('/lesson-publication.js');
     const controls = document.createElement('div');
     controls.className = 'lesson-edit-controls';
