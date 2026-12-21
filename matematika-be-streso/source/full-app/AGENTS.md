@@ -109,3 +109,9 @@ Paths are relative to the app directory:
 6. As of 20 November 2026, both the previous commit and the compact-dashboard commit had a failing GitHub "verify" check at "npx tsc --noEmit", while Cloudflare builds succeeded. The exact errors were not diagnosed. Recheck current results; do not assume new failures are pre-existing.
 7. Report what changed, deployment status and material verification limits honestly. Do not claim private-page inspection without authenticated access.
 8. Update this reference when the owner changes a lasting preference or architecture decision.
+
+## Private Grade 7 drafts
+
+- The teacher can work on textbook transcriptions and separate practice examples in a private editor for eligible unpublished lessons. Keep the five original public lessons excluded even if later hidden. Recheck publication for every read and write.
+- Preserve the original teaching text for comparison within each draft. Keep imports separate from lesson overrides, publication state, existing purchases and question banks. A draft can never be served to a pupil by the lesson route. Replace the old catalogue publication button for these drafts with a previous-version link.
+- Do not commit the teacher’s HTML package, book pages, transcriptions, private exports or database files. Test with synthetic data or in isolated in-memory storage.
