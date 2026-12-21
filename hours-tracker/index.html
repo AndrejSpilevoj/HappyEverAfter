@@ -97,8 +97,8 @@
   .kpi .up{color:#7f9a86} .kpi .down{color:#b08a7a}
   .stitle{font-size:15px; font-weight:600; margin:26px 0 4px}
   .shint{font-size:12px; color:var(--muted); margin-bottom:14px}
-  .cols{display:flex; align-items:flex-end; gap:10px; height:190px; padding-top:6px}
-  .col{flex:1; min-width:0; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center}
+  .cols{display:flex; align-items:flex-end; gap:10px; height:190px; padding-top:6px; overflow-x:auto}
+  .col{flex:1; min-width:58px; height:100%; display:flex; flex-direction:column; justify-content:flex-end; align-items:center}
   .col .bar{width:100%; max-width:60px; border-radius:12px 12px 4px 4px; min-height:3px;
             background:linear-gradient(180deg,#b7c4d2,#9fb0c2); box-shadow:0 4px 12px rgba(130,150,170,.25)}
   .col.now .bar{background:linear-gradient(180deg,#a8c3b0,#8fae99)}
@@ -191,7 +191,7 @@
 <script>
 // ====== CONFIG ======
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxOiZTxP1gi1INvdPnLtQSw5BDp66IT8FolrsQXSix2FBtZkfPL6B2z2C93nPcoTT8xWw/exec";   // Apps Script web app URL (ends with /exec)
-const MONTHS_SHOWN = 7;                         // columns in the summary table
+const DEMO_MONTHS = 7;                          // sample history only
 // ====================
 const DEMO = new URLSearchParams(location.search).has("demo") || SCRIPT_URL.startsWith("PASTE");
 const T = Tracker;
@@ -233,7 +233,7 @@ const demo = { people:[
     {id:"savanoriai",name:"Savanoriai",role:"",code:""},
     {id:"kuras",name:"Kuras",role:"",code:"1.1.1"}], log:[] };
 (function seed(){
-  const ms = T.lastMonths(MONTHS_SHOWN, new Date());
+  const ms = T.lastMonths(DEMO_MONTHS, new Date());
   demo.people.forEach((p,pi)=>ms.forEach((m,mi)=>{
     for(let k=0;k<4;k++) demo.log.push({person:p.id,date:m+"-"+String(3+k*6).padStart(2,"0"),
       from:"10:00",to:T.fmt(600+60*(1+(pi+mi+k)%3)).padStart(5,"0"),min:60*(1+(pi+mi+k)%3)});
@@ -264,11 +264,28 @@ async function call(payload){
   return r;
 }
 
+// Include every calendar month between the first entry and the latest entry or today.
+function monthsForLog(entries, now){
+  const current = T.lastMonths(1, now)[0];
+  let first = current, last = current;
+  for (const entry of entries) {
+    const m = /^(\d{4}-(?:0[1-9]|1[0-2]))-\d{2}$/.exec(entry.date);
+    if (!m) continue;
+    if (m[1] < first) first = m[1];
+    if (m[1] > last) last = m[1];
+  }
+  const monthNumber = key => Number(key.slice(0, 4))*12 + Number(key.slice(5))-1;
+  return Array.from({length:monthNumber(last)-monthNumber(first)+1}, (_,i)=>{
+    const n = monthNumber(first)+i;
+    return String(Math.floor(n/12)).padStart(4,"0")+"-"+String(n%12+1).padStart(2,"0");
+  });
+}
+
 async function load(){
   const r = await call({action:"data"});
   if(!r || !r.ok){ toast("Nepavyko įkelti duomenų"); return; }
   people = r.people; log = r.log;
-  months = T.lastMonths(MONTHS_SHOWN, new Date());
+  months = monthsForLog(log, new Date());
   if(sel>=people.length) sel=0;
   renderNames(); renderTable(); renderStats();
 }
@@ -276,13 +293,13 @@ async function load(){
 // ---- simple statistics for managers ----
 function colsHtml(items, fmtVal){
   const max=Math.max(1,...items.map(i=>i.value));
-  return '<div class="cols">'+items.map((i,k)=>
-    `<div class="col${k===items.length-1?" now":""}"><div class="val">${i.value>0?fmtVal(i.value):"–"}</div>`+
+  return '<div class="cols">'+items.map(i=>
+    `<div class="col${i.current?" now":""}"><div class="val">${i.value>0?fmtVal(i.value):"–"}</div>`+
     `<div class="bar" style="height:${Math.round(i.value/max*135)}px"></div><div class="lbl">${i.label}</div></div>`).join("")+'</div>';
 }
 function renderStats(){
   const box=$("statsBody"); if(!months.length){box.innerHTML=""; return}
-  const last=months[months.length-1], prev=months[months.length-2];
+  const [prev, last]=T.lastMonths(2, new Date());
   const inM=log.filter(e=>months.includes(e.date.slice(0,7)));
   const sum=a=>a.reduce((s,e)=>s+e.min,0);
   const cur=inM.filter(e=>e.date.startsWith(last)), pre=inM.filter(e=>e.date.startsWith(prev));
@@ -304,7 +321,7 @@ function renderStats(){
 
   // hours per month
   h+=`<div class="stitle">Valandos pagal mėnesius</div><div class="shint">Kiek valandų buvo dirbta kiekvieną mėnesį. Žalias stulpelis – šis mėnuo.</div>`;
-  h+=colsHtml(months.map(m=>({label:mLabel(m),value:sum(inM.filter(e=>e.date.startsWith(m)))})),T.fmt);
+  h+=colsHtml(months.map(m=>({label:mLabel(m),current:m===last,value:sum(inM.filter(e=>e.date.startsWith(m)))})),T.fmt);
 
   // hours per PĮP action
   const byCode={};
