@@ -12,7 +12,7 @@ const { readBank, sampleQuestions, checkAnswer } = await import('../lib/lesson-q
 const emptyDb = {prepare: () => ({bind: () => ({first: async () => null})})};
 const bank = await readBank(emptyDb, 'kvadratine-saknis');
 
-function loadQuiz() {
+function loadQuiz(lesson = 'kvadratine-saknis', source = bank, workedQuiz) {
  const elements = new Map();
  const storage = new Map();
  let requests = 0;
@@ -33,7 +33,7 @@ function loadQuiz() {
  const context = {
   document: {
    getElementById, createElement: element,
-   querySelector: () => ({dataset: {lesson: 'kvadratine-saknis'}}),
+   querySelector: () => ({dataset: {lesson, workedQuiz}}),
   },
   sessionStorage: {
    getItem: key => storage.get(key),
@@ -44,10 +44,10 @@ function loadQuiz() {
    requests++;
    const input = JSON.parse(body);
    if (url.endsWith('/start')) {
-    return Response.json({questions: sampleQuestions('kvadratine-saknis', bank,
-     new Map(input.seen.map((id, i) => [id, i]))), revision:bank.revision});
+    return Response.json({questions: sampleQuestions(lesson, source,
+     new Map(input.seen.map((id, i) => [id, i]))), revision:source.revision});
    }
-   const question = bank.questions.find(item => item.id === input.id);
+   const question = source.questions.find(item => item.id === input.id);
    const correct = checkAnswer(input.answer, question.answer);
    if (correct === null) return Response.json({message:'Įrašyk skaičių.'});
    return Response.json(correct || input.showSolution
@@ -151,6 +151,55 @@ test('typed answers still show hints, solutions, history, and mistake retries', 
  const rotation = new Map(app.storage);
  await get('start')['lesson-test-preview']();
  assert.deepEqual(app.storage, rotation);
+});
+
+test('Part II explains each mistake immediately and preserves the first-attempt score', async () => {
+ const lesson = 'vektoriai-1';
+ const source = await readBank(emptyDb, lesson);
+ const {get, requests} = loadQuiz(lesson,source,'true');
+ function current() {
+  const expression = get('expression').children.filter(part=>typeof part==='string').join('');
+  return source.questions.find(q=>q.expression===expression);
+ }
+ const submit = async value => {
+  get('answer').value = value;
+  get('form').onsubmit({preventDefault() {}});
+  await new Promise(resolve => setImmediate(resolve));
+ };
+ await get('start')['lesson-test-preview']();
+ const first = current();
+ assert.match(get('expression').children[1].src,/^data:image\/svg\+xml/);
+ await submit('abc');
+ assert.match(get('feedback').textContent,/Įrašyk skaičių/);
+ assert.equal(get('next').hidden,true);
+ await submit('-100');
+ assert.equal(requests(),3);
+ assert.equal(get('feedback').textContent,'Kaip spręsti?\n'+first.solution);
+ assert.equal(get('next').hidden,false);
+ assert.equal(get('solution').textContent,'Bandyti dar kartą');
+ assert.equal(get('solution').hidden,false);
+ get('solution').onclick();
+ assert.equal(current().id,first.id);
+ assert.equal(get('answer').disabled,false);
+ assert.equal(get('feedback').textContent,'');
+ await submit('-100');
+ assert.equal(get('feedback').textContent,'Kaip spręsti?\n'+first.solution);
+ await get('solution').onclick();
+ await submit(first.answer);
+ const second = current();
+ await submit('1000');
+ assert.equal(get('feedback').textContent,'Kaip spręsti?\n'+second.solution);
+ get('next').onclick();
+ for(let i=2;i<10;i++) await submit(current().answer);
+ assert.equal(get('history').children.length,10);
+ assert.match(get('feedback').textContent,/8 iš 10/);
+ assert.equal(get('retry').hidden,false);
+ get('retry').onclick();
+ assert.equal(get('heading').textContent,'Užduotis 1 iš 2');
+ assert.equal(current().id,first.id);
+ await submit(first.answer);
+ await submit(second.answer);
+ assert.match(get('feedback').textContent,/2 iš 2/);
 });
 
 test('locked preview excerpt and all five typed tasks match the current lesson and quiz', () => {

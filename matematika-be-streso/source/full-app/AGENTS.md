@@ -122,3 +122,4 @@ Paths are relative to the app directory:
 - The four Part II topics use the same section editor, numbered image slots, private references and explicit rewrite approval as Grade 7. The existing inline7 storage prefix is shared. Keep grade-specific import routes separate and retain the g8- prefix for drawing and layout IDs.
 - Preserve the original teaching text in editable paragraphs and the corresponding redrawn figures in replaceable image slots. Keep textbook pages and transcriptions exclusively in private storage. Do not include them in Git or public previews.
 - Check both scripts/check-grade7-drafts.mjs and scripts/check-grade8-drafts.mjs before deploying changes to shared drafts.
+- Keep Part II practice aligned with the corresponding lesson. Use small numbers, familiar situations and clear worked solutions in Lithuanian. Show the method and result immediately after a wrong answer, with retry available. Preserve 50 questions per lesson and 10 per round.

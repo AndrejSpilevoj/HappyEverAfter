@@ -3,9 +3,12 @@ import staticSeeds from './question-seeds.json';
 import { nelygybes7Seed } from './septinta/nelygybes-7-questions';
 import { nelygybes8Seed } from './septinta/nelygybes-8-questions';
 import { powersLessons } from './laipsniu-pamokos';
+import { partTwoLessons } from './astunta/lessons';
+import type { QuizFigure } from './astunta/figures';
 
 type Content = { expression: string; answer: string; hint: string; solution: string };
-type Seed = Content[] | { tiers: { count: number; questions: Content[] }[] };
+type SeedQuestion = Content & { figure?: QuizFigure };
+type Seed = SeedQuestion[] | { tiers: { count: number; questions: SeedQuestion[] }[] };
 type Question = Content & { id: string; difficulty: number; enabled: boolean };
 type Bank = { revision: string; questions: Question[] };
 const seeds: Record<string, Seed> = staticSeeds;
@@ -16,6 +19,7 @@ const simpleInequalityRevision = 'inequality-4.7-v2:';
 const systemRevision = 'inequality-4.9-v2:';
 
 function seedRevision(lesson: string) {
+  if (Object.hasOwn(partTwoLessons, lesson)) return 'grade8-part2-worked-v2';
   if (lesson === 'nelygybes-9') return systemRevision + 'seed';
   return lesson === simpleInequalityLesson ? simpleInequalityRevision + 'seed' : 'seed-v1';
 }
@@ -25,7 +29,7 @@ function savedRevision(lesson: string) {
   return (lesson === 'nelygybes-9' ? systemRevision : prefix) + crypto.randomUUID();
 }
 
-function seedTiers(lesson: string, legacy = false) {
+function seedTiers(lesson: string, legacy = false): { count: number; questions: SeedQuestion[] }[] {
   if (lesson === simpleInequalityLesson) return nelygybes7Seed.tiers;
   if (lesson === 'nelygybes-8' && !legacy) return nelygybes8Seed.tiers;
   if (lesson === 'saknis-is-sandaugos') return productRootSeed.tiers;
@@ -41,8 +45,8 @@ function seedTiers(lesson: string, legacy = false) {
 
 function seededQuestions(lesson: string, legacy = false): Question[] {
   return seedTiers(lesson, legacy).flatMap(({questions}, tier) =>
-    questions.map((question, index) => ({
-      ...question, id: `seed-${tier + 1}-${index + 1}`, difficulty: tier + 1, enabled: true,
+    questions.map(({expression, answer, hint, solution}, index) => ({
+      expression, answer, hint, solution, id: `seed-${tier + 1}-${index + 1}`, difficulty: tier + 1, enabled: true,
     })));
 }
 
@@ -166,8 +170,18 @@ export function sampleQuestions(lesson: string, bank: Bank, seen: Map<string, nu
     selected.push(...group.splice(0, Math.min(extra, testSize - selected.length)));
   }
   selected.push(...groups.flat().slice(0, testSize - selected.length));
+  // Keep the teacher's editable bank text-only. Only attach art to a matching prompt.
+  const figures = new Map<string, QuizFigure>();
+  if (Object.hasOwn(partTwoLessons, lesson)) {
+    for (const tier of tiers) for (const item of tier.questions) {
+      if (item.figure) figures.set(item.expression, item.figure);
+    }
+  }
   return selected.sort((a, b) => a.difficulty - b.difficulty)
-    .map(({id, expression, difficulty}) => ({id, expression, difficulty}));
+    .map(({id, expression, difficulty}) => {
+      const figure = figures.get(expression);
+      return {id, expression, difficulty, ...(figure ? {figure} : {})};
+    });
 }
 
 export function questionFields(data: Record<string, unknown>, lesson: string) {

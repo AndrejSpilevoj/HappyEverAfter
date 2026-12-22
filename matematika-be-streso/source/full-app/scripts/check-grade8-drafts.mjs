@@ -46,7 +46,7 @@ const call = async (route, method = 'GET', body, status = 200, headers = teacher
   return result;
 };
 const get = async route => (await call(route)).json();
-const {readBank, sampleQuestions} = await import('../lib/lesson-question-bank.ts');
+const {readBank, sampleQuestions, checkAnswer, questionFields} = await import('../lib/lesson-question-bank.ts');
 const layouts = JSON.parse(readFileSync('lib/grade8-layout.json','utf8'));
 const root = 'grade8-drafts';
 const {eligible, index} = await get(root);
@@ -87,6 +87,7 @@ const privateText = /Privatus pavyzdys|Bandomasis tekstas|Privati nuoroda|Sintet
 await call(endpoint,'PUT',seed,403,{...teacher,origin:'https://other.test'});
 let count = 0, blocks;
 const allKeys = new Set();
+let illustrations = 0;
 for (const item of index) {
   const lesson = offered.get(item.slug);
   assert.ok(lesson && lesson.title === item.title && !/^\d+\./.test(item.title), item.slug);
@@ -96,6 +97,7 @@ for (const item of index) {
   const draftRoute = root+'/'+item.slug;
   await call(draftRoute,'PUT',{...seed,text});
   const html = await (await call(lesson.path.slice(5))).text();
+  assert.match(html, /data-worked-quiz="true"/);
   const keys = layout.sections.flatMap(section => section.slice(2));
   assert.ok(keys.length >= 1,item.slug);
   const vectors = [...html.matchAll(/src="data:image\/svg\+xml;charset=utf-8,([^"]+)"/g)];
@@ -118,18 +120,43 @@ for (const item of index) {
   const bank = await readBank(globalThis.__checkWorkerEnv.DB,item.slug);
   assert.equal(bank.questions.length,50,item.slug);
   assert.equal(new Set(bank.questions.map(q => q.expression)).size,50,item.slug);
+  assert.notEqual(bank.revision,'seed-v1');
   const seen = new Map();
+  const answers = new Map(bank.questions.map(q=>[q.id,q]));
+  const quiz = 'lesson-test/'+item.slug;
+  await call(quiz+'/start','POST',{},404,pupil);
+  const start = await (await call(quiz+'/start','POST',{preview:true})).json();
+  assert.equal(start.questions.length,10);
+  assert.equal(start.revision,bank.revision);
+  await call(quiz+'/answer','POST',{revision:'seed-v1',id:start.questions[0].id,answer:'0'},409);
   for (let turn=0;turn<5;turn++) {
     const test = sampleQuestions(item.slug,bank,seen);
     assert.deepEqual(test.map(q=>q.difficulty),[1,2,3,4,5,6,7,8,9,10]);
     for (const q of test) {
       assert.ok(!seen.has(q.id) && !('answer' in q) && !('solution' in q), item.slug);
+      assert.ok(!('hint' in q));
+      if (q.figure) {
+        assert.match(q.figure.svg,/^<svg [^>]+>[\s\S]+<\/svg>$/);
+        assert.doesNotMatch(q.figure.svg,/<(?:script|image|use|foreignObject|iframe)\b|\b(?:on\w+|href)\s*=|NaN|undefined|Infinity/i);
+        assert.ok(q.figure.alt);
+        illustrations++;
+      }
+      const source = answers.get(q.id);
+      assert.ok(questionFields(source,item.slug));
+      assert.equal(checkAnswer(source.answer,source.answer),true);
+      assert.match(source.solution, /[a-ząčęėįšųūž]{4}/iu);
+      assert.ok(source.solution.includes(source.answer) && source.solution !== source.hint);
+      const submission = {revision:bank.revision, id:q.id, preview:true, showSolution:true};
+      const response = await call(quiz+'/answer','POST',{...submission,answer:'-999999'});
+      assert.deepEqual(await response.json(),{correct:false,solution:source.solution});
       seen.set(q.id,turn);
     }
   }
   count += seen.size;
 }
 assert.equal(count,1200);
+assert.ok(illustrations >= 230);
+console.log('PASS: all '+count+' mistakes return worked answers, '+illustrations+' illustrated questions.');
 assert.deepEqual(await get('grade7-drafts'),previous);
 assert.equal((await get(endpoint)).draft.pages,2);
 await call(endpoint,'PUT',seed,409);

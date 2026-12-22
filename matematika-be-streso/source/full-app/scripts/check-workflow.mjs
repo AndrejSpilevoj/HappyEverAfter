@@ -286,7 +286,7 @@ assert.equal(await lessonAccessStatus(requestFor(unpublishedLesson,{cookie:activ
 assert.equal((await redeemCode(secondCode,'saknu-2')).status,409);
 console.log('PASS: mixed code checkout, Stripe signature and amount, replay-safe issuance, activation email, permanent code binding and paid access.');
 
-const {topics:lessonTopics} = await import('../lib/lesson-offers.ts');
+const {topics:lessonTopics,grade8PartTwoPaths} = await import('../lib/lesson-offers.ts');
 const {renderLockedLesson} = await import('../lib/locked-lesson.ts');
 const {lockedLesson} = await import('../lib/server.ts');
 const cubeText = 'lesson-text/kubine-saknis';
@@ -438,7 +438,12 @@ for (const lesson of lessonTopics.flatMap(topic => topic.lessons)) {
  assert.equal(new Set(preview.questions.map(item => item.id)).size,10,slug);
  assert.deepEqual(preview.questions.map(item => item.difficulty),
   preview.questions.map(item => item.difficulty).sort((a,b) => a-b),slug);
- assert.ok(preview.questions.every(item => Object.keys(item).sort().join(',') === 'difficulty,expression,id'),slug);
+ for(const item of preview.questions){
+  const illustrated = grade8PartTwoPaths.has(lesson.path) && item.figure;
+  assert.deepEqual(Object.keys(item).sort(),illustrated
+   ? ['difficulty','expression','figure','id'] : ['difficulty','expression','id'],slug);
+  if(illustrated) assert.deepEqual(Object.keys(item.figure).sort(),['alt','svg'],slug);
+ }
 }
 assert.equal(sqlite.prepare("SELECT COUNT(*) AS count FROM app_settings WHERE key LIKE 'lesson_question_bank:%'").get().count,0);
 const before = await startTest();

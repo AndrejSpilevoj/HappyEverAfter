@@ -1,6 +1,7 @@
 (() => {
 'use strict';
-const lesson = document.querySelector('script[data-lesson]').dataset.lesson;
+const {lesson, workedQuiz} = document.querySelector('script[data-lesson]').dataset;
+const explainOnMistake = workedQuiz === 'true';
 const endpoint = '/api/lesson-test/' + encodeURIComponent(lesson) + '/';
 const rotationKey = 'quiz-bank-rotation:' + lesson;
 let revision, preview = false, pending = false, lastAnswer;
@@ -38,22 +39,34 @@ function line(tag,text){
  });
  return node;
 }
+function promptLine(question){
+ const p = line('p',question.expression);
+ if (explainOnMistake && question.figure) {
+  const img = document.createElement('img');
+  img.className = 'quiz-figure';
+  img.alt = question.figure.alt;
+  img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(question.figure.svg);
+  p.append(img);
+ }
+ return p;
+}
 function recordAnswer(value,correct){
- el('attempts').append(line('p','Tavo atsakymas: '+value+(correct?' ✓ Teisingai.':' – pabandyk dar kartą.')));
+ const message = correct ? ' ✓ Teisingai.' : explainOnMistake ? ' – neteisingai.' : ' – pabandyk dar kartą.';
+ el('attempts').append(line('p','Tavo atsakymas: '+value+message));
 }
 function keepQuestion(){
  const card=document.createElement('section');
- const expression=line('p',questions[index].expression);
+ const expression=promptLine(questions[index]);
  expression.className='math';
  card.append(line('h2',el('heading').textContent),expression,...Array.from(el('attempts').children),line('p',el('feedback').textContent));
  el('history').append(card);
 }
-function show(){
+function show(retry = false){
  const q=questions[index];
  lastAnswer = undefined;
  el('heading').textContent='Užduotis '+(index+1)+' iš '+questions.length;
- el('expression').replaceChildren(...line('p',q.expression).childNodes);
- el('attempts').replaceChildren();
+ el('expression').replaceChildren(...promptLine(q).childNodes);
+ if (!retry) el('attempts').replaceChildren();
  el('answer').value='';el('answer').disabled=false;el('check').hidden=false;
  el('next').hidden=true;el('solution').hidden=true;el('feedback').textContent='';
  el('answer').focus({preventScroll:true});
@@ -93,7 +106,7 @@ async function answer(raw, showSolution = false) {
  pending = true;
  el('answer').readOnly = true;
  try {
-  const result = await request('answer', {id: questions[index].id, revision, answer: raw, showSolution});
+  const result = await request('answer', {id: questions[index].id, revision, answer: raw, showSolution: showSolution || explainOnMistake});
   if (result.message) {
    el('feedback').textContent = result.message;
    return;
@@ -112,7 +125,14 @@ async function answer(raw, showSolution = false) {
   const q = questions[index];
   if (!missed.includes(q)) {
    missed.push(q);
-   el('attempts').append(line('p', 'Patarimas: ' + result.hint));
+   if (!explainOnMistake) el('attempts').append(line('p', 'Patarimas: ' + result.hint));
+  }
+  if (explainOnMistake) {
+   el('feedback').textContent = 'Kaip spręsti?\n' + result.solution;
+   finishQuestion();
+   el('solution').textContent = 'Bandyti dar kartą';
+   el('solution').hidden = false;
+   return;
   }
   lastAnswer = raw;
   el('feedback').textContent = result.hint;
@@ -135,7 +155,11 @@ el('form').onsubmit = event => {
  event.preventDefault();
  answer(el('answer').value.trim());
 };
-el('solution').onclick = () => answer(lastAnswer, true);
+el('solution').onclick = () => {
+ if (pending) return;
+ if (explainOnMistake) show(true);
+ else return answer(lastAnswer, true);
+};
 function advance(){
  keepQuestion();
  if(++index<questions.length){show();return;}
