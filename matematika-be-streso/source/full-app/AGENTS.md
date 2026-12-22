@@ -116,3 +116,9 @@ Paths are relative to the app directory:
 - Use the regular lesson editor for drafts. Keep the order of drawing IDs in grade7-layout.json stable because uploaded replacements, deletions and widths use one-based slot numbers. Hand-drawn SVGs in lib/grade7-art can carry through to an explicitly approved rewrite. Keep scans confined to the teacher’s reference view and keep older releases unchanged.
 - Preserve the original teaching text for comparison within each draft. Keep imports separate from lesson overrides, publication state, existing purchases and question banks. A draft can never be served to a pupil by the lesson route. Replace the old catalogue publication button for these drafts with a previous-version link.
 - Do not commit the teacher’s HTML package, book pages, transcriptions, private exports or database files. Test with synthetic data or in isolated in-memory storage.
+
+## Grade 8, Part II
+
+- The four Part II topics use the same section editor, numbered image slots, private references and explicit rewrite approval as Grade 7. The existing inline7 storage prefix is shared. Keep grade-specific import routes separate and retain the g8- prefix for drawing and layout IDs.
+- Preserve the original teaching text in editable paragraphs and the corresponding redrawn figures in replaceable image slots. Keep textbook pages and transcriptions exclusively in private storage. Do not include them in Git or public previews.
+- Check both scripts/check-grade7-drafts.mjs and scripts/check-grade8-drafts.mjs before deploying changes to shared drafts.

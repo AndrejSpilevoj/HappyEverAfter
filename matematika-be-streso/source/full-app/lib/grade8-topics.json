@@ -1,0 +1,126 @@
+[
+  {
+    "id": "vektoriai",
+    "grade": 8,
+    "title": "Vektoriai",
+    "lessons": [
+      {
+        "path": "/api/laipsniu-pamoka/vektoriai-1",
+        "title": "Vektoriaus sąvoka"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/vektoriai-2",
+        "title": "Vektorių lygumas"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/vektoriai-3",
+        "title": "Vektorių sudėtis"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/vektoriai-4",
+        "title": "Vektorių atimtis"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/vektoriai-5",
+        "title": "Vektoriaus daugyba iš skaičiaus"
+      }
+    ]
+  },
+  {
+    "id": "plokstumos",
+    "grade": 8,
+    "title": "Plokštumos figūros",
+    "lessons": [
+      {
+        "path": "/api/laipsniu-pamoka/plokstumos-1",
+        "title": "Pitagoro teorema"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/plokstumos-2",
+        "title": "Atvirkštinė Pitagoro teorema"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/plokstumos-3",
+        "title": "Atstumas tarp dviejų koordinačių plokštumos taškų"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/plokstumos-4",
+        "title": "Stačiojo trikampio statinis, esantis prieš 30° kampą"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/plokstumos-5",
+        "title": "Lygiašonis ir lygiakraštis trikampiai"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/plokstumos-6",
+        "title": "Trikampio vidurio linija"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/plokstumos-7",
+        "title": "Trapecijos vidurio linija"
+      }
+    ]
+  },
+  {
+    "id": "erdviniai",
+    "grade": 8,
+    "title": "Erdviniai kūnai",
+    "lessons": [
+      {
+        "path": "/api/laipsniu-pamoka/erdviniai-1",
+        "title": "Stačioji prizmė"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/erdviniai-2",
+        "title": "Taisyklingoji piramidė"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/erdviniai-3",
+        "title": "Ritinys"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/erdviniai-4",
+        "title": "Kūgis"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/erdviniai-5",
+        "title": "Rutulys ir sfera"
+      }
+    ]
+  },
+  {
+    "id": "duomenys",
+    "grade": 8,
+    "title": "Duomenys",
+    "lessons": [
+      {
+        "path": "/api/laipsniu-pamoka/duomenys-1",
+        "title": "Empirinis skirstinys"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/duomenys-2",
+        "title": "Sukauptasis ir sukauptasis santykinis dažniai"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/duomenys-3",
+        "title": "Sugrupuotų duomenų stulpelinė diagrama"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/duomenys-4",
+        "title": "Histograma"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/duomenys-5",
+        "title": "Imties skaitinės charakteristikos"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/duomenys-6",
+        "title": "Kvartiliai"
+      },
+      {
+        "path": "/api/laipsniu-pamoka/duomenys-7",
+        "title": "Stačiakampė diagrama su „ūsais“"
+      }
+    ]
+  }
+]

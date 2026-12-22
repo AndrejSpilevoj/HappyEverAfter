@@ -1,6 +1,7 @@
 (() => {
   const lesson = document.currentScript.dataset.lesson;
   const edition = document.currentScript.dataset.edition;
+  const grade = document.currentScript.dataset.grade === '8' ? 8 : 7;
   const endpoint = '/api/lesson-text/' + (edition || lesson);
   const imageEndpoint = '/api/lesson-images/' + (edition || lesson);
   const imageLists = new Map();
@@ -80,6 +81,39 @@
     }));
   }
 
+  // Keep the draft editable as plain text. MathML stretches a vector arrow
+  // over both endpoint letters and renders the short surface-area subscripts.
+  function showNotation(block) {
+    if (grade !== 8 || !edition) return;
+    const nodes = [];
+    const walker = document.createTreeWalker(block, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    const math = name => document.createElementNS('http://www.w3.org/1998/Math/MathML', name);
+    for (const node of nodes) {
+      if (node.parentElement.closest('math, [data-lesson-symbol]')) continue;
+      const text = node.data;
+      const parts = [];
+      let start = 0;
+      for (const match of text.matchAll(/([A-Z]{2}|[a-z0])⃗|([SPM])_(pagr|šon|pav|DSC|d)\b/gu)) {
+        const span = document.createElement('span');
+        span.dataset.lessonSymbol = match[0];
+        const expr = math('math');
+        const notation = math(match[1] ? 'mover' : 'msub');
+        const base = math(match[1] === '0' ? 'mn' : 'mi');
+        base.textContent = match[1] || match[2];
+        const suffix = math(match[1] ? 'mo' : 'mtext');
+        if (match[1]) suffix.setAttribute('stretchy', 'true');
+        suffix.textContent = match[1] ? '→' : match[3];
+        notation.append(base, suffix);
+        expr.append(notation);
+        span.append(expr);
+        parts.push(text.slice(start, match.index), span);
+        start = match.index + match[0].length;
+      }
+      if (parts.length) node.replaceWith(...parts, text.slice(start));
+    }
+  }
+
   function readRuns(element) {
     const runs = [];
     function add(text, mask) {
@@ -103,6 +137,10 @@
         return;
       }
       if (!(node instanceof HTMLElement)) return;
+      if (node.dataset.lessonSymbol) {
+        add(node.dataset.lessonSymbol, mask);
+        return;
+      }
       const fraction = node.dataset.lessonFraction?.match(fractionPattern);
       const power = node.dataset.lessonPower?.match(powerPattern);
       if (fraction || power) {
@@ -122,6 +160,7 @@
 
   function render(block, text, runs, size) {
     renderRuns(block, runs || [[text, 0]]);
+    showNotation(block);
     block.hidden = !text.trim();
     if (size) block.dataset.textSize = size;
     if (block.tagName === 'SUMMARY' && block.hidden) block.parentElement.open = true;
@@ -738,6 +777,7 @@
     if (!response.ok) throw new Error('Read failed');
     return response.json();
   };
+  blocks.forEach(showNotation);
   read(endpoint).then(async ({blocks: saved, formatting, sizes, videoId, publication}) => {
     for (const block of blocks) {
       const text = saved[block.dataset.lessonText];
@@ -769,7 +809,7 @@
     underTitle?.after(controls);
     if (edition && !publication.active) {
       const book = document.createElement('a');
-      book.href = '/api/grade7-drafts/' + lesson + '/reference';
+      book.href = '/api/grade' + grade + '-drafts/' + lesson + '/reference';
       book.textContent = 'Vadovėlis';
       book.target = '_blank';
       book.rel = 'noopener';

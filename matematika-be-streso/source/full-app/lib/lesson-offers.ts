@@ -1,3 +1,7 @@
+import partTwo from './grade8-topics.json';
+
+export const grade8PartTwoPaths = new Set(partTwo.flatMap(t => t.lessons.map(l => l.path)));
+
 // Published offers and their lesson paths. Keep checkout amounts on the server.
 export type Lesson = { path: string; title: string; free?: boolean };
 export type Topic = { id: string; grade: number; title: string; lessons: Lesson[] };
@@ -74,6 +78,7 @@ export const topics: Topic[] = [
       }
     ]
   },
+  ...partTwo,
   {
     "id": "laipsniu",
     "grade": 7,

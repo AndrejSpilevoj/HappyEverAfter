@@ -1,7 +1,7 @@
 import { redeemTeacherLessonCode, teacherCodePaths } from './teacher-lesson-codes';
 import { parseCodeCart, sendCodeOrder, redeemAccessCode, purchasedCodePaths, codeHash } from './access-codes';
 import { env as runtimeEnv } from 'cloudflare:workers';
-import { findOffer, publicLessonUrl, topics } from './lesson-offers';
+import { findOffer, grade8PartTwoPaths, publicLessonUrl, topics } from './lesson-offers';
 import { activeLessonPaths, checkoutPaths, ensureLessonPublication, lessonByPath } from './lesson-publication';
 import { createLessonCheckout, verifyLessonWebhook } from './lesson-stripe';
 
@@ -224,7 +224,10 @@ export async function redeemLessonCode(req: Request, db: D1Database, deliver: (n
 export async function purchasedLessonPaths(req: Request, db: D1Database, live = (runtimeEnv as { LESSON_LIVE_ENABLED?: string }).LESSON_LIVE_ENABLED === 'true'): Promise<string[]> {
   const cookies = req.headers.get('Cookie') || '';
   const preview = cookies.match(/(?:^|;\s*)math_lesson_preview=([A-F0-9]{32})(?=;|$)/)?.[1];
-  if (preview && await validPreviewCode(preview)) return [...lessonByPath.keys()];
+  if (preview && await validPreviewCode(preview)) {
+    const active = await activeLessonPaths(db);
+    return [...lessonByPath.keys()].filter(path => !grade8PartTwoPaths.has(path) || active.has(path));
+  }
   const codes = [...cookies.matchAll(/(?:^|;\s*)math_lesson_[0-9a-f-]{36}=([A-F0-9]{32})(?=;|$)/g)]
     .map(match => match[1]);
   const temporary = await teacherCodePaths(req,db);
@@ -238,6 +241,7 @@ export async function purchasedLessonPaths(req: Request, db: D1Database, live = 
     `SELECT o.kind, o.offer_id, p.paths FROM lesson_orders o LEFT JOIN lesson_order_publication p ON p.order_id=o.id WHERE o.expires_at>? AND substr(o.session_id, 1, 8) = ? AND o.code_hash IN (${placeholders})`,
   ).bind(Date.now(), live ? 'cs_live_' : 'cs_test_', ...hashes).all<{ kind: string; offer_id: string; paths: string | null }>();
   const paths = new Set([...temporary,...await purchasedCodePaths(db,hashes,live)]);
+  let published: Set<string> | undefined;
   for (const order of results) {
     if (order.paths !== null) {
       for (const path of JSON.parse(order.paths) as string[]) paths.add(path);
@@ -253,7 +257,15 @@ export async function purchasedLessonPaths(req: Request, db: D1Database, live = 
     for (const topic of topics) {
       if (order.kind === 'topic' && topic.id === order.offer_id ||
           order.kind === 'grade' && String(topic.grade) === order.offer_id) {
-        for (const lesson of topic.lessons) paths.add(lesson.path);
+        // A legacy grade pass follows the catalogue. Never extend it to private
+        // Part II material. Purchases with an explicit path snapshot stay intact.
+        for (const lesson of topic.lessons) {
+          if (grade8PartTwoPaths.has(lesson.path)) {
+            published ??= await activeLessonPaths(db);
+            if (!published.has(lesson.path)) continue;
+          }
+          paths.add(lesson.path);
+        }
       }
     }
   }

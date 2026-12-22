@@ -5,9 +5,9 @@ import { renderLockedLesson } from './locked-lesson';
 import { activeLessonPaths, lessonByPath, setLessonPublication } from './lesson-publication';
 import { sitemap } from './site-seo';
 import { renderCatalog } from './lesson-catalog';
-import { grade7DraftRoute, grade7DraftSlug, lessonEdition, publishEdition } from './grade7-drafts';
+import { draftRoute, draftSlug, lessonEdition, publishEdition } from './grade7-drafts';
 import type { OriginalImage } from './grade7-sections';
-import { topics } from './lesson-offers';
+import { grade8PartTwoPaths, topics } from './lesson-offers';
 import { lessonCheckout, lessonWebhook, redeemLessonCode, purchasedLessonPaths, teacherTesterCode } from './lesson-payments';
 import {powersLessons, renderPowersLesson} from './laipsniu-pamokos';
 import numberSetLessons from './aibiu-pamokos.json';
@@ -288,7 +288,13 @@ export async function lockedLesson(req: Request, path: string) {
   }
  }
  const excerpt: Record<string,string> = {};
- if(slug && Object.hasOwn(lessonTextBlocks,slug)){
+ if(slug && grade8PartTwoPaths.has(path)){
+  const release = await lessonEdition(db(),path,false);
+  if(release?.sections.length){
+   excerpt['1']=release.sections[0].heading;
+   excerpt['2']=release.sections[0].text;
+  }
+ } else if(slug && Object.hasOwn(lessonTextBlocks,slug)){
   const {results}=await db().prepare('SELECT key,value FROM app_settings WHERE key IN (?,?)')
    .bind('lesson_text:'+slug+':1','lesson_text:'+slug+':2').all<{key:string;value:string}>();
   for(const row of results) excerpt[row.key.slice(-1)]=row.value;
@@ -323,9 +329,9 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   if(req.headers.get('origin')!==url.origin || req.headers.get('sec-fetch-site')==='cross-site')fail('Neteisinga užklausos kilmė.',403);
   if(Number(req.headers.get('content-length')||0)>27*1024*1024)fail('Failai per dideli.',413);
  }
- if(path[0]==='grade7-drafts'){
+ if(path[0]==='grade7-drafts' || path[0]==='grade8-drafts'){
   teacher(await actor(req));
-  return await grade7DraftRoute(db(),req,path);
+  return await draftRoute(db(),req,path);
  }
  if(key==='home-quiz' && method==='GET'){
   const paths = [...await activeLessonPaths(db())].filter(path => lessonByPath.has(path));
@@ -361,7 +367,8 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   const data = await req.json().catch(() => null) as {path?: unknown; active?: unknown; edition?: unknown} | null;
   if(typeof data?.path!=='string' || !lessonByPath.has(data.path) || typeof data.active!=='boolean')fail('Neteisinga pamoka arba būsena.');
   const {path: lessonPath, active} = data;
-  const inline = active && grade7DraftSlug(lessonPath) ? await lessonEdition(db(),lessonPath,true) : undefined;
+  const inline = active && draftSlug(lessonPath) ? await lessonEdition(db(),lessonPath,true) : undefined;
+  if(active && grade8PartTwoPaths.has(lessonPath) && !inline)fail('Pirmiausia įkelkite pamokos juodraštį.',409);
   if(inline?.private){
    if(data.edition!=='inline7-'+inline.slug)fail('Pamoką skelbkite iš redaguoto juodraščio.',409);
    const problem = await publishEdition(db(),lessonPath,inline);
@@ -655,8 +662,12 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   if(status!==200)fail('Pamoka nerasta.',status);
   const slug=path[1];
   if(!Object.hasOwn(powersLessons,slug))fail('Pamoka nerasta.',404);
-  const edition = grade7DraftSlug('/api/'+key)
+  const edition = draftSlug('/api/'+key)
    ? await lessonEdition(db(),'/api/'+key,(await actor(req))?.role==='teacher') : undefined;
+  if(!edition && grade8PartTwoPaths.has('/api/'+key)){
+   if((await actor(req))?.role!=='teacher')fail('Pamoka nerasta.',404);
+   return await draftRoute(db(),req,['grade8-drafts',slug,'editor']);
+  }
   const originals = edition?.sections.some(section => section.figures.some(Boolean))
    ? await originalImages('inline7-'+slug) : undefined;
   return new Response(renderPowersLesson(slug as keyof typeof powersLessons,edition,originals),{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'private, no-store'}});
