@@ -1,0 +1,695 @@
+{
+  "g8-6.1": {
+    "lines": 12,
+    "sections": [
+      [
+        "Kada svarbi ir kryptis?",
+        0
+      ],
+      [
+        "Kas yra kryptinė atkarpa?",
+        1,
+        "g8-6.1-1"
+      ],
+      [
+        "Kaip žymimas vektorius?",
+        3,
+        "g8-6.1-2",
+        "g8-6.1-3"
+      ],
+      [
+        "Kuris vektorius vadinamas nuliniu?",
+        7,
+        "g8-6.1-4"
+      ],
+      [
+        "Kas yra vektoriaus ilgis?",
+        9,
+        "g8-6.1-5"
+      ]
+    ]
+  },
+  "g8-6.2": {
+    "lines": 10,
+    "sections": [
+      [
+        "Kokios yra vektorių kryptys?",
+        0,
+        "g8-6.2-1"
+      ],
+      [
+        "Kada vektoriai vienakrypčiai, o kada priešpriešiai?",
+        1
+      ],
+      [
+        "O kaip su nuliniu vektoriumi?",
+        5
+      ],
+      [
+        "Kada vektoriai lygūs arba priešingi?",
+        6,
+        "g8-6.2-2"
+      ]
+    ]
+  },
+  "g8-6.3": {
+    "lines": 12,
+    "sections": [
+      [
+        "Kaip atidėti vektorių iš taško?",
+        0,
+        "g8-6.3-1"
+      ],
+      [
+        "Kas yra dviejų vektorių suma?",
+        2,
+        "g8-6.3-2"
+      ],
+      [
+        "Kaip sudėti vektorius pagal trikampio taisyklę?",
+        4,
+        "g8-6.3-3",
+        "g8-6.3-4"
+      ],
+      [
+        "Kaip taikyti daugiakampio taisyklę?",
+        9,
+        "g8-6.3-5"
+      ],
+      [
+        "Kaip taikyti lygiagretainio taisyklę?",
+        10,
+        "g8-6.3-6"
+      ]
+    ]
+  },
+  "g8-6.4": {
+    "lines": 12,
+    "sections": [
+      [
+        "Ką reiškia atimti vektorių?",
+        0
+      ],
+      [
+        "Kaip rasti skirtumą, kai vektorių pradžia bendra?",
+        3,
+        "g8-6.4-1"
+      ],
+      [
+        "Kaip atimtį pakeisti sudėtimi?",
+        6
+      ],
+      [
+        "Kaip nubrėžti a⃗ − b⃗?",
+        8,
+        "g8-6.4-2"
+      ]
+    ]
+  },
+  "g8-6.5": {
+    "lines": 17,
+    "sections": [
+      [
+        "Kaip trumpiau užrašyti vienodų vektorių sumą?",
+        0
+      ],
+      [
+        "Kaip pavaizduoti vektorių 3a⃗?",
+        5,
+        "g8-6.5-1"
+      ],
+      [
+        "Kaip pasikeičia kryptis dauginant iš neigiamojo skaičiaus?",
+        9,
+        "g8-6.5-2"
+      ],
+      [
+        "Koks sandaugos ilgis ir kryptis?",
+        11
+      ],
+      [
+        "Kaip nubrėžti vektorių −0,5a⃗?",
+        15,
+        "g8-6.5-3"
+      ]
+    ]
+  },
+  "g8-7.1": {
+    "lines": 14,
+    "sections": [
+      [
+        "Kaip susiję stačiojo trikampio kraštinių ilgiai?",
+        0,
+        "g8-7.1-1"
+      ],
+      [
+        "Ką sako Pitagoro teorema?",
+        1,
+        "g8-7.1-2"
+      ],
+      [
+        "Kaip papildyti trikampį iki kvadrato?",
+        4,
+        "g8-7.1-3"
+      ],
+      [
+        "Kodėl ABGH yra kvadratas?",
+        6
+      ],
+      [
+        "Kaip apskaičiuoti kvadrato ABGH plotą?",
+        9
+      ],
+      [
+        "Kaip rasti įžambinės ilgį?",
+        12,
+        "g8-7.1-4"
+      ]
+    ]
+  },
+  "g8-7.2": {
+    "lines": 16,
+    "sections": [
+      [
+        "Kada trikampis yra statusis?",
+        0
+      ],
+      [
+        "Kaip įrodyti atvirkštinę teoremą?",
+        2,
+        "g8-7.2-1"
+      ],
+      [
+        "Kaip patikrinti, ar trikampis statusis?",
+        9,
+        "g8-7.2-2"
+      ],
+      [
+        "Kas yra Pitagoro skaičių trejetas?",
+        15
+      ]
+    ]
+  },
+  "g8-7.3": {
+    "lines": 18,
+    "sections": [
+      [
+        "Kaip rasti atstumą skaičių tiesėje?",
+        0,
+        "g8-7.3-1"
+      ],
+      [
+        "Kada galima nerašyti modulio ženklo?",
+        3,
+        "g8-7.3-2"
+      ],
+      [
+        "Kaip nubrėžti statųjį trikampį?",
+        6,
+        "g8-7.3-3"
+      ],
+      [
+        "Kaip apskaičiuoti statinių ilgius?",
+        9
+      ],
+      [
+        "Kaip apskaičiuoti įžambinės ilgį?",
+        12
+      ],
+      [
+        "Kaip užrašyti vieną formulę?",
+        16,
+        "g8-7.3-4"
+      ]
+    ]
+  },
+  "g8-7.4": {
+    "lines": 14,
+    "sections": [
+      [
+        "Kur yra statinis prieš 30° kampą?",
+        0,
+        "g8-7.4-1"
+      ],
+      [
+        "Koks šio statinio ilgis?",
+        4,
+        "g8-7.4-2"
+      ],
+      [
+        "Kodėl gauname būtent pusę?",
+        7,
+        "g8-7.4-3"
+      ],
+      [
+        "Ar taisyklė veikia ir atvirkščiai?",
+        9,
+        "g8-7.4-4"
+      ],
+      [
+        "Kaip įrodyti, kad kampas lygus 30°?",
+        13,
+        "g8-7.4-5"
+      ]
+    ]
+  },
+  "g8-7.5": {
+    "lines": 16,
+    "sections": [
+      [
+        "Ką rodo brūkšneliai ant kraštinių?",
+        0,
+        "g8-7.5-1"
+      ],
+      [
+        "Kokie yra kampai prie pagrindo?",
+        1,
+        "g8-7.5-2"
+      ],
+      [
+        "Kodėl kampai prie pagrindo lygūs?",
+        4,
+        "g8-7.5-3"
+      ],
+      [
+        "Kada trikampis yra lygiašonis?",
+        8
+      ],
+      [
+        "Kaip viena atkarpa atlieka tris darbus?",
+        11,
+        "g8-7.5-4"
+      ],
+      [
+        "Kodėl BD yra ir pusiaukraštinė, ir aukštinė?",
+        15
+      ]
+    ]
+  },
+  "g8-7.6": {
+    "lines": 15,
+    "sections": [
+      [
+        "Kaip nubrėžti vidurio liniją?",
+        0,
+        "g8-7.6-1"
+      ],
+      [
+        "Kiek yra vidurio linijų?",
+        2,
+        "g8-7.6-2"
+      ],
+      [
+        "Ką galima pasakyti apie jos ilgį?",
+        4,
+        "g8-7.6-3"
+      ],
+      [
+        "Kaip tai paaiškinti panašumu?",
+        9
+      ],
+      [
+        "Kodėl MN ir BC yra lygiagrečios?",
+        12
+      ]
+    ]
+  },
+  "g8-7.7": {
+    "lines": 19,
+    "sections": [
+      [
+        "Kurių kraštinių vidurius sujungti?",
+        0,
+        "g8-7.7-1"
+      ],
+      [
+        "Kaip rasti vidurio linijos ilgį?",
+        3,
+        "g8-7.7-2"
+      ],
+      [
+        "Kaip trapeciją paversti trikampiu?",
+        8,
+        "g8-7.7-3"
+      ],
+      [
+        "Kodėl vidurio linija lygiagreti pagrindams?",
+        13
+      ],
+      [
+        "Iš kur atsiranda formulė?",
+        16
+      ]
+    ]
+  },
+  "g8-8.1": {
+    "lines": 16,
+    "sections": [
+      [
+        "Kaip atpažinti stačiąją prizmę?",
+        0,
+        "g8-8.1-1"
+      ],
+      [
+        "Kaip rasti prizmės tūrį?",
+        5,
+        "g8-8.1-2"
+      ],
+      [
+        "Kaip rasti šoninio paviršiaus plotą?",
+        9,
+        "g8-8.1-3"
+      ],
+      [
+        "Kaip rasti viso paviršiaus plotą?",
+        11
+      ],
+      [
+        "Koks stačiakampio gretasienio įstrižainės ilgis?",
+        14,
+        "g8-8.1-4"
+      ]
+    ]
+  },
+  "g8-8.2": {
+    "lines": 19,
+    "sections": [
+      [
+        "Kokia piramidė vadinama taisyklingąja?",
+        0,
+        "g8-8.2-1"
+      ],
+      [
+        "Kaip rasti piramidės tūrį?",
+        6,
+        "g8-8.2-2"
+      ],
+      [
+        "Kaip rasti apotemos ilgį ir šoninio paviršiaus plotą?",
+        10,
+        "g8-8.2-3"
+      ],
+      [
+        "Kaip apskaičiuoti viso paviršiaus plotą?",
+        14,
+        "g8-8.2-4"
+      ],
+      [
+        "Kas yra tetraedras?",
+        17
+      ]
+    ]
+  },
+  "g8-8.3": {
+    "lines": 17,
+    "sections": [
+      [
+        "Kaip iš stačiakampio gauti ritinį?",
+        0,
+        "g8-8.3-1"
+      ],
+      [
+        "Kaip apskaičiuoti ritinio tūrį?",
+        3,
+        "g8-8.3-2"
+      ],
+      [
+        "Kaip rasti ritinio šoninio paviršiaus plotą?",
+        7,
+        "g8-8.3-3"
+      ],
+      [
+        "Kaip apskaičiuoti viso paviršiaus plotą?",
+        11
+      ],
+      [
+        "Kaip palyginti du ritinius?",
+        15
+      ]
+    ]
+  },
+  "g8-8.4": {
+    "lines": 20,
+    "sections": [
+      [
+        "Kaip atsiranda kūgis?",
+        0,
+        "g8-8.4-1"
+      ],
+      [
+        "Kaip apskaičiuoti kūgio tūrį?",
+        5,
+        "g8-8.4-2"
+      ],
+      [
+        "Kaip atrodo kūgio šoninio paviršiaus išklotinė?",
+        9,
+        "g8-8.4-3"
+      ],
+      [
+        "Kaip rasti sudaromosios ilgį?",
+        12
+      ],
+      [
+        "Kaip rasti viso kūgio paviršiaus plotą?",
+        16
+      ],
+      [
+        "Ką gausime sukdami lygiašonį trikampį?",
+        19
+      ]
+    ]
+  },
+  "g8-8.5": {
+    "lines": 15,
+    "sections": [
+      [
+        "Kaip iš pusskritulio gauti rutulį?",
+        0,
+        "g8-8.5-1"
+      ],
+      [
+        "Kuo sfera skiriasi nuo rutulio?",
+        3
+      ],
+      [
+        "Kaip rasti rutulio paviršiaus plotą ir tūrį?",
+        4
+      ],
+      [
+        "Ką gauname, kai spindulys lygus 6 cm?",
+        8,
+        "g8-8.5-2"
+      ],
+      [
+        "Ką gausime perpjovę rutulį per skersmenį?",
+        11,
+        "g8-8.5-3"
+      ],
+      [
+        "Kaip palyginti du sukinius?",
+        13
+      ]
+    ]
+  },
+  "g8-9.1": {
+    "lines": 11,
+    "sections": [
+      [
+        "Kaip sutvarkyti matavimus?",
+        0,
+        "g8-9.1-1"
+      ],
+      [
+        "Kaip sudaryti dažnių lentelę?",
+        4,
+        "g8-9.1-2"
+      ],
+      [
+        "Kas yra empirinis skirstinys ir santykinis dažnis?",
+        5,
+        "g8-9.1-3"
+      ],
+      [
+        "Kaip dažnius ir santykinius dažnius pavaizduoti stulpeliais?",
+        8,
+        "g8-9.1-4",
+        "g8-9.1-5"
+      ],
+      [
+        "Kuo skiriasi dažnis ir santykinis dažnis?",
+        10
+      ]
+    ]
+  },
+  "g8-9.2": {
+    "lines": 9,
+    "sections": [
+      [
+        "Kokius duomenis turime?",
+        0,
+        "g8-9.2-1"
+      ],
+      [
+        "Kaip kaupti dažnius?",
+        2,
+        "g8-9.2-2",
+        "g8-9.2-3"
+      ],
+      [
+        "Kiek mokinių yra ne aukštesni kaip 170 cm?",
+        6
+      ],
+      [
+        "Ką rodo paskutinis lentelės stulpelis?",
+        7
+      ],
+      [
+        "Kaip nubrėžti sukauptųjų dažnių laužtę?",
+        8,
+        "g8-9.2-4"
+      ]
+    ]
+  },
+  "g8-9.3": {
+    "lines": 9,
+    "sections": [
+      [
+        "Kada verta grupuoti duomenis?",
+        0
+      ],
+      [
+        "Kaip pasirinkti intervalo ilgį?",
+        3
+      ],
+      [
+        "Kaip užrašyti pasirinktus intervalus?",
+        4,
+        "g8-9.3-1"
+      ],
+      [
+        "Kaip sudaryti grupių dažnių lentelę?",
+        5,
+        "g8-9.3-2"
+      ],
+      [
+        "Kaip iš lentelės gauti diagramą?",
+        6,
+        "g8-9.3-3"
+      ],
+      [
+        "Kaip rasti intervalo vidurį?",
+        7
+      ]
+    ]
+  },
+  "g8-9.4": {
+    "lines": 8,
+    "sections": [
+      [
+        "Kaip dažnį paversti dažnio tankiu?",
+        0,
+        "g8-9.4-1"
+      ],
+      [
+        "Kas yra histograma?",
+        1,
+        "g8-9.4-2"
+      ],
+      [
+        "Kaip iš stulpelio ploto rasti dažnį?",
+        2,
+        "g8-9.4-3"
+      ],
+      [
+        "Kelių arbūzų masė patenka į pasirinktą intervalą?",
+        3
+      ],
+      [
+        "Kiek arbūzų pasvėrėme iš viso?",
+        6
+      ]
+    ]
+  },
+  "g8-9.5": {
+    "lines": 16,
+    "sections": [
+      [
+        "Kokius ūgius nagrinėsime?",
+        0,
+        "g8-9.5-1"
+      ],
+      [
+        "Kaip rasti imties plotį ir modą?",
+        1
+      ],
+      [
+        "Kaip apskaičiuoti vidurkį iš lentelės?",
+        5
+      ],
+      [
+        "Kaip rasti imties medianą?",
+        9,
+        "g8-9.5-2"
+      ],
+      [
+        "Kaip medianos vieta priklauso nuo imties dydžio?",
+        12
+      ]
+    ]
+  },
+  "g8-9.6": {
+    "lines": 11,
+    "sections": [
+      [
+        "Kaip padalyti imtį į dvi puses?",
+        0,
+        "g8-9.6-1"
+      ],
+      [
+        "Kur ieškoti pirmojo ir trečiojo kvartilių?",
+        4,
+        "g8-9.6-2"
+      ],
+      [
+        "Ką rodo kvartilinis plotis?",
+        5
+      ],
+      [
+        "Kaip patikrinti, ar imtyje yra išskirčių?",
+        7
+      ],
+      [
+        "Kas yra apatinė ir viršutinė imties ribos?",
+        10
+      ]
+    ]
+  },
+  "g8-9.7": {
+    "lines": 16,
+    "sections": [
+      [
+        "Kurių penkių skaičių reikia diagramai?",
+        0
+      ],
+      [
+        "Kaip nubrėžti stačiakampį ir „ūsus“?",
+        3,
+        "g8-9.7-1"
+      ],
+      [
+        "Ką rodo stačiakampis ir „ūsai“?",
+        7
+      ],
+      [
+        "Ką galima perskaityti iš mokinių ūgių diagramos?",
+        9,
+        "g8-9.7-2"
+      ],
+      [
+        "Kaip patikrinti, ar 158 cm yra išskirtis?",
+        14
+      ]
+    ]
+  }
+}

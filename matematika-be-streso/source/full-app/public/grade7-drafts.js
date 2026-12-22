@@ -3,11 +3,12 @@
   'use strict';
   const byId = id => document.getElementById(id);
   const root = byId('draft-app');
-  const embedded = byId('grade7-pack');
+  const grade = document.currentScript?.dataset.grade === '8' ? 8 : 7;
+  const embedded = byId('grade' + grade + '-pack');
   const offline = Boolean(embedded);
-  const base = '/api/grade7-drafts';
+  const base = '/api/grade' + grade + '-drafts';
   const max = 65536;
-  const heading = '<script id="grade7-pack" type="application/json">';
+  const heading = '<script id="grade' + grade + '-pack" type="application/json">';
   const end = '<' + '/script>';
   const safeJSON = value => JSON.stringify(value).replace(/</g, '\\u003c');
   const fold = s => s.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
@@ -44,7 +45,7 @@
     const pack = offline ? JSON.parse(embedded.textContent) : await api('');
     const list = pack.index;
     if (!Array.isArray(list) || !list.length) throw new Error('Nėra nepaskelbtų pamokų.');
-    const key = slug => 'mbs7:' + pack.edition + ':' + slug;
+    const key = slug => 'mbs' + grade + ':' + pack.edition + ':' + slug;
     const edits = new Map();
     const volatile = new Set();
     if (offline) {
@@ -59,10 +60,10 @@
     let current, doc, mode = 'text', busy = false, dirty = false, large = false;
     let shown = list;
     const offlineLogo = byId('offline-logo');
-    root.innerHTML = '<header><img id="brand" alt="Matematika be streso"><div id="brandTitle">7 klasė <span>·</span> Juodraščiai</div>' +
+    root.innerHTML = '<header><img id="brand" alt="Matematika be streso"><div id="brandTitle">' + grade + ' klasė <span>·</span> Juodraščiai</div>' +
       '<div class="grow"></div><button id="contents">Pamokos</button>' +
       (offline ? '<button class="primary" id="export">Atsisiųsti kopiją</button>' :
-        '<a href="/pamokos#7-klase">Katalogas</a><button id="choose">Importuoti</button><input id="file" type="file" accept=".html,text/html" hidden>') +
+        '<a href="/pamokos#' + grade + '-klase">Katalogas</a><button id="choose">Importuoti</button><input id="file" type="file" accept=".html,text/html" hidden>') +
       '</header><div id="notice" role="status" hidden></div>' +
       '<main><nav id="menu" aria-label="Nepaskelbtos pamokos"><div class="search"><input id="find" aria-label="Ieškoti pamokos" type="search" placeholder="Ieškoti pamokos"><div id="count"></div></div><div id="rows"></div></nav>' +
       '<section class="lesson"><div class="line"><strong id="topic"></strong><span class="tag">Tik mokytojui</span>' +
@@ -184,7 +185,7 @@
     function reference() {
       const container = byId('original');
       const pages = offline ? doc.images.length : doc.pages;
-      const originalPage = Number(current.id.split('.')[0]) >= 7;
+      const originalPage = grade === 8 || Number(current.id.split('.')[0]) >= 7;
       byId('ref').textContent = doc.source;
       const tabs = byId('refButtons');
       tabs.replaceChildren();
@@ -208,7 +209,7 @@
         }
       }
       for (let n=-1;n<pages;n++) {
-        const first = Number(doc.source.match(/PDF (\d+)/)?.[1]) || 1;
+        const first = Number(doc.source.match(grade === 8 ? /p\. (\d+)/ : /PDF (\d+)/)?.[1]) || 1;
         const label = n === -1 ? 'Pradinis tekstas' : originalPage ? 'Psl. ' + (first+n) : 'Schema';
         const b = button(label, () => show(n)); b.dataset.index = String(n); tabs.append(b);
       }
@@ -241,7 +242,7 @@
         }
         dirty = false;
         if (!doc) {
-          byId('missing').textContent = 'Šios pamokos juodraščio dar nėra. Spauskite „Importuoti“ ir pasirinkite 7 klasės juodraščių HTML failą.';
+          byId('missing').textContent = 'Šios pamokos juodraščio dar nėra. Spauskite „Importuoti“ ir pasirinkite ' + grade + ' klasės juodraščių HTML failą.';
           return;
         }
         byId('missing').hidden = true; byId('workspace').hidden = false;
@@ -269,7 +270,7 @@
       const html = ['<!doctype html><html lang="lt">',document.head.outerHTML,'<body><div id="draft-app"></div>',
         offlineLogo.outerHTML,heading,safeJSON(data),end,byId('draft-code').outerHTML,'</body></html>'];
       const url = URL.createObjectURL(new Blob(html,{type:'text/html;charset=utf-8'}));
-      const link = document.createElement('a'); link.href = url; link.download = 'Matematika-7-juodrasciai-' + data.edition + '.html';
+      const link = document.createElement('a'); link.href = url; link.download = 'Matematika-' + grade + '-juodrasciai-' + data.edition + '.html';
       document.body.append(link); link.click(); link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
       notice('Paruošta visų pamokų kopija. Prieš užverdami langą patikrinkite atsisiųstą failą.');
@@ -282,7 +283,7 @@
         if (file.size > 90 * 1024 * 1024) throw new Error('Failas per didelis.');
         const contents = await file.text();
         const pos = contents.indexOf(heading), stop = contents.indexOf(end,pos + heading.length);
-        if (pos < 0 || stop < 0) throw new Error('Pasirinkite 7 klasės juodraščių HTML failą.');
+        if (pos < 0 || stop < 0) throw new Error('Pasirinkite ' + grade + ' klasės juodraščių HTML failą.');
         // Never load the selected document in a browser or execute any of its code.
         const data = JSON.parse(contents.slice(pos+heading.length,stop));
         if (data.version !== 1 || !data.lessons) throw new Error('Netinkama failo versija.');

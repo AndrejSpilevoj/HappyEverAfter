@@ -1,4 +1,9 @@
-import layouts from './grade7-layout.json';
+import grade7 from './grade7-layout.json';
+import grade8 from './grade8-layout.json';
+import vectors from './grade8-art/vektoriai.json';
+import plane from './grade8-art/plokstumos.json';
+import space from './grade8-art/erdviniai.json';
+import data from './grade8-art/duomenys.json';
 import numbers from './grade7-art/numbers.json';
 import geometry from './grade7-art/geometry.json';
 import measurements from './grade7-art/measurements.json';
@@ -7,7 +12,8 @@ import solids from './grade7-art/solids.json';
 // Store drawing IDs in the layout and in new releases. Each key denotes one
 // original image slot, including related drawings compared side by side.
 type Artwork = {alt: string; width: number; height: number; svg: string};
-const drawings: Record<string, Artwork> = {...numbers, ...geometry, ...measurements, ...solids};
+const drawings: Record<string, Artwork> = {...numbers, ...geometry, ...measurements, ...solids, ...vectors, ...plane, ...space, ...data};
+const layouts = {...grade7, ...grade8};
 type Layout = {lines: number; sections: [string, number, ...string[]][]};
 type Section = {heading: string; text: string; figures: (string | null)[]};
 export type OriginalImage = {slot: number; width: number; removed: number; replaced: number};
@@ -75,7 +81,7 @@ export function renderEdition(edition: Edition, originals: OriginalImage[] = [])
   ).join('\n');
 }
 
-export function referenceView(slug: string, draft: Draft) {
+export function referenceView(slug: string, draft: Draft, grade = 7) {
   return `<!doctype html><html lang="lt"><head><meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Vadovėlis · Matematika be streso</title>
@@ -83,6 +89,6 @@ export function referenceView(slug: string, draft: Draft) {
   <body><main><a href="/pamokos/${slug}">← Grįžti į pamoką</a>
   <section><h2>${escape(draft.source)}</h2><p style="white-space:pre-wrap;overflow-wrap:anywhere">${escape(draft.reference)}</p></section>
   ${Array.from({length:draft.pages}, (_,i) =>
-    `<img style="width:100%" loading="lazy" src="/api/grade7-drafts/${slug}/page/${i}" alt="Vadovėlio iliustracija ${i+1}">`).join('')}
+    `<img style="width:100%" loading="lazy" src="/api/grade${grade}-drafts/${slug}/page/${i}" alt="Vadovėlio iliustracija ${i+1}">`).join('')}
   </main></body></html>`;
 }

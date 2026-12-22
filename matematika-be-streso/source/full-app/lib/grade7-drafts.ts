@@ -11,17 +11,21 @@ const chapters: Record<string, number> = {
   laipsniu: 2, procentai: 3, nelygybes: 4, priklausomybes: 5, tieses: 6,
   daugiakampiai: 7, plotai: 8, apskritimai: 9, briaunainiai: 10, sukiniai: 11, statistika: 12,
 };
-const draftIndex = new Map<string, {path: string; id: string; title: string; topic: string}>();
+const secondPart: Record<string, number> = {vektoriai: 6, plokstumos: 7, erdviniai: 8, duomenys: 9};
+// The database keys are canonical paths, so the existing private store can serve
+// both grades. Keep each import list and every textbook asset grade-specific.
+const draftIndex = new Map<string, {grade: number; path: string; id: string; title: string; topic: string}>();
 for (const topic of topics) {
-  if (topic.grade !== 7 || !Object.hasOwn(chapters, topic.id)) continue;
+  const book = topic.grade === 7 ? chapters : topic.grade === 8 ? secondPart : undefined;
+  if (!book || !Object.hasOwn(book, topic.id)) continue;
   for (const [position, { path, title }] of topic.lessons.entries()) {
     const slug = path.split('/').at(-1)!;
     if (protectedLessons.has(slug)) continue;
-    draftIndex.set(slug, {path, id: `${chapters[topic.id]}.${position + 1}`, title, topic: topic.title});
+    draftIndex.set(slug, {grade: topic.grade, path, id: `${book[topic.id]}.${position + 1}`, title, topic: topic.title});
   }
 }
 
-export function grade7DraftSlug(path: string) {
+export function draftSlug(path: string) {
   const slug = path.split('/').at(-1)!;
   return draftIndex.get(slug)?.path === path ? slug : undefined;
 }
@@ -57,11 +61,11 @@ const json = (body: unknown, status = 200) => Response.json(body, { status, head
 const missing = () => json({error: 'Juodraštis nepasiekiamas.'}, 404);
 const conflict = () => json({error: 'Pamokos būsena arba juodraštis pasikeitė. Atnaujinkite puslapį.'}, 409);
 
-function editor() {
+function editor(grade: number) {
   return new Response(`<!doctype html>
 <html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>7 klasės pamokos juodraštis · Matematika be streso</title>
-<link rel="stylesheet" href="/grade7-drafts.css"><script src="/grade7-drafts.js" defer></script></head>
+<title>${grade} klasės pamokos juodraštis · Matematika be streso</title>
+<link rel="stylesheet" href="/grade7-drafts.css"><script src="/grade7-drafts.js?v=two-grades" data-grade="${grade}" defer></script></head>
 <body><div id="draft-app"></div></body></html>`, {headers: {
     ...headers, 'Content-Type': 'text/html; charset=utf-8',
     'Content-Security-Policy': "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'",
@@ -140,12 +144,15 @@ async function readDraft(db: D1Database, path: string) {
 }
 
 export async function lessonEdition(db: D1Database, path: string, teacher: boolean) {
-  const slug = grade7DraftSlug(path);
+  const slug = draftSlug(path);
   if (!slug) return;
   await ensureLessonPublication(db);
   if (teacher) {
     const draft = await readDraft(db, path);
-    if (draft) return buildEdition(slug, draftIndex.get(slug)!.id, draft);
+    if (draft) {
+      const {id, grade} = draftIndex.get(slug)!;
+      return buildEdition(slug, grade === 8 ? 'g8-' + id : id, draft);
+    }
   }
   // Existing purchases on an inactive lesson cannot see work in progress.
   const row = await db.prepare(`SELECT value FROM app_settings WHERE key=?
@@ -180,23 +187,25 @@ export async function publishEdition(db: D1Database, path: string, edition: Edit
 }
 
 // server.ts has already enforced teacher authentication and same-origin writes.
-export async function grade7DraftRoute(db: D1Database, req: Request, route: string[]) {
-  const [,slug,action,index] = route;
+export async function draftRoute(db: D1Database, req: Request, route: string[]) {
+  const [base,slug,action,index] = route;
+  const grade = base === 'grade8-drafts' ? 8 : 7;
   const active = await activeLessonPaths(db);
   if (req.method === 'GET' && route.length === 1) {
-    const lessons = Array.from(draftIndex).flatMap(([slug, {path, ...details}]) =>
-      active.has(path) ? [] : [{slug, ...details}]);
+    const lessons = Array.from(draftIndex).flatMap(([slug, {path, grade: level, ...details}]) =>
+      level !== grade || active.has(path) ? [] : [{slug, ...details}]);
     return json({eligible: lessons.map(lesson => lesson.slug), index: lessons});
   }
-  const path = draftIndex.get(slug)?.path;
-  if (!path || active.has(path)) return missing();
+  const entry = draftIndex.get(slug);
+  if (!entry || entry.grade !== grade || active.has(entry.path)) return missing();
+  const {path} = entry;
   if (req.method === 'GET' && route.length === 3 && (action === 'editor' || action === 'reference')) {
     const draft = await readDraft(db, path);
-    if (!draft) return editor();
+    if (!draft) return editor(grade);
     if (action === 'editor') return new Response(null, {
       status:302, headers:{...headers, Location:'/pamokos/'+slug},
     });
-    return new Response(referenceView(slug,draft), {headers:{...headers,
+    return new Response(referenceView(slug,draft,grade), {headers:{...headers,
       'Content-Type':'text/html; charset=utf-8',
       'Content-Security-Policy':"default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'",
     }});
