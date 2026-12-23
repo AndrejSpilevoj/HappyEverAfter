@@ -127,5 +127,5 @@ Paths are relative to the app directory:
 ## Grade 7 and 8 practice
 
 - Start every lesson test with direct examples. Progress to small applications using the same skill and manageable arithmetic. Vary the method and the context as well as the numbers. Keep the 10-question rotation, worked solutions and retries.
-- Use ordinary keyboard answers. Offer tap controls for inequalities and intervals. Accept both x <= 5 and x ≤ 5, and both decimal commas and points. Keep the homepage within the first three difficulty levels of published lessons.
+- Use ordinary keyboard answers. Never require ≤, ≥, <= or >= in a quiz answer. These signs may appear in prompts with numeric or interval answers. Offer tap controls for <, > and intervals. Accept decimal commas and points. Keep the homepage within the first three difficulty levels of published lessons.
 - Take the five public examples from the same graded practice as the full test. Keep teacher overrides private. Check the home quiz, free samples and full rounds when changing answer handling.

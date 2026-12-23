@@ -480,7 +480,8 @@ for (const lesson of lessonTopics.flatMap(topic=>topic.lessons)) {
  assert.equal(seen.size,bank.questions.length,slug);
  for(const q of bank.questions) {
   assert.ok(questionFields(q,slug),slug+' '+q.expression);
-  const typed = q.answer.replaceAll('−','-').replaceAll('≤','<=').replaceAll('≥','>=').replaceAll(',','.');
+  assert.doesNotMatch(q.answer,/[≤≥≦≧]|[<>]\s*=/,slug+' '+q.expression);
+  const typed = q.answer.replaceAll('−','-').replaceAll(',','.');
   assert.match(typed,/^[ -~]+$/,slug+' '+typed);
   assert.equal(checkAnswer(typed,q.answer,slug==='saknys'),true,slug+' '+typed);
   assert.notEqual(checkAnswer('999999999',q.answer,slug==='saknys'),true,slug);
@@ -674,16 +675,16 @@ publishForQuiz.run('/api/laipsniu-pamoka/'+basicInequality);
 const homeBank = await readBank(globalThis.__checkWorkerEnv.DB,basicInequality);
 const opener = await data('home-quiz');
 assert.equal(opener.lesson,basicInequality);
-assert.deepEqual(opener.pad.keys,['x <','x ≤','x >','x ≥']);
+assert.deepEqual(opener.pad.keys,['x <','x >']);
 assert.ok(!('answer' in opener || 'solution' in opener));
 assert.equal(homeBank.questions.find(q=>q.id===opener.id).difficulty,1);
-const homeItem = homeBank.questions.find(q=>q.answer==='x ≤ 5' && q.difficulty===1);
+const homeItem = homeBank.questions.find(q=>q.answer==='x < 5' && q.difficulty===1);
 const gradeHome = (answer,id=homeItem.id,status=200) => data('home-quiz','POST',
  {lesson:basicInequality,id,revision:homeBank.revision,answer},{},status);
-assert.equal((await gradeHome('x<=5')).correct,true);
-assert.equal((await gradeHome('x ≤ 5')).correct,true);
-assert.ok((await gradeHome('x <=')).message);
-assert.equal((await gradeHome('x<5')).solution,homeItem.solution);
+assert.equal((await gradeHome('x<5')).correct,true);
+assert.equal((await gradeHome('5 > x')).correct,true);
+assert.ok((await gradeHome('x <')).message);
+assert.equal((await gradeHome('x<=5')).solution,homeItem.solution);
 await gradeHome('x<5',homeBank.questions.at(-1).id,409);
 const previous = encodeURIComponent(basicInequality+'/'+opener.id);
 const finalHome = await data('home-quiz?previous='+previous+'&level=10');

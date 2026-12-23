@@ -1,16 +1,15 @@
 // Only the format goes to the student. Never preselect the correct relation or endpoint.
 export function answerTools(answer: string) {
   const value = answer.toLowerCase().replace(/\s/g, '');
-  if (/^x[<>≤≥]|[<>≤≥]=?x$/.test(value)) {
-    return {keys:['x <', 'x ≤', 'x >', 'x ≥'], mode:'prefix',
-      note:'Pasirink ženklą ir įrašyk skaičių. Vietoj ≤ ir ≥ gali rašyti <= ir >=.'};
+  if (/^x[<>](?!=)|[<>]x$/.test(value)) {
+    return {keys:['x <', 'x >'], mode:'prefix', note:'Pasirink ženklą ir įrašyk skaičių.'};
   }
   if (/^[[(].+;.+[)\]]$/.test(value)) {
     return {keys:['(', '[', '−', ';', ']', ')'], mode:'insert',
       note:'Ribas atskirk kabliataškiu. Skliaustus gali pasirinkti čia.'};
   }
-  if (/^(?:[<>]=?|=|≤|≥)$/.test(value)) {
-    return {keys:['≤','≥','<=','>='].includes(value) ? ['<','≤','=','≥','>'] : ['<', '=', '>'], mode:'replace', note:'Pasirink ženklą.'};
+  if (/^[<=>]$/.test(value)) {
+    return {keys:['<', '=', '>'], mode:'replace', note:'Pasirink ženklą.'};
   }
   if (/^[abc]$/.test(value)) {
     return {keys:['A','B','C'], mode:'replace', note:''};

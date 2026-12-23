@@ -20,10 +20,19 @@ const simpleInequalityRevision = 'inequality-4.7-v2:';
 
 const systemRevision = 'inequality-4.9-v2:';
 
+// Only migrate the three previously published question sets when every field
+// still matches. Teacher edits and the existing revision prefixes stay intact.
+const inclusiveBanks: Record<string, string> = {
+  'nelygybes-7': '9cb9b79464a91f624b54bd06f3ba803b3c766547f0fda7025329cbdb520201ca',
+  'nelygybes-8': '4f70d9574ede4a26769dba488ba8649b699fd61097ba2fb2cf03f6a6cbe518c3',
+  'nelygybes-9': '32f4a8cb15b8af88ae31de92011f3028d2b7cab47869ea405dcfb80945809266',
+};
+
 function seedRevision(lesson: string) {
   if (Object.hasOwn(partTwoLessons, lesson)) return 'grade8-part2-worked-v3';
-  if (lesson === 'nelygybes-9') return systemRevision + 'seed';
-  return lesson === simpleInequalityLesson ? simpleInequalityRevision + 'seed' : 'basics-v3';
+  if (lesson === 'nelygybes-9') return systemRevision + 'strict-seed';
+  if (lesson === simpleInequalityLesson) return simpleInequalityRevision + 'strict-seed';
+  return lesson === 'nelygybes-8' ? 'strict-seed' : 'basics-v3';
 }
 
 function savedRevision(lesson: string) {
@@ -101,15 +110,14 @@ function reviewedProductRootBank(questions: Question[]) {
   return questions.length === 48 && snapshot.length === 6620 && a === 0xf54d0649 && b === 0xe0a82c32;
 }
 
-// The reviewed shopping bank differs from the original in one price. The
-// replacement keeps the teacher's €1.20 example. Preserve any further edits.
-async function reviewedShoppingBank(questions: Question[]) {
-  if (questions.length !== 50) return false;
+// The shopping replacement keeps the teacher's €1.20 example.
+const shoppingSnapshot = '460d630375e73e4b1315c57bc9a83b76f4aa3f1d93022ba8dc9b5c426a3af27c';
+
+async function matchesSnapshot(questions: Question[], expected: string) {
   const snapshot = JSON.stringify(questions.map(({expression,answer,hint,solution,difficulty,enabled}) =>
     JSON.stringify([expression,answer,hint,solution,difficulty,enabled])).sort());
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(snapshot));
-  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('') ===
-    '460d630375e73e4b1315c57bc9a83b76f4aa3f1d93022ba8dc9b5c426a3af27c';
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('') === expected;
 }
 
 export async function readBank(db: D1Database, lesson: string): Promise<Bank> {
@@ -120,8 +128,11 @@ export async function readBank(db: D1Database, lesson: string): Promise<Bank> {
   const bank: Bank = JSON.parse(saved.value);
   const rewriteSimpleInequalities = lesson === simpleInequalityLesson &&
     !bank.revision.startsWith(simpleInequalityRevision);
-  const reviewed = rewriteSimpleInequalities ||
-    (lesson === 'priklausomybes-1' && await reviewedShoppingBank(bank.questions)) ||
+  const replaceInclusive = Object.hasOwn(inclusiveBanks, lesson) &&
+    bank.questions.some(q => /[≤≥]/.test(q.answer)) &&
+    await matchesSnapshot(bank.questions, inclusiveBanks[lesson]);
+  const reviewed = replaceInclusive || rewriteSimpleInequalities ||
+    (lesson === 'priklausomybes-1' && await matchesSnapshot(bank.questions, shoppingSnapshot)) ||
     (lesson === 'nelygybes-9' && !bank.revision.startsWith(systemRevision)) ||
     (lesson === 'nelygybes-8' && reviewedInequalityBank(bank.questions)) ||
     (lesson === 'saknis-is-sandaugos' && reviewedProductRootBank(bank.questions));
@@ -131,7 +142,7 @@ export async function readBank(db: D1Database, lesson: string): Promise<Bank> {
     revision: savedRevision(lesson),
     questions: seededQuestions(lesson).map(question => ({...question, id: crypto.randomUUID()})),
   };
-  const backupVersion = lesson === 'priklausomybes-1' ? ':shopping-basics-v3' : rewriteSimpleInequalities ? ':simpler-questions-v2' : ':basics-v1';
+  const backupVersion = replaceInclusive ? ':strict-signs-v1' : lesson === 'priklausomybes-1' ? ':shopping-basics-v3' : rewriteSimpleInequalities ? ':simpler-questions-v2' : ':basics-v1';
   const backupKey = 'lesson_question_bank_backup:' + lesson + backupVersion;
   await db.batch([
     db.prepare(`INSERT INTO app_settings(key,value)
