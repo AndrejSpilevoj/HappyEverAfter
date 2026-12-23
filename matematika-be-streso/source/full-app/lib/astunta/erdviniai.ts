@@ -56,15 +56,15 @@ function prism(k: number) {
       'Įstrižainės ilgio kvadratą gausi sudėjęs visų trijų matmenų kvadratus.',
       `Pitagoro teoremą pritaikę pagrindui, o tada trikampiui su aukštine, gauname d² = ${u}² + ${w}² + ${v}² = ${u*u} + ${w*w} + ${v*v} = ${d*d}.`,
       `Ilgiui rasti ištrauk kvadratinę šaknį. d = √${d*d}`),
-    q(`Stačiosios prizmės pagrindas yra rombas, kurio įstrižainės ${2*x} cm ir ${2*y} cm. Prizmės aukštis ${a} cm. Koks šoninio paviršiaus plotas (cm²)?`, 4*z*a, 'cm²',
-      'Rombo įstrižainės dalija viena kitą pusiau ir kertasi stačiu kampu. Rombo kraštinė yra įžambinė.',
-      `Įstrižainių pusės yra ${x} cm ir ${y} cm. Pagal Pitagoro teoremą kraštinė lygi √(${x}² + ${y}²) = ${z} cm. Rombo perimetras 4 · ${z} = ${4*z} cm.`,
-      `Perimetrą padaugink iš prizmės aukščio. S = ${4*z} · ${a}`),
-    q(`Stačiosios prizmės pagrindas yra statusis trikampis. Vienas statinis ${x} cm, įžambinė ${z} cm. Prizmės aukštis ${b} cm. Koks jos tūris (cm³)?`, x*y*b/2, 'cm³',
-      'Įžambinė padės rasti antrą statinį. Trikampio plotui reikia abiejų statinių.',
-      `Pagal Pitagoro teoremą antras statinis lygus √(${z}² − ${x}²) = √${y*y} = ${y} cm. Pagrindo plotas ${x} · ${y} ÷ 2 = ${x*y/2} cm².`,
-      `Padaugink jį iš prizmės aukščio. V = ${x*y/2} · ${b}`,
-      rightTriangle(x, y, [`${x} cm`, '?', `${z} cm`])),
+    q(`Stačiosios prizmės pagrindas yra trikampis, kurio kraštinės ${x} cm, ${y} cm ir ${z} cm. Prizmės aukštis ${a} cm. Koks šoninio paviršiaus plotas (cm²)?`, (x+y+z)*a, 'cm²',
+      'Šoninio paviršiaus išklotinė yra stačiakampis. Viena jo kraštinė lygi pagrindo perimetrui.',
+      `Sudėk visas tris pagrindo kraštines. P = ${x} + ${y} + ${z} = ${x+y+z} cm.`,
+      `Perimetrą padaugink iš prizmės aukščio. S = ${x+y+z} · ${a}`),
+    q(`Stačiosios prizmės pagrindas yra statusis trikampis, kurio statiniai ${a} cm ir ${2*k} cm. Prizmės tūris ${a*k*b} cm³. Koks jos aukštis (cm)?`, b, 'cm',
+      'Rask trikampio plotą. Kiek tokių sluoksnių reikia nurodytam tūriui gauti?',
+      `Stačiojo trikampio plotas lygus pusei statinių sandaugos. Gauname ${a} · ${2*k} ÷ 2 = ${a*k} cm².`,
+      `Tūrį padalyk iš pagrindo ploto. H = ${a*k*b} ÷ ${a*k}`,
+      rightTriangle(a, 2*k, [`${a} cm`, `${2*k} cm`, ''])),
   ];
 }
 
@@ -106,21 +106,19 @@ function pyramid(k: number) {
       `Nuo kvadrato centro iki kraštinės vidurio yra ${b} ÷ 2 = ${x} cm. Ši atkarpa statmena ${y} cm ilgio piramidės aukštinei.`,
       `Apotema yra įžambinė. Pagal Pitagoro teoremą jos ilgis √(${x}² + ${y}²) = √${z*z}`,
       rightTriangle(x, y, ['a/2', `${y} cm`, '?'])),
-    q(`${base}, šoninė briauna ${z} cm. Koks šoninio paviršiaus plotas (cm²)?`, 2*b*y, 'cm²',
-      'Apotema dalija šoninę sieną į du stačiuosius trikampius. Jų įžambinė yra šoninė briauna.',
-      `Pusė pagrindo kraštinės yra ${b} ÷ 2 = ${x} cm. Apotema lygi √(${z}² − ${x}²) = ${y} cm. Vienos sienos plotas ${b} · ${y} ÷ 2 = ${b*y/2} cm².`,
-      `Yra keturios vienodos šoninės sienos. Jų plotas 4 · ${b*y/2}`,
-      rightTriangle(x, y, ['a/2', '?', `${z} cm`])),
-    q(`${base}, apotema ${z} cm. Koks piramidės tūris (cm³)?`, b*b*y/3, 'cm³',
-      'Tūriui reikia piramidės aukščio. Apotema yra įžambinė, o pusė kvadrato kraštinės – vienas iš statinių.',
-      `Pusė kraštinės yra ${b} ÷ 2 = ${x} cm. Aukštis H = √(${z}² − ${x}²) = ${y} cm. Pagrindo plotas ${b}² = ${b*b} cm².`,
-      `Pagrindo ploto ir aukščio sandaugą padalyk iš trijų. V = ${b*b} · ${y} ÷ 3`),
+    q(`Taisyklingosios keturkampės piramidės pagrindo kraštinė ${2*k} cm, vienos šoninės sienos plotas ${k*m} cm². Koks viso paviršiaus plotas (cm²)?`, 4*k*k + 4*k*m, 'cm²',
+      'Suskaičiuok visas keturias šonines sienas. Pridėk kvadratinio pagrindo plotą.',
+      `Pagrindo plotas yra ${2*k}² = ${4*k*k} cm². Šoninių sienų plotas lygus 4 · ${k*m} = ${4*k*m} cm².`,
+      `Sudėk abu plotus. S = ${4*k*k} + ${4*k*m}`),
+    q(`${base}, piramidės aukštis ${h} cm. Koks jos tūris (cm³)?`, b*b*h/3, 'cm³',
+      'Pirmiausia rask kvadratinio pagrindo plotą. Prisimink, kokią prizmės tūrio dalį sudaro piramidės tūris.',
+      `Pagrindo plotas yra ${b}² = ${b*b} cm². Tūrį gausi plotą padauginęs iš trečdalio piramidės aukščio. Trečdalis aukščio yra ${h} ÷ 3 = ${h/3} cm.`,
+      `Dabar daugink. V = ${b*b} · ${h/3}`),
   ];
 }
 
 function cylinder(k: number) {
   const r = k + 1, h = k + 4, side = 2*r*h, v = r*r*h;
-  const [x, y, z] = triangles[k - 1];
   return [
     q(`Stačiakampis, kurio kraštinės ${r} cm ir ${h} cm, sukamas apie ilgesniąją kraštinę. Koks gauto ritinio pagrindo skersmuo (cm)?`, 2*r, 'cm',
       'Atstumas nuo sukimosi ašies iki priešingos kraštinės rodo spindulį.',
@@ -159,11 +157,11 @@ function cylinder(k: number) {
       'Šoninio paviršiaus išklotinės ilgis jau duotas. Dugnas tik vienas.',
       `Šonui tenka ${2*r}π · ${h+5} = ${2*r*(h+5)}π cm². Iš C = 2πr gauname r = ${2*r}π ÷ (2π) = ${r} cm.`,
       `Pridėk vieno skritulio plotą. S = ${2*r*(h+5)}π + π · ${r}²`),
-    q(`Stačiakampio įstrižainė yra ${z} cm. Jis sukamas apie ${x} cm ilgio kraštinę. Gauto ritinio tūris yra □π cm³.`, x*y*y, 'π cm³',
-      'Sukimosi ašis rodo aukštį. Kita kraštinė yra spindulys. Ją rasi pagal Pitagoro teoremą.',
-      `Įstrižainė yra įžambinė, tad r = √(${z}² − ${x}²) = ${y} cm. Skritulio plotas π · ${y}² = ${y*y}π cm².`,
-      `Padaugink jį iš aukščio. V = ${y*y}π · ${x}`,
-      roundSolid('cylinder', 'r = ?', `${x} cm`)),
+    q(`Stačiakampis, kurio kraštinės ${r} cm ir ${h} cm, sukamas apie trumpesniąją kraštinę. Gauto ritinio tūris yra □π cm³.`, h*h*r, 'π cm³',
+      'Sukimosi ašis rodo aukštį. Kita kraštinė yra spindulys.',
+      `Aukštis lygus ${r} cm, o spindulys yra ${h} cm. Skritulio plotas π · ${h}² = ${h*h}π cm².`,
+      `Padaugink jį iš aukščio. V = ${h*h}π · ${r}`,
+      roundSolid('cylinder', 'r = ?', `${r} cm`)),
     q(`Ritinio aukštis lygus pagrindo skersmeniui. Vieno pagrindo plotas ${r*r}π cm². Viso paviršiaus plotas yra □π cm².`, 6*r*r, 'π cm²',
       'Iš skritulio ploto rask spindulį. Aukštis šiuo atveju lygus 2r.',
       `Kadangi πr² = ${r*r}π, spindulys r = √${r*r} = ${r} cm. Aukštis yra 2 · ${r} = ${2*r} cm. Šono plotas 2π · ${r} · ${2*r} = ${4*r*r}π cm².`,
@@ -206,28 +204,25 @@ function cone(k: number) {
       'Iš formulės S = πrl rask spindulį. Dar kartą perskaityk, ko klausiama.',
       `Šono plotą padalyk iš π ir sudaromosios ilgio sandaugos. Spindulys r = ${r*l}π ÷ (${l}π) = ${r} cm.`,
       `Skersmeniui gauti spindulį padvigubink. d = 2 · ${r}`),
-    q(`Iš popierinio ${2*(k+4)} cm spindulio pusskritulio padaryta kūgio formos kepurėlė. Tiesūs kraštai sujungti be užlaidų. Koks pagrindo spindulys (cm)?`, k+4, 'cm',
-      'Pusskritulio lankas tampa kepurėlės pagrindo apskritimu. Jo ilgis išlieka toks pats.',
-      `Viso apskritimo ilgis būtų 2π · ${2*(k+4)} = ${4*(k+4)}π cm. Pusskritulio lankas yra perpus trumpesnis, taigi ${2*(k+4)}π cm.`,
-      `Tai naujojo apskritimo ilgis 2πr. Spindulys r = ${2*(k+4)}π ÷ (2π)`),
-    q(`Kūgio sudaromoji ${l} cm, aukštis ${h} cm. Viso paviršiaus plotas yra □π cm².`, r*(r+l), 'π cm²',
-      'Sudaromoji ilgiausia. Iš jos ilgio kvadrato atėmus aukščio kvadratą lieka spindulio kvadratas.',
-      `Pagal Pitagoro teoremą r = √(${l}² − ${h}²) = ${r} cm. Šono plotas π · ${r} · ${l} = ${r*l}π cm², pagrindo plotas π · ${r}² = ${r*r}π cm².`,
-      `Sudėk šono ir pagrindo plotus. S = ${r*l}π + ${r*r}π`,
+    q(`Kūgio formos popierinės kepurėlės pagrindo skersmuo ${2*a} cm, o sudaromoji ${a+4} cm. Kiek popieriaus reikia kepurėlei be dugno? Plotas yra □π cm².`, a*(a+4), 'π cm²',
+      'Kepurėlė neturi dugno, tad skaičiuok tik šoninio paviršiaus plotą.',
+      `Spindulys yra pusė skersmens. Gauni ${2*a} ÷ 2 = ${a} cm.`,
+      `Spindulį padaugink iš sudaromosios ilgio ir π. S = π · ${a} · ${a+4}`),
+    q(`Kūgio sudaromoji ${l} cm, aukštis ${h} cm. Koks pagrindo skersmuo (cm)?`, 2*r, 'cm',
+      'Sudaromoji yra įžambinė. Pagal Pitagoro teoremą rask spindulį.',
+      `Aukštis ir spindulys yra statiniai. Spindulys r = √(${l}² − ${h}²) = √${r*r} = ${r} cm.`,
+      `Pagrindo skersmuo dukart ilgesnis. d = 2 · ${r}`,
       rightTriangle(r, h, ['r = ?', `${h} cm`, `${l} cm`])),
-    q(`Kūgio pagrindo apskritimo ilgis ${2*r}π cm, sudaromoji ${l} cm. Tūris yra □π cm³.`, r*r*h/3, 'π cm³',
-      'Apskritimo ilgis padės rasti spindulį. Tuomet pagal Pitagoro teoremą rask aukštį.',
-      `Iš C = 2πr gauname r = ${2*r}π ÷ (2π) = ${r} cm. Sudaromoji yra įžambinė, tad H = √(${l}² − ${r}²) = ${h} cm.`,
-      `Pagrindo ploto ir aukščio sandaugą padalyk iš trijų. V = π · ${r}² · ${h} ÷ 3`),
+    q(`Kūgio pagrindo apskritimo ilgis ${2*r}π cm, aukštis ${h} cm. Tūris yra □π cm³.`, r*r*h/3, 'π cm³',
+      'Apskritimo ilgis padės rasti spindulį. Prisimink, kokią ritinio tūrio dalį sudaro kūgio tūris.',
+      `Iš C = 2πr gauname r = ${2*r}π ÷ (2π) = ${r} cm. Pagrindo plotas π · ${r}² = ${r*r}π cm².`,
+      `Pagrindo ploto ir aukščio sandaugą padalyk iš trijų. V = ${r*r}π · ${h} ÷ 3`),
   ];
 }
 
 function sphere(k: number) {
-  const r = k + 1, a = k + 4, h = k + 2;
-  const t = [3, 6, 3, 6, 3][k - 1], volume = 4*t**3/3;
+  const r = k + 1, a = k + 4;
   const area = 4*r*r;
-  const ball = k < 3 ? 3 : 6, rise = [1, 2, 3, 4, 6][k-1];
-  const displaced = 4*ball**3/3, baseArea = displaced/rise;
   return [
     q(`Pusskritulis sukamas apie ${2*a} cm ilgio skersmenį. Koks gauto rutulio spindulys (cm)?`, a, 'cm',
       'Pusskritulio centras išlieka rutulio centru. Kurioje skersmens vietoje jis yra?',
@@ -265,14 +260,15 @@ function sphere(k: number) {
       `Spindulio kubas 3³ = 27 cm³. Vieno rutulio tūris 4π · 27 ÷ 3 = 36π cm³.`,
       `Padaugink iš rutulių skaičiaus. V = ${r} · 36π`,
       roundSolid('sphere', 'r = 3 cm')),
-    q(`Ritinys ir ant jo uždėtas pusrutulis sudaro vieną kūną. Jų spinduliai po ${t} cm, ritinio aukštis ${h} cm. Kūno tūris yra □π cm³.`, t*t*h+volume/2, 'π cm³',
-      'Atskirai rask ritinio tūrį ir pusę rutulio tūrio.',
-      `Ritinio tūris yra π · ${t}² · ${h} = ${t*t*h}π cm³. Visas rutulys užimtų 4π · ${t}³ ÷ 3 = ${volume}π cm³, tad pusrutulis užima ${volume/2}π cm³.`,
-      `Sudėk abiejų dalių tūrius. V = ${t*t*h}π + ${volume/2}π`),
-    q(`Į ritinio formos indą su vandeniu visiškai panardinome ${ball} cm spindulio rutulį. Indo dugno plotas ${baseArea}π cm². Vanduo neišsiliejo. Kiek centimetrų pakilo vandens lygis?`, rise, 'cm',
-      'Panardintas rutulys išstumia tiek vandens, kiek pats užima. Pakilusį sluoksnį įsivaizduok kaip žemą ritinį.',
-      `Rutulio tūris 4π · ${ball}³ ÷ 3 = ${displaced}π cm³. Tokio pat tūrio vandens sluoksnis pasiskirsto per visą dugną.`,
-      `Sluoksnio aukštį gausi padalijęs tūrį iš dugno ploto. H = ${displaced}π ÷ (${baseArea}π)`),
+    q(`Rutulio tūris ${36*r}π cm³. Jį perpjovėme per centrą. Koks vienos pusės tūris? V = □π cm³.`, 18*r, 'π cm³',
+      'Per centrą einanti plokštuma padalija rutulį į dvi lygias dalis.',
+      `Pusrutulio tūris perpus mažesnis už rutulio tūrį. Dalydamas iš dviejų, dalyk tik skaičių prieš π.`,
+      `Taigi V = ${36*r}π ÷ 2`),
+    q(`Rutulio pjūvio per centrą plotas yra ${a*a}π cm². Koks rutulio skersmuo (cm)?`, 2*a, 'cm',
+      'Pjūvis per centrą yra tokio paties spindulio skritulys. Prisimink jo ploto formulę.',
+      `Kadangi S = πr², tai r² = ${a*a}. Spindulys yra √${a*a} = ${a} cm.`,
+      `Skersmuo dvigubai ilgesnis už spindulį. d = 2 · ${a}`,
+      roundSolid('sphere', 'r = ?')),
   ];
 }
 

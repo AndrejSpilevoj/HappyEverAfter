@@ -1,3 +1,5 @@
+import { answerTools } from './answer-tools';
+import { basic8Questions } from './basic8-questions';
 import { productRootSeed } from './product-root-questions';
 import staticSeeds from './question-seeds.json';
 import { nelygybes7Seed } from './septinta/nelygybes-7-questions';
@@ -19,9 +21,9 @@ const simpleInequalityRevision = 'inequality-4.7-v2:';
 const systemRevision = 'inequality-4.9-v2:';
 
 function seedRevision(lesson: string) {
-  if (Object.hasOwn(partTwoLessons, lesson)) return 'grade8-part2-worked-v2';
+  if (Object.hasOwn(partTwoLessons, lesson)) return 'grade8-part2-worked-v3';
   if (lesson === 'nelygybes-9') return systemRevision + 'seed';
-  return lesson === simpleInequalityLesson ? simpleInequalityRevision + 'seed' : 'seed-v1';
+  return lesson === simpleInequalityLesson ? simpleInequalityRevision + 'seed' : 'basics-v3';
 }
 
 function savedRevision(lesson: string) {
@@ -33,7 +35,8 @@ function seedTiers(lesson: string, legacy = false): { count: number; questions: 
   if (lesson === simpleInequalityLesson) return nelygybes7Seed.tiers;
   if (lesson === 'nelygybes-8' && !legacy) return nelygybes8Seed.tiers;
   if (lesson === 'saknis-is-sandaugos') return productRootSeed.tiers;
-  const seed = Object.hasOwn(seeds, lesson) ? seeds[lesson] :
+  const seed = Object.hasOwn(basic8Questions, lesson) ? basic8Questions[lesson]() :
+    Object.hasOwn(seeds, lesson) ? seeds[lesson] :
     Object.hasOwn(powersLessons, lesson) ? powersLessons[lesson as keyof typeof powersLessons].questions : [];
   if (!Array.isArray(seed)) return seed.tiers;
   // Existing flat banks interleave variants of the ten worksheet skills.
@@ -41,6 +44,19 @@ function seedTiers(lesson: string, legacy = false): { count: number; questions: 
     count: 1,
     questions: seed.filter((_, index) => index % 10 === skill),
   }));
+}
+
+// Public samples use only the five chosen seed prompts. Never expose a teacher's
+// private edits, a draft's reference material or the rest of the paid test.
+export function samplePreview(lesson: string) {
+  const tiers = seedTiers(lesson);
+  const slots = tiers.length === 4 ? [0,0,1,2,3] : tiers.length === 5 ? [0,1,2,3,4]
+    : lesson === 'saknis-is-sandaugos' ? [0,1,3,6,9] : [0,1,2,4,6];
+  return slots.flatMap((level, index) => {
+    const variants = tiers[level]?.questions;
+    if (!variants?.length) return [];
+    return [variants[index % variants.length]];
+  });
 }
 
 function seededQuestions(lesson: string, legacy = false): Question[] {
@@ -85,6 +101,17 @@ function reviewedProductRootBank(questions: Question[]) {
   return questions.length === 48 && snapshot.length === 6620 && a === 0xf54d0649 && b === 0xe0a82c32;
 }
 
+// The reviewed shopping bank differs from the original in one price. The
+// replacement keeps the teacher's €1.20 example. Preserve any further edits.
+async function reviewedShoppingBank(questions: Question[]) {
+  if (questions.length !== 50) return false;
+  const snapshot = JSON.stringify(questions.map(({expression,answer,hint,solution,difficulty,enabled}) =>
+    JSON.stringify([expression,answer,hint,solution,difficulty,enabled])).sort());
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(snapshot));
+  return Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('') ===
+    '460d630375e73e4b1315c57bc9a83b76f4aa3f1d93022ba8dc9b5c426a3af27c';
+}
+
 export async function readBank(db: D1Database, lesson: string): Promise<Bank> {
   const key = 'lesson_question_bank:' + lesson;
   const saved = await db.prepare('SELECT value FROM app_settings WHERE key=?')
@@ -94,6 +121,7 @@ export async function readBank(db: D1Database, lesson: string): Promise<Bank> {
   const rewriteSimpleInequalities = lesson === simpleInequalityLesson &&
     !bank.revision.startsWith(simpleInequalityRevision);
   const reviewed = rewriteSimpleInequalities ||
+    (lesson === 'priklausomybes-1' && await reviewedShoppingBank(bank.questions)) ||
     (lesson === 'nelygybes-9' && !bank.revision.startsWith(systemRevision)) ||
     (lesson === 'nelygybes-8' && reviewedInequalityBank(bank.questions)) ||
     (lesson === 'saknis-is-sandaugos' && reviewedProductRootBank(bank.questions));
@@ -103,7 +131,7 @@ export async function readBank(db: D1Database, lesson: string): Promise<Bank> {
     revision: savedRevision(lesson),
     questions: seededQuestions(lesson).map(question => ({...question, id: crypto.randomUUID()})),
   };
-  const backupVersion = rewriteSimpleInequalities ? ':simpler-questions-v2' : ':basics-v1';
+  const backupVersion = lesson === 'priklausomybes-1' ? ':shopping-basics-v3' : rewriteSimpleInequalities ? ':simpler-questions-v2' : ':basics-v1';
   const backupKey = 'lesson_question_bank_backup:' + lesson + backupVersion;
   await db.batch([
     db.prepare(`INSERT INTO app_settings(key,value)
@@ -178,9 +206,10 @@ export function sampleQuestions(lesson: string, bank: Bank, seen: Map<string, nu
     }
   }
   return selected.sort((a, b) => a.difficulty - b.difficulty)
-    .map(({id, expression, difficulty}) => {
+    .map(({id, expression, difficulty, answer}) => {
       const figure = figures.get(expression);
-      return {id, expression, difficulty, ...(figure ? {figure} : {})};
+      const pad = answerTools(answer);
+      return {id, expression, difficulty, ...(figure ? {figure} : {}), ...(pad ? {pad} : {})};
     });
 }
 
@@ -202,7 +231,7 @@ export function questionFields(data: Record<string, unknown>, lesson: string) {
 }
 
 function normalize(value: string) {
-  return value.trim().toLowerCase().replaceAll('−', '-').replaceAll(',', '.').replace(/\s*\/\s*/g, '/');
+  return value.trim().toLowerCase().replace(/[−–﹣－]/g, '-').replaceAll('≦','≤').replaceAll('≧','≥').replaceAll(',', '.').replace(/\s*\/\s*/g, '/');
 }
 
 function rational(value: string) {
@@ -229,16 +258,26 @@ function simpleInequality(value: string) {
 export function checkAnswer(input: string, expected: string, integerOnly = false) {
   const value = normalize(input);
   if (/^[[(]-?\d+;\s*-?\d+[)\]]$/.test(expected)) {
-    return value.replace(/^x\s*∈\s*/, '').replace(/\s/g, '') === normalize(expected).replace(/\s/g, '');
+    const interval = value.replace(/^x\s*∈\s*/, '').replace(/\s/g, '');
+    if (!/^[[(]-?\d+;-?\d+[)\]]$/.test(interval)) return null;
+    return interval === normalize(expected).replace(/\s/g, '');
   }
-  const targetInequality = simpleInequality(normalize(expected));
-  if (targetInequality) return simpleInequality(value) === targetInequality;
-  const target = rational(normalize(expected));
+  const normalized = normalize(expected);
+  if (/^(?:[<>]=?|=|≤|≥)$/.test(normalized)) {
+    const sign = (s: string) => s.replace(/\s/g, '').replaceAll('≤', '<=').replaceAll('≥', '>=');
+    return sign(value) === sign(normalized);
+  }
+  const targetInequality = simpleInequality(normalized);
+  if (targetInequality) {
+    const entered = simpleInequality(value);
+    return entered === null ? null : entered === targetInequality;
+  }
+  const target = rational(normalized);
   const entered = rational(value);
   if (!value || (target && !entered) || (integerOnly && !/^[+-]?\d+$/.test(value))) return null;
   return target && entered
     ? entered[0] * target[1] === target[0] * entered[1]
-    : value === normalize(expected);
+    : value === normalized;
 }
 
 function validSquareRoot({expression, answer}: Content) {

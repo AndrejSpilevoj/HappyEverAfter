@@ -1,3 +1,4 @@
+import { answerTools } from './answer-tools';
 import { issueTeacherLessonCode } from './teacher-lesson-codes';
 import { renderLessonCodeRegister } from './lesson-code-register';
 import { checkAnswer, matchesRevisedInequalityBank, questionFields, readBank, sampleQuestions, saveBank, testSize } from './lesson-question-bank';
@@ -336,17 +337,27 @@ export async function api(req:Request,path:string[]):Promise<Response>{
  if(key==='home-quiz' && method==='GET'){
   const paths = [...await activeLessonPaths(db())].filter(path => lessonByPath.has(path));
   const previous = url.searchParams.get('previous');
-  const first = !previous;
-  while(paths.length){
-   const [path] = paths.splice(Math.floor(Math.random()*paths.length),1);
-   const lesson = path.split('/').at(-1)!;
+  // Switch lessons when possible. A mistake takes the next prompt back to the basics.
+  const level = previous ? Math.max(1, Math.min(3, Number(url.searchParams.get('level')) || 1)) : 1;
+  const seen = new Set(url.searchParams.getAll('seen').slice(0,12));
+  const previousLesson = previous?.split('/')[0];
+  const shuffled = paths.map(path => path.split('/').at(-1)!);
+  for (let i=shuffled.length-1;i>0;i--) {
+   const j = Math.floor(Math.random()*(i+1));
+   [shuffled[i],shuffled[j]] = [shuffled[j],shuffled[i]];
+  }
+  shuffled.sort((a,b) => Number(a === previousLesson) - Number(b === previousLesson));
+  for (const lesson of shuffled){
    const bank = await readBank(db(), lesson);
-   const enabled = bank.questions.filter(q => q.enabled && lesson+'/'+q.id !== previous);
+   const enabled = bank.questions.filter(q => q.enabled && q.difficulty<=3 && lesson+'/'+q.id !== previous);
    if(!enabled.length) continue;
-   const easiest = Math.min(...enabled.map(q => q.difficulty));
-   const pool = first ? enabled.filter(q => q.difficulty===easiest) : enabled;
+   const available = enabled.filter(q => q.difficulty<=level);
+   const target = available.length ? Math.max(...available.map(q=>q.difficulty)) : Math.min(...enabled.map(q=>q.difficulty));
+   const candidates = enabled.filter(q=>q.difficulty===target);
+   const fresh = candidates.filter(q=>!seen.has(lesson+'/'+q.id));
+   const pool = fresh.length ? fresh : candidates;
    const q = pool[Math.floor(Math.random()*pool.length)];
-   return json({lesson, id:q.id, expression:q.expression, revision:bank.revision});
+   return json({lesson, id:q.id, expression:q.expression, revision:bank.revision, pad:answerTools(q.answer)});
   }
   return json({empty:true});
  }
@@ -356,11 +367,13 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   const path = editableLessonPath(data.lesson);
   if(!path || !await isPublishedLesson(path)) fail('Užduotis nebepasiekiama.',409);
   const bank = await readBank(db(),data.lesson);
-  const question = bank.questions.find(q => q.enabled && q.id===data.id);
+  const question = bank.questions.find(q => q.enabled && q.difficulty<=3 && q.id===data.id);
   if(!question || data.revision!==bank.revision) fail('Užduotis pasikeitė.',409);
   const answer = clean(data.answer,160);
   if(!answer) fail('Įrašyk atsakymą.');
-  return json({correct:checkAnswer(answer,question.answer)===true, answer:question.answer});
+  const correct = checkAnswer(answer,question.answer);
+  if(correct===null) return json({message:answerTools(question.answer)?.note || 'Įrašyk skaičių. Trupmeną gali rašyti su /.'});
+  return json({correct, answer:question.answer, ...(!correct ? {solution:question.solution} : {})});
  }
  if(key==='lesson-publication' && method==='PUT'){
   teacher(await actor(req));
@@ -455,8 +468,8 @@ export async function api(req:Request,path:string[]):Promise<Response>{
    const integerOnly = lesson === 'saknys';
    const correct = typeof body.answer === 'string' && body.answer.length <= 32
     ? checkAnswer(body.answer, question.answer, integerOnly) : null;
-   if(correct === null)return json({message: integerOnly ? 'Įrašyk sveikąjį skaičių.' :
-    'Įrašyk skaičių. Trupmeną gali rašyti su pasviruoju brūkšniu, pavyzdžiui, 3/5.'});
+   if(correct === null)return json({message: answerTools(question.answer)?.note || (integerOnly ? 'Įrašyk sveikąjį skaičių.' :
+    'Įrašyk skaičių. Trupmeną gali rašyti su pasviruoju brūkšniu, pavyzdžiui, 3/5.')});
    if(correct || body.showSolution === true)return json({correct, solution: question.solution});
    return json({correct, hint: question.hint});
   }

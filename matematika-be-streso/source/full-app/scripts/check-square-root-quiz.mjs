@@ -116,7 +116,7 @@ test('sampling gives ten distinct questions in tier order and rotates through al
 });
 
 test('typed answers still show hints, solutions, history, and mistake retries', async () => {
- const app = loadQuiz();
+ const app = loadQuiz('kvadratine-saknis',bank,'false');
  const get = app.get;
  const settle = () => new Promise(resolve => setImmediate(resolve));
  const submit = async value => {

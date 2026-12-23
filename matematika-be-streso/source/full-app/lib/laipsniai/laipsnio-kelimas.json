@@ -12,302 +12,302 @@
     {
       "expression": "(2²)² = 2^□. Įrašyk rodiklį.",
       "answer": "4",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 2 · 2 = 4."
-    },
-    {
-      "expression": "(2³)³ = 2^□. Įrašyk rodiklį.",
-      "answer": "9",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 3 · 3 = 9."
-    },
-    {
-      "expression": "(2⁴)⁴ = 2^□. Įrašyk rodiklį.",
-      "answer": "16",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 4 · 4 = 16."
-    },
-    {
-      "expression": "(2²)⁵ = 2^□. Įrašyk rodiklį.",
-      "answer": "10",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 2 · 5 = 10."
-    },
-    {
-      "expression": "(2³)^□ = 2¹⁸. Įrašyk išorinį rodiklį.",
-      "answer": "6",
-      "hint": "Padalyk galutinį rodiklį iš vidinio.",
-      "solution": "18 : 3 = 6."
-    },
-    {
-      "expression": "(2⁴)^□ = 2²⁸. Įrašyk išorinį rodiklį.",
-      "answer": "7",
-      "hint": "Padalyk galutinį rodiklį iš vidinio.",
-      "solution": "28 : 4 = 7."
-    },
-    {
-      "expression": "(2²)^□ = 2¹⁶. Įrašyk išorinį rodiklį.",
-      "answer": "8",
-      "hint": "Padalyk galutinį rodiklį iš vidinio.",
-      "solution": "16 : 2 = 8."
-    },
-    {
-      "expression": "(2^□)⁹ · 2² = 2²⁹. Įrašyk vidinį rodiklį.",
-      "answer": "3",
-      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
-      "solution": "Po atimties lieka 27. Vidinis rodiklis 27 : 9 = 3."
-    },
-    {
-      "expression": "(2^□)¹⁰ · 2² = 2⁴². Įrašyk vidinį rodiklį.",
-      "answer": "4",
-      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
-      "solution": "Po atimties lieka 40. Vidinis rodiklis 40 : 10 = 4."
-    },
-    {
-      "expression": "(2^□)¹¹ · 2² = 2²⁴. Įrašyk vidinį rodiklį.",
-      "answer": "2",
-      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
-      "solution": "Po atimties lieka 22. Vidinis rodiklis 22 : 11 = 2."
+      "hint": "Keldamas laipsnį laipsniu, rodiklius sudaugink.",
+      "solution": "Rodiklius sudauginame. 2 · 2 = 4."
     },
     {
       "expression": "(3²)² = 3^□. Įrašyk rodiklį.",
       "answer": "4",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 2 · 2 = 4."
+      "hint": "Keldamas laipsnį laipsniu, rodiklius sudaugink.",
+      "solution": "Skliaustuose esantį laipsnį imi du kartus. 2 + 2 = 4."
     },
     {
-      "expression": "(3³)³ = 3^□. Įrašyk rodiklį.",
-      "answer": "9",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 3 · 3 = 9."
-    },
-    {
-      "expression": "(3⁴)⁴ = 3^□. Įrašyk rodiklį.",
-      "answer": "16",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 4 · 4 = 16."
-    },
-    {
-      "expression": "(3²)⁵ = 3^□. Įrašyk rodiklį.",
-      "answer": "10",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 2 · 5 = 10."
-    },
-    {
-      "expression": "(3³)^□ = 3¹⁸. Įrašyk išorinį rodiklį.",
-      "answer": "6",
-      "hint": "Padalyk galutinį rodiklį iš vidinio.",
-      "solution": "18 : 3 = 6."
-    },
-    {
-      "expression": "(3⁴)^□ = 3²⁸. Įrašyk išorinį rodiklį.",
-      "answer": "7",
-      "hint": "Padalyk galutinį rodiklį iš vidinio.",
-      "solution": "28 : 4 = 7."
-    },
-    {
-      "expression": "(3²)^□ = 3¹⁶. Įrašyk išorinį rodiklį.",
-      "answer": "8",
-      "hint": "Padalyk galutinį rodiklį iš vidinio.",
-      "solution": "16 : 2 = 8."
-    },
-    {
-      "expression": "(3^□)⁹ · 3² = 3²⁹. Įrašyk vidinį rodiklį.",
-      "answer": "3",
-      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
-      "solution": "Po atimties lieka 27. Vidinis rodiklis 27 : 9 = 3."
-    },
-    {
-      "expression": "(3^□)¹⁰ · 3² = 3⁴². Įrašyk vidinį rodiklį.",
-      "answer": "4",
-      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
-      "solution": "Po atimties lieka 40. Vidinis rodiklis 40 : 10 = 4."
-    },
-    {
-      "expression": "(3^□)¹¹ · 3² = 3²⁴. Įrašyk vidinį rodiklį.",
+      "expression": "Koks bus pagrindas, užrašius (2³)² vienu laipsniu su tuo pačiu pagrindu?",
       "answer": "2",
-      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
-      "solution": "Po atimties lieka 22. Vidinis rodiklis 22 : 11 = 2."
+      "hint": "Keičiasi tik rodiklis.",
+      "solution": "(2³)² = 2⁶. Pagrindas lieka 2."
     },
     {
-      "expression": "(4²)² = 4^□. Įrašyk rodiklį.",
-      "answer": "4",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 2 · 2 = 4."
+      "expression": "Ar (2³)² = 2⁶? Įrašyk „taip“ arba „ne“.",
+      "answer": "taip",
+      "hint": "Keldamas laipsnį laipsniu, rodiklius sudaugink.",
+      "solution": "Taip. 3 · 2 = 6. Gauname 2⁶."
     },
     {
-      "expression": "(4³)³ = 4^□. Įrašyk rodiklį.",
-      "answer": "9",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 3 · 3 = 9."
-    },
-    {
-      "expression": "(4⁴)⁴ = 4^□. Įrašyk rodiklį.",
-      "answer": "16",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 4 · 4 = 16."
-    },
-    {
-      "expression": "(4²)⁵ = 4^□. Įrašyk rodiklį.",
-      "answer": "10",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 2 · 5 = 10."
-    },
-    {
-      "expression": "(4³)^□ = 4¹⁸. Įrašyk išorinį rodiklį.",
-      "answer": "6",
-      "hint": "Padalyk galutinį rodiklį iš vidinio.",
-      "solution": "18 : 3 = 6."
-    },
-    {
-      "expression": "(4⁴)^□ = 4²⁸. Įrašyk išorinį rodiklį.",
-      "answer": "7",
-      "hint": "Padalyk galutinį rodiklį iš vidinio.",
-      "solution": "28 : 4 = 7."
-    },
-    {
-      "expression": "(4²)^□ = 4¹⁶. Įrašyk išorinį rodiklį.",
-      "answer": "8",
-      "hint": "Padalyk galutinį rodiklį iš vidinio.",
-      "solution": "16 : 2 = 8."
-    },
-    {
-      "expression": "(4^□)⁹ · 4² = 4²⁹. Įrašyk vidinį rodiklį.",
-      "answer": "3",
-      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
-      "solution": "Po atimties lieka 27. Vidinis rodiklis 27 : 9 = 3."
-    },
-    {
-      "expression": "(4^□)¹⁰ · 4² = 4⁴². Įrašyk vidinį rodiklį.",
-      "answer": "4",
-      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
-      "solution": "Po atimties lieka 40. Vidinis rodiklis 40 : 10 = 4."
-    },
-    {
-      "expression": "(4^□)¹¹ · 4² = 4²⁴. Įrašyk vidinį rodiklį.",
+      "expression": "(2³)^□ = 2⁶. Įrašyk išorinį rodiklį.",
       "answer": "2",
-      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
-      "solution": "Po atimties lieka 22. Vidinis rodiklis 22 : 11 = 2."
+      "hint": "Iš kokio skaičiaus reikia padauginti 3?",
+      "solution": "Abiejų rodiklių sandauga yra 6. Padalyk ją iš 3. Gauni 6 : 3 = 2."
     },
     {
-      "expression": "(5²)² = 5^□. Įrašyk rodiklį.",
-      "answer": "4",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 2 · 2 = 4."
+      "expression": "(3^□)² = 3⁴. Įrašyk vidinį rodiklį.",
+      "answer": "2",
+      "hint": "Galutinį rodiklį padalyk iš 2.",
+      "solution": "4 : 2 = 2. Patikriname – 2 · 2 = 4."
     },
     {
-      "expression": "(5³)³ = 5^□. Įrašyk rodiklį.",
+      "expression": "(2²)³ · 2³ = 2^□. Įrašyk rodiklį.",
       "answer": "9",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 3 · 3 = 9."
+      "hint": "Pirmiausia sudaugink rodiklius, tada pridėk likusį.",
+      "solution": "2 · 3 = 6. Daugindami vienodo pagrindo laipsnius gauname 6 + 3 = 9."
     },
     {
-      "expression": "(5⁴)⁴ = 5^□. Įrašyk rodiklį.",
-      "answer": "16",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 4 · 4 = 16."
+      "expression": "(3²)³ : 3² = 3^□. Įrašyk rodiklį.",
+      "answer": "4",
+      "hint": "Pirma kelk laipsniu, tada dalyk.",
+      "solution": "2 · 3 = 6. Padaliję gauname rodiklį 6 − 2 = 4."
+    },
+    {
+      "expression": "(2²)^□ · 2 = 2⁵. Įrašyk išorinį rodiklį.",
+      "answer": "2",
+      "hint": "Paskutinio daugiklio rodiklis yra 1.",
+      "solution": "Atimk 1. Liks 5 − 1 = 4. Dabar padalyk iš 2 ir gausi 2."
+    },
+    {
+      "expression": "(3^□)² : 3 = 3³. Įrašyk vidinį rodiklį.",
+      "answer": "2",
+      "hint": "Dalyba sumažino rodiklį vienetu. Pridėk jį atgal.",
+      "solution": "Prieš dalybą rodiklis buvo 3 + 1 = 4. Dalijame iš 2 ir gauname 2."
+    },
+    {
+      "expression": "(3²)³ = 3^□. Įrašyk rodiklį.",
+      "answer": "6",
+      "hint": "Keldamas laipsnį laipsniu, rodiklius sudaugink.",
+      "solution": "Rodiklius sudauginame. 2 · 3 = 6."
+    },
+    {
+      "expression": "(4³)² = 4^□. Įrašyk rodiklį.",
+      "answer": "6",
+      "hint": "Keldamas laipsnį laipsniu, rodiklius sudaugink.",
+      "solution": "Skliaustuose esantį laipsnį imi du kartus. 3 + 3 = 6."
+    },
+    {
+      "expression": "Koks bus pagrindas, užrašius (3³)² vienu laipsniu su tuo pačiu pagrindu?",
+      "answer": "3",
+      "hint": "Keičiasi tik rodiklis.",
+      "solution": "(3³)² = 3⁶. Pagrindas lieka 3."
+    },
+    {
+      "expression": "Ar (3⁴)² = 3⁶? Įrašyk „taip“ arba „ne“.",
+      "answer": "ne",
+      "hint": "Keldamas laipsnį laipsniu, rodiklius sudaugink.",
+      "solution": "Ne. 4 · 2 = 8. Gauname 3⁸."
+    },
+    {
+      "expression": "(3³)^□ = 3⁹. Įrašyk išorinį rodiklį.",
+      "answer": "3",
+      "hint": "Iš kokio skaičiaus reikia padauginti 3?",
+      "solution": "Abiejų rodiklių sandauga yra 9. Padalyk ją iš 3. Gauni 9 : 3 = 3."
+    },
+    {
+      "expression": "(4^□)² = 4⁶. Įrašyk vidinį rodiklį.",
+      "answer": "3",
+      "hint": "Galutinį rodiklį padalyk iš 2.",
+      "solution": "6 : 2 = 3. Patikriname – 3 · 2 = 6."
+    },
+    {
+      "expression": "(3²)³ · 3⁴ = 3^□. Įrašyk rodiklį.",
+      "answer": "10",
+      "hint": "Pirmiausia sudaugink rodiklius, tada pridėk likusį.",
+      "solution": "2 · 3 = 6. Daugindami vienodo pagrindo laipsnius gauname 6 + 4 = 10."
+    },
+    {
+      "expression": "(4³)³ : 4² = 4^□. Įrašyk rodiklį.",
+      "answer": "7",
+      "hint": "Pirma kelk laipsniu, tada dalyk.",
+      "solution": "3 · 3 = 9. Padaliję gauname rodiklį 9 − 2 = 7."
+    },
+    {
+      "expression": "(3²)^□ · 3 = 3⁷. Įrašyk išorinį rodiklį.",
+      "answer": "3",
+      "hint": "Paskutinio daugiklio rodiklis yra 1.",
+      "solution": "Atimk 1. Liks 7 − 1 = 6. Dabar padalyk iš 2 ir gausi 3."
+    },
+    {
+      "expression": "(4^□)² : 4 = 4⁵. Įrašyk vidinį rodiklį.",
+      "answer": "3",
+      "hint": "Dalyba sumažino rodiklį vienetu. Pridėk jį atgal.",
+      "solution": "Prieš dalybą rodiklis buvo 5 + 1 = 6. Dalijame iš 2 ir gauname 3."
+    },
+    {
+      "expression": "(4²)⁴ = 4^□. Įrašyk rodiklį.",
+      "answer": "8",
+      "hint": "Keldamas laipsnį laipsniu, rodiklius sudaugink.",
+      "solution": "Rodiklius sudauginame. 2 · 4 = 8."
+    },
+    {
+      "expression": "(5⁴)² = 5^□. Įrašyk rodiklį.",
+      "answer": "8",
+      "hint": "Keldamas laipsnį laipsniu, rodiklius sudaugink.",
+      "solution": "Skliaustuose esantį laipsnį imi du kartus. 4 + 4 = 8."
+    },
+    {
+      "expression": "Koks bus pagrindas, užrašius (4³)² vienu laipsniu su tuo pačiu pagrindu?",
+      "answer": "4",
+      "hint": "Keičiasi tik rodiklis.",
+      "solution": "(4³)² = 4⁶. Pagrindas lieka 4."
+    },
+    {
+      "expression": "Ar (4⁵)² = 4¹⁰? Įrašyk „taip“ arba „ne“.",
+      "answer": "taip",
+      "hint": "Keldamas laipsnį laipsniu, rodiklius sudaugink.",
+      "solution": "Taip. 5 · 2 = 10. Gauname 4¹⁰."
+    },
+    {
+      "expression": "(4³)^□ = 4¹². Įrašyk išorinį rodiklį.",
+      "answer": "4",
+      "hint": "Iš kokio skaičiaus reikia padauginti 3?",
+      "solution": "Abiejų rodiklių sandauga yra 12. Padalyk ją iš 3. Gauni 12 : 3 = 4."
+    },
+    {
+      "expression": "(5^□)² = 5⁸. Įrašyk vidinį rodiklį.",
+      "answer": "4",
+      "hint": "Galutinį rodiklį padalyk iš 2.",
+      "solution": "8 : 2 = 4. Patikriname – 4 · 2 = 8."
+    },
+    {
+      "expression": "(4²)³ · 4⁵ = 4^□. Įrašyk rodiklį.",
+      "answer": "11",
+      "hint": "Pirmiausia sudaugink rodiklius, tada pridėk likusį.",
+      "solution": "2 · 3 = 6. Daugindami vienodo pagrindo laipsnius gauname 6 + 5 = 11."
+    },
+    {
+      "expression": "(5⁴)³ : 5² = 5^□. Įrašyk rodiklį.",
+      "answer": "10",
+      "hint": "Pirma kelk laipsniu, tada dalyk.",
+      "solution": "4 · 3 = 12. Padaliję gauname rodiklį 12 − 2 = 10."
+    },
+    {
+      "expression": "(4²)^□ · 4 = 4⁹. Įrašyk išorinį rodiklį.",
+      "answer": "4",
+      "hint": "Paskutinio daugiklio rodiklis yra 1.",
+      "solution": "Atimk 1. Liks 9 − 1 = 8. Dabar padalyk iš 2 ir gausi 4."
+    },
+    {
+      "expression": "(5^□)² : 5 = 5⁷. Įrašyk vidinį rodiklį.",
+      "answer": "4",
+      "hint": "Dalyba sumažino rodiklį vienetu. Pridėk jį atgal.",
+      "solution": "Prieš dalybą rodiklis buvo 7 + 1 = 8. Dalijame iš 2 ir gauname 4."
     },
     {
       "expression": "(5²)⁵ = 5^□. Įrašyk rodiklį.",
       "answer": "10",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 2 · 5 = 10."
+      "hint": "Keldamas laipsnį laipsniu, rodiklius sudaugink.",
+      "solution": "Rodiklius sudauginame. 2 · 5 = 10."
     },
     {
-      "expression": "(5³)^□ = 5¹⁸. Įrašyk išorinį rodiklį.",
-      "answer": "6",
-      "hint": "Padalyk galutinį rodiklį iš vidinio.",
-      "solution": "18 : 3 = 6."
-    },
-    {
-      "expression": "(5⁴)^□ = 5²⁸. Įrašyk išorinį rodiklį.",
-      "answer": "7",
-      "hint": "Padalyk galutinį rodiklį iš vidinio.",
-      "solution": "28 : 4 = 7."
-    },
-    {
-      "expression": "(5²)^□ = 5¹⁶. Įrašyk išorinį rodiklį.",
-      "answer": "8",
-      "hint": "Padalyk galutinį rodiklį iš vidinio.",
-      "solution": "16 : 2 = 8."
-    },
-    {
-      "expression": "(5^□)⁹ · 5² = 5²⁹. Įrašyk vidinį rodiklį.",
-      "answer": "3",
-      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
-      "solution": "Po atimties lieka 27. Vidinis rodiklis 27 : 9 = 3."
-    },
-    {
-      "expression": "(5^□)¹⁰ · 5² = 5⁴². Įrašyk vidinį rodiklį.",
-      "answer": "4",
-      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
-      "solution": "Po atimties lieka 40. Vidinis rodiklis 40 : 10 = 4."
-    },
-    {
-      "expression": "(5^□)¹¹ · 5² = 5²⁴. Įrašyk vidinį rodiklį.",
-      "answer": "2",
-      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
-      "solution": "Po atimties lieka 22. Vidinis rodiklis 22 : 11 = 2."
-    },
-    {
-      "expression": "(6²)² = 6^□. Įrašyk rodiklį.",
-      "answer": "4",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 2 · 2 = 4."
-    },
-    {
-      "expression": "(6³)³ = 6^□. Įrašyk rodiklį.",
-      "answer": "9",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 3 · 3 = 9."
-    },
-    {
-      "expression": "(6⁴)⁴ = 6^□. Įrašyk rodiklį.",
-      "answer": "16",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 4 · 4 = 16."
-    },
-    {
-      "expression": "(6²)⁵ = 6^□. Įrašyk rodiklį.",
+      "expression": "(6⁵)² = 6^□. Įrašyk rodiklį.",
       "answer": "10",
-      "hint": "Suskaičiuok, kiek vienodų dauginamųjų yra visose grupėse.",
-      "solution": "Rodiklis 2 · 5 = 10."
+      "hint": "Keldamas laipsnį laipsniu, rodiklius sudaugink.",
+      "solution": "Skliaustuose esantį laipsnį imi du kartus. 5 + 5 = 10."
+    },
+    {
+      "expression": "Koks bus pagrindas, užrašius (5³)² vienu laipsniu su tuo pačiu pagrindu?",
+      "answer": "5",
+      "hint": "Keičiasi tik rodiklis.",
+      "solution": "(5³)² = 5⁶. Pagrindas lieka 5."
+    },
+    {
+      "expression": "Ar (5⁶)² = 5⁸? Įrašyk „taip“ arba „ne“.",
+      "answer": "ne",
+      "hint": "Keldamas laipsnį laipsniu, rodiklius sudaugink.",
+      "solution": "Ne. 6 · 2 = 12. Gauname 5¹²."
+    },
+    {
+      "expression": "(5³)^□ = 5¹⁵. Įrašyk išorinį rodiklį.",
+      "answer": "5",
+      "hint": "Iš kokio skaičiaus reikia padauginti 3?",
+      "solution": "Abiejų rodiklių sandauga yra 15. Padalyk ją iš 3. Gauni 15 : 3 = 5."
+    },
+    {
+      "expression": "(6^□)² = 6¹⁰. Įrašyk vidinį rodiklį.",
+      "answer": "5",
+      "hint": "Galutinį rodiklį padalyk iš 2.",
+      "solution": "10 : 2 = 5. Patikriname – 5 · 2 = 10."
+    },
+    {
+      "expression": "(5²)³ · 5⁶ = 5^□. Įrašyk rodiklį.",
+      "answer": "12",
+      "hint": "Pirmiausia sudaugink rodiklius, tada pridėk likusį.",
+      "solution": "2 · 3 = 6. Daugindami vienodo pagrindo laipsnius gauname 6 + 6 = 12."
+    },
+    {
+      "expression": "(6⁵)³ : 6² = 6^□. Įrašyk rodiklį.",
+      "answer": "13",
+      "hint": "Pirma kelk laipsniu, tada dalyk.",
+      "solution": "5 · 3 = 15. Padaliję gauname rodiklį 15 − 2 = 13."
+    },
+    {
+      "expression": "(5²)^□ · 5 = 5¹¹. Įrašyk išorinį rodiklį.",
+      "answer": "5",
+      "hint": "Paskutinio daugiklio rodiklis yra 1.",
+      "solution": "Atimk 1. Liks 11 − 1 = 10. Dabar padalyk iš 2 ir gausi 5."
+    },
+    {
+      "expression": "(6^□)² : 6 = 6⁹. Įrašyk vidinį rodiklį.",
+      "answer": "5",
+      "hint": "Dalyba sumažino rodiklį vienetu. Pridėk jį atgal.",
+      "solution": "Prieš dalybą rodiklis buvo 9 + 1 = 10. Dalijame iš 2 ir gauname 5."
+    },
+    {
+      "expression": "(6²)⁶ = 6^□. Įrašyk rodiklį.",
+      "answer": "12",
+      "hint": "Keldamas laipsnį laipsniu, rodiklius sudaugink.",
+      "solution": "Rodiklius sudauginame. 2 · 6 = 12."
+    },
+    {
+      "expression": "(7⁶)² = 7^□. Įrašyk rodiklį.",
+      "answer": "12",
+      "hint": "Keldamas laipsnį laipsniu, rodiklius sudaugink.",
+      "solution": "Skliaustuose esantį laipsnį imi du kartus. 6 + 6 = 12."
+    },
+    {
+      "expression": "Koks bus pagrindas, užrašius (6³)² vienu laipsniu su tuo pačiu pagrindu?",
+      "answer": "6",
+      "hint": "Keičiasi tik rodiklis.",
+      "solution": "(6³)² = 6⁶. Pagrindas lieka 6."
+    },
+    {
+      "expression": "Ar (6⁷)² = 6¹⁴? Įrašyk „taip“ arba „ne“.",
+      "answer": "taip",
+      "hint": "Keldamas laipsnį laipsniu, rodiklius sudaugink.",
+      "solution": "Taip. 7 · 2 = 14. Gauname 6¹⁴."
     },
     {
       "expression": "(6³)^□ = 6¹⁸. Įrašyk išorinį rodiklį.",
       "answer": "6",
-      "hint": "Padalyk galutinį rodiklį iš vidinio.",
-      "solution": "18 : 3 = 6."
+      "hint": "Iš kokio skaičiaus reikia padauginti 3?",
+      "solution": "Abiejų rodiklių sandauga yra 18. Padalyk ją iš 3. Gauni 18 : 3 = 6."
     },
     {
-      "expression": "(6⁴)^□ = 6²⁸. Įrašyk išorinį rodiklį.",
-      "answer": "7",
-      "hint": "Padalyk galutinį rodiklį iš vidinio.",
-      "solution": "28 : 4 = 7."
+      "expression": "(7^□)² = 7¹². Įrašyk vidinį rodiklį.",
+      "answer": "6",
+      "hint": "Galutinį rodiklį padalyk iš 2.",
+      "solution": "12 : 2 = 6. Patikriname – 6 · 2 = 12."
     },
     {
-      "expression": "(6²)^□ = 6¹⁶. Įrašyk išorinį rodiklį.",
-      "answer": "8",
-      "hint": "Padalyk galutinį rodiklį iš vidinio.",
-      "solution": "16 : 2 = 8."
+      "expression": "(6²)³ · 6⁷ = 6^□. Įrašyk rodiklį.",
+      "answer": "13",
+      "hint": "Pirmiausia sudaugink rodiklius, tada pridėk likusį.",
+      "solution": "2 · 3 = 6. Daugindami vienodo pagrindo laipsnius gauname 6 + 7 = 13."
     },
     {
-      "expression": "(6^□)⁹ · 6² = 6²⁹. Įrašyk vidinį rodiklį.",
-      "answer": "3",
-      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
-      "solution": "Po atimties lieka 27. Vidinis rodiklis 27 : 9 = 3."
+      "expression": "(7⁶)³ : 7² = 7^□. Įrašyk rodiklį.",
+      "answer": "16",
+      "hint": "Pirma kelk laipsniu, tada dalyk.",
+      "solution": "6 · 3 = 18. Padaliję gauname rodiklį 18 − 2 = 16."
     },
     {
-      "expression": "(6^□)¹⁰ · 6² = 6⁴². Įrašyk vidinį rodiklį.",
-      "answer": "4",
-      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
-      "solution": "Po atimties lieka 40. Vidinis rodiklis 40 : 10 = 4."
+      "expression": "(6²)^□ · 6 = 6¹³. Įrašyk išorinį rodiklį.",
+      "answer": "6",
+      "hint": "Paskutinio daugiklio rodiklis yra 1.",
+      "solution": "Atimk 1. Liks 13 − 1 = 12. Dabar padalyk iš 2 ir gausi 6."
     },
     {
-      "expression": "(6^□)¹¹ · 6² = 6²⁴. Įrašyk vidinį rodiklį.",
-      "answer": "2",
-      "hint": "Atimk paskutinio daugiklio rodiklį, tada padalyk iš išorinio rodiklio.",
-      "solution": "Po atimties lieka 22. Vidinis rodiklis 22 : 11 = 2."
+      "expression": "(7^□)² : 7 = 7¹¹. Įrašyk vidinį rodiklį.",
+      "answer": "6",
+      "hint": "Dalyba sumažino rodiklį vienetu. Pridėk jį atgal.",
+      "solution": "Prieš dalybą rodiklis buvo 11 + 1 = 12. Dalijame iš 2 ir gauname 6."
     }
   ]
 }

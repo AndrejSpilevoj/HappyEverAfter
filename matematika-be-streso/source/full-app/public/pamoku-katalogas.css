@@ -241,3 +241,9 @@ label{display:block}input{max-width:100%;padding:8px;border:1px solid #a9bdcf;bo
 .inline-purchase .code-summary{padding:16px}
 .inline-purchase #checkout{width:100%;min-height:44px;font:inherit;font-weight:650}
 @media(max-width:820px){.purchase-columns{grid-template-columns:minmax(0,1fr)}}
+
+.quiz-keys:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1;margin-top:8px}
+.quiz-keys button{font:inherit;min-width:44px;min-height:44px;color:#203f56;background:#f2f7fc;border:1px solid #90adc6;border-radius:9px;padding:4px 11px;cursor:pointer}
+.quiz-keys button:hover,.quiz-keys button:focus-visible{background:#dbeaf7}
+.quiz-keys span{width:100%;font-size:1rem;line-height:1.4}
+.locked-question label,.locked-result{overflow-wrap:anywhere}.locked-question[data-result=incorrect] .locked-result{font-weight:500}

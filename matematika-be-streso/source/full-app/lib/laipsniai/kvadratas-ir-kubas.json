@@ -16,10 +16,10 @@
       "solution": "2 · 2 = 4."
     },
     {
-      "expression": "3³ = □",
-      "answer": "27",
-      "hint": "Paimk tris vienodus dauginamuosius.",
-      "solution": "3 · 3 · 3 = 27."
+      "expression": "2³ = □",
+      "answer": "8",
+      "hint": "Padaugink tris vienodus skaičius.",
+      "solution": "2 · 2 = 4. Dar kartą dauginame iš 2 ir gauname 8."
     },
     {
       "expression": "(−4)² = □",
@@ -40,10 +40,10 @@
       "solution": "−(3 · 3) = -9."
     },
     {
-      "expression": "(0,2)² = □",
-      "answer": "0,04",
-      "hint": "Dešimtąsias daugink kaip trupmenas.",
-      "solution": "4/100 = 0,04."
+      "expression": "Kvadrato kraštinė yra 2 cm. Koks jo plotas kvadratiniais centimetrais?",
+      "answer": "4",
+      "hint": "Kvadrato plotas lygus kraštinės ilgio kvadratui.",
+      "solution": "2² = 2 · 2 = 4 cm²."
     },
     {
       "expression": "3² − 2² = □",
@@ -52,10 +52,10 @@
       "solution": "9 − 4 = 5."
     },
     {
-      "expression": "2³ + (−3)² = □",
-      "answer": "17",
-      "hint": "Atskirai rask kubą ir kvadratą.",
-      "solution": "8 + 9 = 17."
+      "expression": "Kubo briauna yra 2 cm. Koks jo tūris kubiniais centimetrais?",
+      "answer": "8",
+      "hint": "Kubo ilgis, plotis ir aukštis vienodi.",
+      "solution": "2³ = 2 · 2 · 2 = 8 cm³."
     },
     {
       "expression": "Kvadratinės lentos plotas 16 dm². Koks jos kraštinės ilgis decimetrais?",
@@ -64,10 +64,10 @@
       "solution": "4 · 4 = 16, todėl kraštinė 4 dm."
     },
     {
-      "expression": "Iš kubo, kurio kiekvienoje briaunoje telpa po 3 kubelius, nuimtas visas viršutinis sluoksnis. Kiek kubelių liko?",
-      "answer": "18",
-      "hint": "Kiek kubelių sluoksnyje ir kiek liko sluoksnių?",
-      "solution": "Liko 2 sluoksniai po 9. Iš viso 18."
+      "expression": "Kubas sudėtas iš mažų kubelių. Palei kiekvieną briauną jų telpa po 2. Kiek kubelių liks nuėmus viršutinį sluoksnį?",
+      "answer": "4",
+      "hint": "Kiek kubelių yra sluoksnyje? Kiek sluoksnių liks?",
+      "solution": "Viename sluoksnyje yra 2² = 4 kubelių. Atimk juos iš viso kubelių skaičiaus. 2³ − 4 = 8 − 4 = 4."
     },
     {
       "expression": "3² = □",
@@ -76,10 +76,10 @@
       "solution": "3 · 3 = 9."
     },
     {
-      "expression": "4³ = □",
-      "answer": "64",
-      "hint": "Paimk tris vienodus dauginamuosius.",
-      "solution": "4 · 4 · 4 = 64."
+      "expression": "3³ = □",
+      "answer": "27",
+      "hint": "Padaugink tris vienodus skaičius.",
+      "solution": "3 · 3 = 9. Dar kartą dauginame iš 3 ir gauname 27."
     },
     {
       "expression": "(−5)² = □",
@@ -100,10 +100,10 @@
       "solution": "−(4 · 4) = -16."
     },
     {
-      "expression": "(0,3)² = □",
-      "answer": "0,09",
-      "hint": "Dešimtąsias daugink kaip trupmenas.",
-      "solution": "9/100 = 0,09."
+      "expression": "Kvadrato kraštinė yra 3 cm. Koks jo plotas kvadratiniais centimetrais?",
+      "answer": "9",
+      "hint": "Kvadrato plotas lygus kraštinės ilgio kvadratui.",
+      "solution": "3² = 3 · 3 = 9 cm²."
     },
     {
       "expression": "4² − 3² = □",
@@ -112,10 +112,10 @@
       "solution": "16 − 9 = 7."
     },
     {
-      "expression": "3³ + (−4)² = □",
-      "answer": "43",
-      "hint": "Atskirai rask kubą ir kvadratą.",
-      "solution": "27 + 16 = 43."
+      "expression": "Kubo briauna yra 3 cm. Koks jo tūris kubiniais centimetrais?",
+      "answer": "27",
+      "hint": "Kubo ilgis, plotis ir aukštis vienodi.",
+      "solution": "3³ = 3 · 3 · 3 = 27 cm³."
     },
     {
       "expression": "Kvadratinės lentos plotas 25 dm². Koks jos kraštinės ilgis decimetrais?",
@@ -124,10 +124,10 @@
       "solution": "5 · 5 = 25, todėl kraštinė 5 dm."
     },
     {
-      "expression": "Iš kubo, kurio kiekvienoje briaunoje telpa po 4 kubelius, nuimtas visas viršutinis sluoksnis. Kiek kubelių liko?",
-      "answer": "48",
-      "hint": "Kiek kubelių sluoksnyje ir kiek liko sluoksnių?",
-      "solution": "Liko 3 sluoksniai po 16. Iš viso 48."
+      "expression": "Kubas sudėtas iš mažų kubelių. Palei kiekvieną briauną jų telpa po 3. Kiek kubelių liks nuėmus viršutinį sluoksnį?",
+      "answer": "18",
+      "hint": "Kiek kubelių yra sluoksnyje? Kiek sluoksnių liks?",
+      "solution": "Viename sluoksnyje yra 3² = 9 kubelių. Atimk juos iš viso kubelių skaičiaus. 3³ − 9 = 27 − 9 = 18."
     },
     {
       "expression": "4² = □",
@@ -136,10 +136,10 @@
       "solution": "4 · 4 = 16."
     },
     {
-      "expression": "5³ = □",
-      "answer": "125",
-      "hint": "Paimk tris vienodus dauginamuosius.",
-      "solution": "5 · 5 · 5 = 125."
+      "expression": "4³ = □",
+      "answer": "64",
+      "hint": "Padaugink tris vienodus skaičius.",
+      "solution": "4 · 4 = 16. Dar kartą dauginame iš 4 ir gauname 64."
     },
     {
       "expression": "(−6)² = □",
@@ -160,10 +160,10 @@
       "solution": "−(5 · 5) = -25."
     },
     {
-      "expression": "(0,4)² = □",
-      "answer": "0,16",
-      "hint": "Dešimtąsias daugink kaip trupmenas.",
-      "solution": "16/100 = 0,16."
+      "expression": "Kvadrato kraštinė yra 4 cm. Koks jo plotas kvadratiniais centimetrais?",
+      "answer": "16",
+      "hint": "Kvadrato plotas lygus kraštinės ilgio kvadratui.",
+      "solution": "4² = 4 · 4 = 16 cm²."
     },
     {
       "expression": "5² − 4² = □",
@@ -172,10 +172,10 @@
       "solution": "25 − 16 = 9."
     },
     {
-      "expression": "4³ + (−5)² = □",
-      "answer": "89",
-      "hint": "Atskirai rask kubą ir kvadratą.",
-      "solution": "64 + 25 = 89."
+      "expression": "Kubo briauna yra 4 cm. Koks jo tūris kubiniais centimetrais?",
+      "answer": "64",
+      "hint": "Kubo ilgis, plotis ir aukštis vienodi.",
+      "solution": "4³ = 4 · 4 · 4 = 64 cm³."
     },
     {
       "expression": "Kvadratinės lentos plotas 36 dm². Koks jos kraštinės ilgis decimetrais?",
@@ -184,10 +184,10 @@
       "solution": "6 · 6 = 36, todėl kraštinė 6 dm."
     },
     {
-      "expression": "Iš kubo, kurio kiekvienoje briaunoje telpa po 5 kubelius, nuimtas visas viršutinis sluoksnis. Kiek kubelių liko?",
-      "answer": "100",
-      "hint": "Kiek kubelių sluoksnyje ir kiek liko sluoksnių?",
-      "solution": "Liko 4 sluoksniai po 25. Iš viso 100."
+      "expression": "Kubas sudėtas iš mažų kubelių. Palei kiekvieną briauną jų telpa po 4. Kiek kubelių liks nuėmus viršutinį sluoksnį?",
+      "answer": "48",
+      "hint": "Kiek kubelių yra sluoksnyje? Kiek sluoksnių liks?",
+      "solution": "Viename sluoksnyje yra 4² = 16 kubelių. Atimk juos iš viso kubelių skaičiaus. 4³ − 16 = 64 − 16 = 48."
     },
     {
       "expression": "5² = □",
@@ -196,10 +196,10 @@
       "solution": "5 · 5 = 25."
     },
     {
-      "expression": "6³ = □",
-      "answer": "216",
-      "hint": "Paimk tris vienodus dauginamuosius.",
-      "solution": "6 · 6 · 6 = 216."
+      "expression": "5³ = □",
+      "answer": "125",
+      "hint": "Padaugink tris vienodus skaičius.",
+      "solution": "5 · 5 = 25. Dar kartą dauginame iš 5 ir gauname 125."
     },
     {
       "expression": "(−7)² = □",
@@ -220,10 +220,10 @@
       "solution": "−(6 · 6) = -36."
     },
     {
-      "expression": "(0,5)² = □",
-      "answer": "0,25",
-      "hint": "Dešimtąsias daugink kaip trupmenas.",
-      "solution": "25/100 = 0,25."
+      "expression": "Kvadrato kraštinė yra 5 cm. Koks jo plotas kvadratiniais centimetrais?",
+      "answer": "25",
+      "hint": "Kvadrato plotas lygus kraštinės ilgio kvadratui.",
+      "solution": "5² = 5 · 5 = 25 cm²."
     },
     {
       "expression": "6² − 5² = □",
@@ -232,10 +232,10 @@
       "solution": "36 − 25 = 11."
     },
     {
-      "expression": "5³ + (−6)² = □",
-      "answer": "161",
-      "hint": "Atskirai rask kubą ir kvadratą.",
-      "solution": "125 + 36 = 161."
+      "expression": "Kubo briauna yra 5 cm. Koks jo tūris kubiniais centimetrais?",
+      "answer": "125",
+      "hint": "Kubo ilgis, plotis ir aukštis vienodi.",
+      "solution": "5³ = 5 · 5 · 5 = 125 cm³."
     },
     {
       "expression": "Kvadratinės lentos plotas 49 dm². Koks jos kraštinės ilgis decimetrais?",
@@ -244,10 +244,10 @@
       "solution": "7 · 7 = 49, todėl kraštinė 7 dm."
     },
     {
-      "expression": "Iš kubo, kurio kiekvienoje briaunoje telpa po 6 kubelius, nuimtas visas viršutinis sluoksnis. Kiek kubelių liko?",
-      "answer": "180",
-      "hint": "Kiek kubelių sluoksnyje ir kiek liko sluoksnių?",
-      "solution": "Liko 5 sluoksniai po 36. Iš viso 180."
+      "expression": "Kubas sudėtas iš mažų kubelių. Palei kiekvieną briauną jų telpa po 5. Kiek kubelių liks nuėmus viršutinį sluoksnį?",
+      "answer": "100",
+      "hint": "Kiek kubelių yra sluoksnyje? Kiek sluoksnių liks?",
+      "solution": "Viename sluoksnyje yra 5² = 25 kubelių. Atimk juos iš viso kubelių skaičiaus. 5³ − 25 = 125 − 25 = 100."
     },
     {
       "expression": "6² = □",
@@ -256,10 +256,10 @@
       "solution": "6 · 6 = 36."
     },
     {
-      "expression": "7³ = □",
-      "answer": "343",
-      "hint": "Paimk tris vienodus dauginamuosius.",
-      "solution": "7 · 7 · 7 = 343."
+      "expression": "6³ = □",
+      "answer": "216",
+      "hint": "Padaugink tris vienodus skaičius.",
+      "solution": "6 · 6 = 36. Dar kartą dauginame iš 6 ir gauname 216."
     },
     {
       "expression": "(−8)² = □",
@@ -280,10 +280,10 @@
       "solution": "−(7 · 7) = -49."
     },
     {
-      "expression": "(0,6)² = □",
-      "answer": "0,36",
-      "hint": "Dešimtąsias daugink kaip trupmenas.",
-      "solution": "36/100 = 0,36."
+      "expression": "Kvadrato kraštinė yra 6 cm. Koks jo plotas kvadratiniais centimetrais?",
+      "answer": "36",
+      "hint": "Kvadrato plotas lygus kraštinės ilgio kvadratui.",
+      "solution": "6² = 6 · 6 = 36 cm²."
     },
     {
       "expression": "7² − 6² = □",
@@ -292,10 +292,10 @@
       "solution": "49 − 36 = 13."
     },
     {
-      "expression": "6³ + (−7)² = □",
-      "answer": "265",
-      "hint": "Atskirai rask kubą ir kvadratą.",
-      "solution": "216 + 49 = 265."
+      "expression": "Kubo briauna yra 6 cm. Koks jo tūris kubiniais centimetrais?",
+      "answer": "216",
+      "hint": "Kubo ilgis, plotis ir aukštis vienodi.",
+      "solution": "6³ = 6 · 6 · 6 = 216 cm³."
     },
     {
       "expression": "Kvadratinės lentos plotas 64 dm². Koks jos kraštinės ilgis decimetrais?",
@@ -304,10 +304,10 @@
       "solution": "8 · 8 = 64, todėl kraštinė 8 dm."
     },
     {
-      "expression": "Iš kubo, kurio kiekvienoje briaunoje telpa po 7 kubelius, nuimtas visas viršutinis sluoksnis. Kiek kubelių liko?",
-      "answer": "294",
-      "hint": "Kiek kubelių sluoksnyje ir kiek liko sluoksnių?",
-      "solution": "Liko 6 sluoksniai po 49. Iš viso 294."
+      "expression": "Kubas sudėtas iš mažų kubelių. Palei kiekvieną briauną jų telpa po 6. Kiek kubelių liks nuėmus viršutinį sluoksnį?",
+      "answer": "180",
+      "hint": "Kiek kubelių yra sluoksnyje? Kiek sluoksnių liks?",
+      "solution": "Viename sluoksnyje yra 6² = 36 kubelių. Atimk juos iš viso kubelių skaičiaus. 6³ − 36 = 216 − 36 = 180."
     }
   ]
 }

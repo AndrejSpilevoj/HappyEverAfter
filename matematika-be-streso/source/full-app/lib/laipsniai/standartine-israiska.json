@@ -10,10 +10,10 @@
   ],
   "questions": [
     {
-      "expression": "10³ = □",
-      "answer": "1000",
+      "expression": "10¹ = □",
+      "answer": "10",
       "hint": "Po vieneto rašyk tiek nulių, kiek rodo rodiklis.",
-      "solution": "10 · 100 = 1000."
+      "solution": "Rodiklis yra 1, taigi po vieneto rašome tiek nulių. Gauname 10."
     },
     {
       "expression": "2 · 10³ = □",
@@ -40,40 +40,40 @@
       "solution": "20000 : 10 000 = 2."
     },
     {
-      "expression": "2000 : 2 = 10^□. Įrašyk rodiklį.",
-      "answer": "3",
-      "hint": "Padalyk ir suskaičiuok nulius.",
-      "solution": "1000 = 10³; rodiklis yra 3."
-    },
-    {
-      "expression": "0,002 = 2 · 10^□. Įrašyk rodiklį.",
-      "answer": "-3",
-      "hint": "Nuo vienetų iki tūkstantųjų yra trys vietos.",
-      "solution": "2 : 1000 = 0,002, todėl rodiklis −3."
-    },
-    {
-      "expression": "Ar 20 · 10² yra standartinė skaičiaus išraiška? (Taip arba ne)",
-      "answer": "ne",
-      "hint": "Patikrink, ar pirmas daugiklis mažesnis už 10.",
-      "solution": "20 ≥ 10. Standartinė išraiška būtų 2 · 10³."
-    },
-    {
-      "expression": "Dalelės ilgis 2 · 10⁻⁴ m. Kiek tai milimetrų?",
-      "answer": "0,2",
-      "hint": "Vienas metras yra 1000 mm.",
-      "solution": "2 · 10⁻⁴ · 10³ = 2 · 10⁻¹ = 0,2 mm."
-    },
-    {
-      "expression": "(2 · 10⁵) · (5 · 10²) = □ · 10⁸. Rask daugiklį.",
+      "expression": "20 = 2 · 10^□. Įrašyk rodiklį.",
       "answer": "1",
-      "hint": "Sudaugink daugiklius, sudėk rodiklius ir sutvarkyk pirmą daugiklį.",
-      "solution": "10 · 10⁷ = 1 · 10⁸."
+      "hint": "Kiek vietų perkeliamas kablelis?",
+      "solution": "20 : 2 = 10 = 10¹. Rodiklis yra 1."
     },
     {
-      "expression": "10⁴ = □",
-      "answer": "10000",
+      "expression": "0,2 = 2 · 10^□. Įrašyk rodiklį.",
+      "answer": "−1",
+      "hint": "Kai skaičius mažesnis už vienetą, rodiklis bus neigiamas.",
+      "solution": "2 : 10 = 0,2. Dalybą užrašome daugindami iš 10⁻¹, todėl rodiklis yra −1."
+    },
+    {
+      "expression": "Ar 2 · 10² yra standartinė skaičiaus išraiška? Įrašyk „taip“ arba „ne“.",
+      "answer": "taip",
+      "hint": "Pirmasis daugiklis turi būti bent 1 ir mažesnis už 10.",
+      "solution": "Taip. 2 yra tarp 1 ir 10."
+    },
+    {
+      "expression": "Kiek metrų yra 2 · 10³ cm?",
+      "answer": "20",
+      "hint": "Metras turi 100 centimetrų.",
+      "solution": "2 · 10³ = 2000 cm. Padalyk iš 100 ir gausi 20 m."
+    },
+    {
+      "expression": "(2 · 10³) : 10² = 2 · 10^□. Įrašyk rodiklį.",
+      "answer": "1",
+      "hint": "Dalydamas dešimties laipsnius atimk rodiklius.",
+      "solution": "Pirmasis daugiklis nesikeičia. Atimk rodiklius. 3 − 2 = 1, todėl gauni 2 · 10¹."
+    },
+    {
+      "expression": "10² = □",
+      "answer": "100",
       "hint": "Po vieneto rašyk tiek nulių, kiek rodo rodiklis.",
-      "solution": "10 · 1000 = 10000."
+      "solution": "Rodiklis yra 2, taigi po vieneto rašome tiek nulių. Gauname 100."
     },
     {
       "expression": "3 · 10³ = □",
@@ -100,40 +100,40 @@
       "solution": "30000 : 10 000 = 3."
     },
     {
-      "expression": "30000 : 3 = 10^□. Įrašyk rodiklį.",
-      "answer": "4",
-      "hint": "Padalyk ir suskaičiuok nulius.",
-      "solution": "10000 = 10⁴; rodiklis yra 4."
+      "expression": "300 = 3 · 10^□. Įrašyk rodiklį.",
+      "answer": "2",
+      "hint": "Kiek vietų perkeliamas kablelis?",
+      "solution": "300 : 3 = 100 = 10². Rodiklis yra 2."
     },
     {
-      "expression": "0,003 = 3 · 10^□. Įrašyk rodiklį.",
-      "answer": "-3",
-      "hint": "Nuo vienetų iki tūkstantųjų yra trys vietos.",
-      "solution": "3 : 1000 = 0,003, todėl rodiklis −3."
+      "expression": "0,03 = 3 · 10^□. Įrašyk rodiklį.",
+      "answer": "−2",
+      "hint": "Kai skaičius mažesnis už vienetą, rodiklis bus neigiamas.",
+      "solution": "3 : 100 = 0,03. Dalybą užrašome daugindami iš 10⁻², todėl rodiklis yra −2."
     },
     {
-      "expression": "Ar 30 · 10² yra standartinė skaičiaus išraiška? (Taip arba ne)",
+      "expression": "Ar 30 · 10² yra standartinė skaičiaus išraiška? Įrašyk „taip“ arba „ne“.",
       "answer": "ne",
-      "hint": "Patikrink, ar pirmas daugiklis mažesnis už 10.",
-      "solution": "30 ≥ 10. Standartinė išraiška būtų 3 · 10³."
+      "hint": "Pirmasis daugiklis turi būti bent 1 ir mažesnis už 10.",
+      "solution": "Ne. 30 yra per didelis daugiklis. Užrašome 3 · 10³."
     },
     {
-      "expression": "Dalelės ilgis 3 · 10⁻⁴ m. Kiek tai milimetrų?",
-      "answer": "0,3",
-      "hint": "Vienas metras yra 1000 mm.",
-      "solution": "3 · 10⁻⁴ · 10³ = 3 · 10⁻¹ = 0,3 mm."
+      "expression": "Kiek metrų yra 3 · 10³ cm?",
+      "answer": "30",
+      "hint": "Metras turi 100 centimetrų.",
+      "solution": "3 · 10³ = 3000 cm. Padalyk iš 100 ir gausi 30 m."
     },
     {
-      "expression": "(3 · 10⁵) · (5 · 10²) = □ · 10⁸. Rask daugiklį.",
-      "answer": "1,5",
-      "hint": "Sudaugink daugiklius, sudėk rodiklius ir sutvarkyk pirmą daugiklį.",
-      "solution": "15 · 10⁷ = 1,5 · 10⁸."
+      "expression": "(3 · 10⁴) : 10² = 3 · 10^□. Įrašyk rodiklį.",
+      "answer": "2",
+      "hint": "Dalydamas dešimties laipsnius atimk rodiklius.",
+      "solution": "Pirmasis daugiklis nesikeičia. Atimk rodiklius. 4 − 2 = 2, todėl gauni 3 · 10²."
     },
     {
-      "expression": "10⁵ = □",
-      "answer": "100000",
+      "expression": "10³ = □",
+      "answer": "1000",
       "hint": "Po vieneto rašyk tiek nulių, kiek rodo rodiklis.",
-      "solution": "10 · 10000 = 100000."
+      "solution": "Rodiklis yra 3, taigi po vieneto rašome tiek nulių. Gauname 1000."
     },
     {
       "expression": "4 · 10³ = □",
@@ -160,40 +160,40 @@
       "solution": "40000 : 10 000 = 4."
     },
     {
-      "expression": "400000 : 4 = 10^□. Įrašyk rodiklį.",
-      "answer": "5",
-      "hint": "Padalyk ir suskaičiuok nulius.",
-      "solution": "100000 = 10⁵; rodiklis yra 5."
+      "expression": "4000 = 4 · 10^□. Įrašyk rodiklį.",
+      "answer": "3",
+      "hint": "Kiek vietų perkeliamas kablelis?",
+      "solution": "4000 : 4 = 1000 = 10³. Rodiklis yra 3."
     },
     {
       "expression": "0,004 = 4 · 10^□. Įrašyk rodiklį.",
-      "answer": "-3",
-      "hint": "Nuo vienetų iki tūkstantųjų yra trys vietos.",
-      "solution": "4 : 1000 = 0,004, todėl rodiklis −3."
+      "answer": "−3",
+      "hint": "Kai skaičius mažesnis už vienetą, rodiklis bus neigiamas.",
+      "solution": "4 : 1000 = 0,004. Dalybą užrašome daugindami iš 10⁻³, todėl rodiklis yra −3."
     },
     {
-      "expression": "Ar 40 · 10² yra standartinė skaičiaus išraiška? (Taip arba ne)",
-      "answer": "ne",
-      "hint": "Patikrink, ar pirmas daugiklis mažesnis už 10.",
-      "solution": "40 ≥ 10. Standartinė išraiška būtų 4 · 10³."
+      "expression": "Ar 4 · 10² yra standartinė skaičiaus išraiška? Įrašyk „taip“ arba „ne“.",
+      "answer": "taip",
+      "hint": "Pirmasis daugiklis turi būti bent 1 ir mažesnis už 10.",
+      "solution": "Taip. 4 yra tarp 1 ir 10."
     },
     {
-      "expression": "Dalelės ilgis 4 · 10⁻⁴ m. Kiek tai milimetrų?",
-      "answer": "0,4",
-      "hint": "Vienas metras yra 1000 mm.",
-      "solution": "4 · 10⁻⁴ · 10³ = 4 · 10⁻¹ = 0,4 mm."
+      "expression": "Kiek metrų yra 4 · 10³ cm?",
+      "answer": "40",
+      "hint": "Metras turi 100 centimetrų.",
+      "solution": "4 · 10³ = 4000 cm. Padalyk iš 100 ir gausi 40 m."
     },
     {
-      "expression": "(4 · 10⁵) · (5 · 10²) = □ · 10⁸. Rask daugiklį.",
-      "answer": "2",
-      "hint": "Sudaugink daugiklius, sudėk rodiklius ir sutvarkyk pirmą daugiklį.",
-      "solution": "20 · 10⁷ = 2 · 10⁸."
+      "expression": "(4 · 10⁵) : 10² = 4 · 10^□. Įrašyk rodiklį.",
+      "answer": "3",
+      "hint": "Dalydamas dešimties laipsnius atimk rodiklius.",
+      "solution": "Pirmasis daugiklis nesikeičia. Atimk rodiklius. 5 − 2 = 3, todėl gauni 4 · 10³."
     },
     {
-      "expression": "10⁶ = □",
-      "answer": "1000000",
+      "expression": "10⁴ = □",
+      "answer": "10000",
       "hint": "Po vieneto rašyk tiek nulių, kiek rodo rodiklis.",
-      "solution": "10 · 100000 = 1000000."
+      "solution": "Rodiklis yra 4, taigi po vieneto rašome tiek nulių. Gauname 10000."
     },
     {
       "expression": "5 · 10³ = □",
@@ -220,40 +220,40 @@
       "solution": "50000 : 10 000 = 5."
     },
     {
-      "expression": "5000000 : 5 = 10^□. Įrašyk rodiklį.",
-      "answer": "6",
-      "hint": "Padalyk ir suskaičiuok nulius.",
-      "solution": "1000000 = 10⁶; rodiklis yra 6."
+      "expression": "50000 = 5 · 10^□. Įrašyk rodiklį.",
+      "answer": "4",
+      "hint": "Kiek vietų perkeliamas kablelis?",
+      "solution": "50000 : 5 = 10000 = 10⁴. Rodiklis yra 4."
     },
     {
-      "expression": "0,005 = 5 · 10^□. Įrašyk rodiklį.",
-      "answer": "-3",
-      "hint": "Nuo vienetų iki tūkstantųjų yra trys vietos.",
-      "solution": "5 : 1000 = 0,005, todėl rodiklis −3."
+      "expression": "0,5 = 5 · 10^□. Įrašyk rodiklį.",
+      "answer": "−1",
+      "hint": "Kai skaičius mažesnis už vienetą, rodiklis bus neigiamas.",
+      "solution": "5 : 10 = 0,5. Dalybą užrašome daugindami iš 10⁻¹, todėl rodiklis yra −1."
     },
     {
-      "expression": "Ar 50 · 10² yra standartinė skaičiaus išraiška? (Taip arba ne)",
+      "expression": "Ar 50 · 10² yra standartinė skaičiaus išraiška? Įrašyk „taip“ arba „ne“.",
       "answer": "ne",
-      "hint": "Patikrink, ar pirmas daugiklis mažesnis už 10.",
-      "solution": "50 ≥ 10. Standartinė išraiška būtų 5 · 10³."
+      "hint": "Pirmasis daugiklis turi būti bent 1 ir mažesnis už 10.",
+      "solution": "Ne. 50 yra per didelis daugiklis. Užrašome 5 · 10³."
     },
     {
-      "expression": "Dalelės ilgis 5 · 10⁻⁴ m. Kiek tai milimetrų?",
-      "answer": "0,5",
-      "hint": "Vienas metras yra 1000 mm.",
-      "solution": "5 · 10⁻⁴ · 10³ = 5 · 10⁻¹ = 0,5 mm."
+      "expression": "Kiek metrų yra 5 · 10³ cm?",
+      "answer": "50",
+      "hint": "Metras turi 100 centimetrų.",
+      "solution": "5 · 10³ = 5000 cm. Padalyk iš 100 ir gausi 50 m."
     },
     {
-      "expression": "(5 · 10⁵) · (5 · 10²) = □ · 10⁸. Rask daugiklį.",
-      "answer": "2,5",
-      "hint": "Sudaugink daugiklius, sudėk rodiklius ir sutvarkyk pirmą daugiklį.",
-      "solution": "25 · 10⁷ = 2,5 · 10⁸."
+      "expression": "(5 · 10⁶) : 10² = 5 · 10^□. Įrašyk rodiklį.",
+      "answer": "4",
+      "hint": "Dalydamas dešimties laipsnius atimk rodiklius.",
+      "solution": "Pirmasis daugiklis nesikeičia. Atimk rodiklius. 6 − 2 = 4, todėl gauni 5 · 10⁴."
     },
     {
-      "expression": "10⁷ = □",
-      "answer": "10000000",
+      "expression": "10⁵ = □",
+      "answer": "100000",
       "hint": "Po vieneto rašyk tiek nulių, kiek rodo rodiklis.",
-      "solution": "10 · 1000000 = 10000000."
+      "solution": "Rodiklis yra 5, taigi po vieneto rašome tiek nulių. Gauname 100000."
     },
     {
       "expression": "6 · 10³ = □",
@@ -280,34 +280,34 @@
       "solution": "60000 : 10 000 = 6."
     },
     {
-      "expression": "60000000 : 6 = 10^□. Įrašyk rodiklį.",
-      "answer": "7",
-      "hint": "Padalyk ir suskaičiuok nulius.",
-      "solution": "10000000 = 10⁷; rodiklis yra 7."
+      "expression": "600000 = 6 · 10^□. Įrašyk rodiklį.",
+      "answer": "5",
+      "hint": "Kiek vietų perkeliamas kablelis?",
+      "solution": "600000 : 6 = 100000 = 10⁵. Rodiklis yra 5."
     },
     {
-      "expression": "0,006 = 6 · 10^□. Įrašyk rodiklį.",
-      "answer": "-3",
-      "hint": "Nuo vienetų iki tūkstantųjų yra trys vietos.",
-      "solution": "6 : 1000 = 0,006, todėl rodiklis −3."
+      "expression": "0,06 = 6 · 10^□. Įrašyk rodiklį.",
+      "answer": "−2",
+      "hint": "Kai skaičius mažesnis už vienetą, rodiklis bus neigiamas.",
+      "solution": "6 : 100 = 0,06. Dalybą užrašome daugindami iš 10⁻², todėl rodiklis yra −2."
     },
     {
-      "expression": "Ar 60 · 10² yra standartinė skaičiaus išraiška? (Taip arba ne)",
-      "answer": "ne",
-      "hint": "Patikrink, ar pirmas daugiklis mažesnis už 10.",
-      "solution": "60 ≥ 10. Standartinė išraiška būtų 6 · 10³."
+      "expression": "Ar 6 · 10² yra standartinė skaičiaus išraiška? Įrašyk „taip“ arba „ne“.",
+      "answer": "taip",
+      "hint": "Pirmasis daugiklis turi būti bent 1 ir mažesnis už 10.",
+      "solution": "Taip. 6 yra tarp 1 ir 10."
     },
     {
-      "expression": "Dalelės ilgis 6 · 10⁻⁴ m. Kiek tai milimetrų?",
-      "answer": "0,6",
-      "hint": "Vienas metras yra 1000 mm.",
-      "solution": "6 · 10⁻⁴ · 10³ = 6 · 10⁻¹ = 0,6 mm."
+      "expression": "Kiek metrų yra 6 · 10³ cm?",
+      "answer": "60",
+      "hint": "Metras turi 100 centimetrų.",
+      "solution": "6 · 10³ = 6000 cm. Padalyk iš 100 ir gausi 60 m."
     },
     {
-      "expression": "(6 · 10⁵) · (5 · 10²) = □ · 10⁸. Rask daugiklį.",
-      "answer": "3",
-      "hint": "Sudaugink daugiklius, sudėk rodiklius ir sutvarkyk pirmą daugiklį.",
-      "solution": "30 · 10⁷ = 3 · 10⁸."
+      "expression": "(6 · 10⁷) : 10² = 6 · 10^□. Įrašyk rodiklį.",
+      "answer": "5",
+      "hint": "Dalydamas dešimties laipsnius atimk rodiklius.",
+      "solution": "Pirmasis daugiklis nesikeičia. Atimk rodiklius. 7 − 2 = 5, todėl gauni 6 · 10⁵."
     }
   ]
 }

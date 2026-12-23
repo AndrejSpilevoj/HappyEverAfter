@@ -2,12 +2,15 @@
 import { useState, useEffect, useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
 
-type Result = { correct: boolean; answer: string };
+import type { AnswerTools } from '../lib/answer-tools';
 
-type Question = { lesson: string; id: string; expression: string; revision: string };
+type Result = { correct: boolean; answer: string; solution?: string };
+
+type Question = { lesson: string; id: string; expression: string; revision: string; pad?: AnswerTools };
 
 export default function HomePage() {
   const [previous, setPrevious] = useState('');
+  const [level, setLevel] = useState(1);
   const [attempt, setAttempt] = useState(0);
   const [question, setQuestion] = useState<Question | null>(null);
   const [entry, setEntry] = useState('');
@@ -16,13 +19,16 @@ export default function HomePage() {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [finished, setFinished] = useState(false);
+  const recent = useRef<string[]>([]);
   const input = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
       try {
-        const response = await fetch('/api/home-quiz?previous=' + encodeURIComponent(previous), {signal: controller.signal, cache: 'no-store'});
+        const query = new URLSearchParams({previous,level:String(level)});
+        for (const id of recent.current) query.append('seen',id);
+        const response = await fetch('/api/home-quiz?' + query, {signal: controller.signal, cache: 'no-store'});
         if (!response.ok) throw new Error();
         const data = await response.json() as Question | {empty:true};
         if (controller.signal.aborted) return;
@@ -30,6 +36,7 @@ export default function HomePage() {
           setQuestion(null);
           setFeedback('Šiuo metu daugiau užduočių nėra.');
         } else {
+          recent.current = [data.lesson+'/'+data.id, ...recent.current].slice(0,12);
           setQuestion(data);
           if (previous) requestAnimationFrame(() => input.current?.focus());
         }
@@ -44,9 +51,26 @@ export default function HomePage() {
     }
     void load();
     return () => controller.abort();
-  }, [previous, attempt]);
+  }, [previous, attempt, level]);
+
+  function insertKey(key: string) {
+    const field = input.current;
+    const pad = question?.pad;
+    if (!field || !pad || field.readOnly) return;
+    if (pad.mode === 'prefix') {
+      const bound = entry.replace(/^\s*x?\s*[<>≤≥]?=?\s*/i, '').trim();
+      setEntry(key + ' ' + bound);
+    } else if (pad.mode === 'insert') {
+      const start = field.selectionStart ?? entry.length;
+      field.setRangeText(key, start, field.selectionEnd ?? start, 'end');
+      setEntry(field.value);
+    } else setEntry(key);
+    setFeedback('');
+    field.focus({preventScroll:true});
+  }
 
   function next() {
+    setLevel(result?.correct ? Math.min(3,level+1) : 1);
     setPrevious(question ? question.lesson + '/' + question.id : '');
     setLoading(true);
     setFinished(false);
@@ -62,14 +86,19 @@ export default function HomePage() {
     setBusy(true);
     try {
       const response = await fetch('/api/home-quiz', {method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({...question, answer:entry})});
+        body: JSON.stringify({lesson:question.lesson,id:question.id,revision:question.revision,answer:entry})});
       if (response.status === 409) {
         setFinished(true);
         setFeedback('Užduotis pasikeitė.');
         return;
       }
       if (!response.ok) throw new Error();
-      const result = await response.json() as Result;
+      const result = await response.json() as Result | {message:string};
+      if ('message' in result) {
+        setFeedback(question.pad?.note === result.message ? 'Patikrink, ar įrašei ir ženklą, ir skaičių.' : result.message);
+        input.current?.focus();
+        return;
+      }
       setFinished(true);
       setFeedback('');
       setResult(result);
@@ -94,8 +123,13 @@ export default function HomePage() {
         {question && <form onSubmit={check}>
           <p id="practice-question">{question.expression}</p>
           <label htmlFor="practice-answer">Tavo atsakymas</label>
+          {question.pad && !finished && <div className="home-keys" role="group" aria-label="Atsakymo ženklai">
+            {question.pad.keys.map(key=><button type="button" className="home-action" key={key}
+              disabled={loading || busy} onClick={()=>insertKey(key)}>{key}</button>)}
+            {question.pad.note && <span>{question.pad.note}</span>}
+          </div>}
           <div className="home-answer">
-            <input id="practice-answer" ref={input} aria-describedby="practice-question" maxLength={160} required autoComplete="off" value={entry} readOnly={finished || loading || busy} onChange={event=>setEntry(event.target.value)} />
+            <input id="practice-answer" ref={input} aria-describedby="practice-question" maxLength={160} required autoComplete="off" value={entry} readOnly={finished || loading || busy} onChange={event=>{setEntry(event.target.value); setFeedback('');}} />
             <p role="status">
               {result ? <span className="home-result">
                 <svg className={result.correct ? 'home-result-correct' : 'home-result-incorrect'} viewBox="0 0 32 32" width="25" height="25" fill="currentColor" aria-hidden="true">
@@ -105,12 +139,13 @@ export default function HomePage() {
                 </svg>
                 <span className="sr-only">{result.correct ? 'Teisingai!' : 'Neteisingai. Teisingas atsakymas: '}</span>
                 {!result.correct && <span>{result.answer}</span>}
-              </span> : loading ? 'Įkeliama…' : feedback}
+              </span> : loading ? 'Įkeliama…' : ''}
             </p>
             {finished
               ? <button className="home-action" type="button" onClick={next}>Kita užduotis <ArrowRight size={18}/></button>
               : <button className="home-action" type="submit" disabled={loading || busy}>Patikrinti</button>}
           </div>
+          {(result?.solution || feedback) && <p className="home-steps" role="status">{result?.solution || feedback}</p>}
         </form>}
         {!question && <div className="home-feedback">
           <p role="status">{feedback || 'Įkeliama…'}</p>

@@ -40,7 +40,7 @@ unlock.addEventListener('submit', async event => {
 });
 
 function normalize(value) {
-  return value.trim().toLowerCase().replaceAll('−','-').replaceAll(',','.').replace(/\s*\/\s*/g,'/');
+  return value.trim().toLowerCase().replace(/[−–﹣－]/g,'-').replaceAll('≦','≤').replaceAll('≧','≥').replaceAll(',','.').replace(/\s*\/\s*/g,'/');
 }
 function ratio(value) {
   const parts = value.split('/');
@@ -54,8 +54,13 @@ function correct(value, answer) {
   const actual = normalize(value);
   const expected = normalize(answer);
   if (!actual) return false;
+  const compact = text => text.replace(/\s/g,'').replaceAll('>=','≥').replaceAll('<=','≤');
+  if (/^[[(]/.test(expected)) return compact(actual).replace(/^x∈/,'') === compact(expected);
+  if (/^[≥≤<>=]$/.test(expected)) return compact(actual) === compact(expected);
   if (/^x\s*[≥≤<>]/.test(expected)) {
-    const relation = text => text.replace(/\s/g, '').replaceAll('>=', '≥').replaceAll('<=', '≤');
+    const relation = text => compact(text).replace(/^([+-]?\d+)([≥≤<>])x$/, (_,n,sign) =>
+      'x'+({'≤':'≥','≥':'≤','<':'>','>':'<'})[sign]+n)
+      .replace(/^x([≥≤<>])([+-]?\d+)$/, (_,sign,n) => 'x'+sign+Number(n));
     return relation(actual) === relation(expected);
   }
   const a = ratio(actual), b = ratio(expected);
@@ -65,6 +70,13 @@ function correct(value, answer) {
 const selfCheck = document.getElementById('lesson-self-check');
 const retry = document.getElementById('lesson-retry');
 const answers = [...selfCheck.querySelectorAll('input')];
+
+for (const group of selfCheck.querySelectorAll('[data-pad]')) {
+  const pad = JSON.parse(group.dataset.pad);
+  import('/quiz-keys.js?v=1').then(({attachKeys}) => {
+    attachKeys(group, group.closest('.locked-question').querySelector('input'), pad);
+  }).catch(() => { group.textContent = pad.note; });
+}
 
 function clearResult(input) {
   input.removeAttribute('aria-invalid');
@@ -93,7 +105,8 @@ selfCheck.addEventListener('submit', event => {
     const question = input.closest('.locked-question');
     input.setAttribute('aria-invalid',String(!passed));
     question.dataset.result = passed ? 'correct' : 'incorrect';
-    question.querySelector('.locked-result').textContent = passed ? 'Teisingai' : 'Neteisingai';
+    const result = question.querySelector('.locked-result');
+    result.textContent = passed ? 'Teisingai!' : 'Kaip spręsti? ' + result.dataset.steps;
     allCorrect &&= passed;
   }
   retry.hidden = allCorrect;

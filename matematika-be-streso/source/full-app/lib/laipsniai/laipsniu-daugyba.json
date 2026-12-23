@@ -34,16 +34,16 @@
       "solution": "6 + (3) = 9."
     },
     {
-      "expression": "4⁷ : 4^□ = 4⁶. Koks trūkstamas rodiklis?",
-      "answer": "1",
-      "hint": "Dalydamas vienodus pagrindus atimk antrojo laipsnio rodiklį.",
-      "solution": "Reikia, kad 7 − (1) = 6."
-    },
-    {
       "expression": "5⁴ · 5² = 5^□. Įrašyk rodiklį.",
       "answer": "6",
       "hint": "Daugindamas vienodus pagrindus sudėk rodiklius.",
       "solution": "4 + (2) = 6."
+    },
+    {
+      "expression": "2⁵ : 2^□ = 2³. Įrašyk rodiklį.",
+      "answer": "2",
+      "hint": "Dalijant laipsnius rodikliai atimami.",
+      "solution": "Ką reikia atimti iš 5, kad liktų 3? Skirtumas yra 5 − 3 = 2."
     },
     {
       "expression": "Ar 6⁵ : 6³ = 6²? (Taip arba ne)",
@@ -52,16 +52,16 @@
       "solution": "Kairės pusės rodiklis yra 5 − (3) = 2. Palygink jį su 2."
     },
     {
-      "expression": "4⁶ · 4¹ = 4^□. Įrašyk rodiklį.",
-      "answer": "7",
-      "hint": "Daugindamas vienodus pagrindus sudėk rodiklius.",
-      "solution": "6 + (1) = 7."
+      "expression": "2^□ · 2² = 2⁴. Įrašyk rodiklį.",
+      "answer": "2",
+      "hint": "Ką reikia pridėti prie 2?",
+      "solution": "Rodiklių suma turi būti 4. Trūkstamas rodiklis yra 4 − 2 = 2."
     },
     {
-      "expression": "5⁷ : 5^□ = 5⁵. Koks trūkstamas rodiklis?",
-      "answer": "2",
-      "hint": "Dalydamas vienodus pagrindus atimk antrojo laipsnio rodiklį.",
-      "solution": "Reikia, kad 7 − (2) = 5."
+      "expression": "Apskaičiuok 2⁴ : 2².",
+      "answer": "4",
+      "hint": "Atimk rodiklius ir apskaičiuok gautą laipsnį.",
+      "solution": "4 − 2 = 2, todėl gauni 2² = 4."
     },
     {
       "expression": "(6⁴ · 6³) · 6² = 6^□. Įrašyk rodiklį.",
@@ -70,10 +70,10 @@
       "solution": "Skliaustuose rodiklis 7. Tada 7 + 2 = 9."
     },
     {
-      "expression": "(4⁵ : 4¹) : 4³ = 4^□. Įrašyk rodiklį.",
+      "expression": "(2² · 2²) : 2³ = 2^□. Įrašyk rodiklį.",
       "answer": "1",
-      "hint": "Dalydamas vienodus pagrindus atimk antrojo laipsnio rodiklį.",
-      "solution": "Skliaustuose rodiklis 4. Tada 4 − 3 = 1."
+      "hint": "Sudėk skliaustuose esančius rodiklius, paskui atimk 3.",
+      "solution": "Skliaustuose rodiklis yra 2 + 2 = 4. Dalydami gauname 4 − 3 = 1."
     },
     {
       "expression": "5⁵ · 5¹ = 5^□. Įrašyk rodiklį.",
@@ -94,16 +94,16 @@
       "solution": "7 + (3) = 10."
     },
     {
-      "expression": "5⁸ : 5^□ = 5⁷. Koks trūkstamas rodiklis?",
-      "answer": "1",
-      "hint": "Dalydamas vienodus pagrindus atimk antrojo laipsnio rodiklį.",
-      "solution": "Reikia, kad 8 − (1) = 7."
-    },
-    {
       "expression": "6⁵ · 6² = 6^□. Įrašyk rodiklį.",
       "answer": "7",
       "hint": "Daugindamas vienodus pagrindus sudėk rodiklius.",
       "solution": "5 + (2) = 7."
+    },
+    {
+      "expression": "3⁷ : 3^□ = 3⁴. Įrašyk rodiklį.",
+      "answer": "3",
+      "hint": "Dalijant laipsnius rodikliai atimami.",
+      "solution": "Ką reikia atimti iš 7, kad liktų 4? Skirtumas yra 7 − 4 = 3."
     },
     {
       "expression": "Ar 7⁶ : 7³ = 7⁴? (Taip arba ne)",
@@ -112,16 +112,16 @@
       "solution": "Kairės pusės rodiklis yra 6 − (3) = 3. Palygink jį su 4."
     },
     {
-      "expression": "5⁷ · 5¹ = 5^□. Įrašyk rodiklį.",
-      "answer": "8",
-      "hint": "Daugindamas vienodus pagrindus sudėk rodiklius.",
-      "solution": "7 + (1) = 8."
+      "expression": "3^□ · 3² = 3⁵. Įrašyk rodiklį.",
+      "answer": "3",
+      "hint": "Ką reikia pridėti prie 2?",
+      "solution": "Rodiklių suma turi būti 5. Trūkstamas rodiklis yra 5 − 2 = 3."
     },
     {
-      "expression": "6⁸ : 6^□ = 6⁶. Koks trūkstamas rodiklis?",
-      "answer": "2",
-      "hint": "Dalydamas vienodus pagrindus atimk antrojo laipsnio rodiklį.",
-      "solution": "Reikia, kad 8 − (2) = 6."
+      "expression": "Apskaičiuok 2⁵ : 2².",
+      "answer": "8",
+      "hint": "Atimk rodiklius ir apskaičiuok gautą laipsnį.",
+      "solution": "5 − 2 = 3, todėl gauni 2³ = 8."
     },
     {
       "expression": "(7⁵ · 7³) · 7² = 7^□. Įrašyk rodiklį.",
@@ -130,10 +130,10 @@
       "solution": "Skliaustuose rodiklis 8. Tada 8 + 2 = 10."
     },
     {
-      "expression": "(5⁶ : 5¹) : 5³ = 5^□. Įrašyk rodiklį.",
+      "expression": "(3³ · 3²) : 3³ = 3^□. Įrašyk rodiklį.",
       "answer": "2",
-      "hint": "Dalydamas vienodus pagrindus atimk antrojo laipsnio rodiklį.",
-      "solution": "Skliaustuose rodiklis 5. Tada 5 − 3 = 2."
+      "hint": "Sudėk skliaustuose esančius rodiklius, paskui atimk 3.",
+      "solution": "Skliaustuose rodiklis yra 3 + 2 = 5. Dalydami gauname 5 − 3 = 2."
     },
     {
       "expression": "6⁶ · 6¹ = 6^□. Įrašyk rodiklį.",
@@ -154,16 +154,16 @@
       "solution": "8 + (3) = 11."
     },
     {
-      "expression": "6⁹ : 6^□ = 6⁸. Koks trūkstamas rodiklis?",
-      "answer": "1",
-      "hint": "Dalydamas vienodus pagrindus atimk antrojo laipsnio rodiklį.",
-      "solution": "Reikia, kad 9 − (1) = 8."
-    },
-    {
       "expression": "7⁶ · 7² = 7^□. Įrašyk rodiklį.",
       "answer": "8",
       "hint": "Daugindamas vienodus pagrindus sudėk rodiklius.",
       "solution": "6 + (2) = 8."
+    },
+    {
+      "expression": "4⁹ : 4^□ = 4⁵. Įrašyk rodiklį.",
+      "answer": "4",
+      "hint": "Dalijant laipsnius rodikliai atimami.",
+      "solution": "Ką reikia atimti iš 9, kad liktų 5? Skirtumas yra 9 − 5 = 4."
     },
     {
       "expression": "Ar 8⁷ : 8³ = 8⁴? (Taip arba ne)",
@@ -172,16 +172,16 @@
       "solution": "Kairės pusės rodiklis yra 7 − (3) = 4. Palygink jį su 4."
     },
     {
-      "expression": "6⁸ · 6¹ = 6^□. Įrašyk rodiklį.",
-      "answer": "9",
-      "hint": "Daugindamas vienodus pagrindus sudėk rodiklius.",
-      "solution": "8 + (1) = 9."
+      "expression": "4^□ · 4² = 4⁶. Įrašyk rodiklį.",
+      "answer": "4",
+      "hint": "Ką reikia pridėti prie 2?",
+      "solution": "Rodiklių suma turi būti 6. Trūkstamas rodiklis yra 6 − 2 = 4."
     },
     {
-      "expression": "7⁹ : 7^□ = 7⁷. Koks trūkstamas rodiklis?",
-      "answer": "2",
-      "hint": "Dalydamas vienodus pagrindus atimk antrojo laipsnio rodiklį.",
-      "solution": "Reikia, kad 9 − (2) = 7."
+      "expression": "Apskaičiuok 2⁶ : 2².",
+      "answer": "16",
+      "hint": "Atimk rodiklius ir apskaičiuok gautą laipsnį.",
+      "solution": "6 − 2 = 4, todėl gauni 2⁴ = 16."
     },
     {
       "expression": "(8⁶ · 8³) · 8² = 8^□. Įrašyk rodiklį.",
@@ -190,10 +190,10 @@
       "solution": "Skliaustuose rodiklis 9. Tada 9 + 2 = 11."
     },
     {
-      "expression": "(6⁷ : 6¹) : 6³ = 6^□. Įrašyk rodiklį.",
+      "expression": "(4⁴ · 4²) : 4³ = 4^□. Įrašyk rodiklį.",
       "answer": "3",
-      "hint": "Dalydamas vienodus pagrindus atimk antrojo laipsnio rodiklį.",
-      "solution": "Skliaustuose rodiklis 6. Tada 6 − 3 = 3."
+      "hint": "Sudėk skliaustuose esančius rodiklius, paskui atimk 3.",
+      "solution": "Skliaustuose rodiklis yra 4 + 2 = 6. Dalydami gauname 6 − 3 = 3."
     },
     {
       "expression": "7⁷ · 7¹ = 7^□. Įrašyk rodiklį.",
@@ -214,16 +214,16 @@
       "solution": "9 + (3) = 12."
     },
     {
-      "expression": "7¹⁰ : 7^□ = 7⁹. Koks trūkstamas rodiklis?",
-      "answer": "1",
-      "hint": "Dalydamas vienodus pagrindus atimk antrojo laipsnio rodiklį.",
-      "solution": "Reikia, kad 10 − (1) = 9."
-    },
-    {
       "expression": "8⁷ · 8² = 8^□. Įrašyk rodiklį.",
       "answer": "9",
       "hint": "Daugindamas vienodus pagrindus sudėk rodiklius.",
       "solution": "7 + (2) = 9."
+    },
+    {
+      "expression": "5¹¹ : 5^□ = 5⁶. Įrašyk rodiklį.",
+      "answer": "5",
+      "hint": "Dalijant laipsnius rodikliai atimami.",
+      "solution": "Ką reikia atimti iš 11, kad liktų 6? Skirtumas yra 11 − 6 = 5."
     },
     {
       "expression": "Ar 9⁸ : 9³ = 9⁶? (Taip arba ne)",
@@ -232,16 +232,16 @@
       "solution": "Kairės pusės rodiklis yra 8 − (3) = 5. Palygink jį su 6."
     },
     {
-      "expression": "7⁹ · 7¹ = 7^□. Įrašyk rodiklį.",
-      "answer": "10",
-      "hint": "Daugindamas vienodus pagrindus sudėk rodiklius.",
-      "solution": "9 + (1) = 10."
+      "expression": "5^□ · 5² = 5⁷. Įrašyk rodiklį.",
+      "answer": "5",
+      "hint": "Ką reikia pridėti prie 2?",
+      "solution": "Rodiklių suma turi būti 7. Trūkstamas rodiklis yra 7 − 2 = 5."
     },
     {
-      "expression": "8¹⁰ : 8^□ = 8⁸. Koks trūkstamas rodiklis?",
-      "answer": "2",
-      "hint": "Dalydamas vienodus pagrindus atimk antrojo laipsnio rodiklį.",
-      "solution": "Reikia, kad 10 − (2) = 8."
+      "expression": "Apskaičiuok 2⁷ : 2².",
+      "answer": "32",
+      "hint": "Atimk rodiklius ir apskaičiuok gautą laipsnį.",
+      "solution": "7 − 2 = 5, todėl gauni 2⁵ = 32."
     },
     {
       "expression": "(9⁷ · 9³) · 9² = 9^□. Įrašyk rodiklį.",
@@ -250,10 +250,10 @@
       "solution": "Skliaustuose rodiklis 10. Tada 10 + 2 = 12."
     },
     {
-      "expression": "(7⁸ : 7¹) : 7³ = 7^□. Įrašyk rodiklį.",
+      "expression": "(5⁵ · 5²) : 5³ = 5^□. Įrašyk rodiklį.",
       "answer": "4",
-      "hint": "Dalydamas vienodus pagrindus atimk antrojo laipsnio rodiklį.",
-      "solution": "Skliaustuose rodiklis 7. Tada 7 − 3 = 4."
+      "hint": "Sudėk skliaustuose esančius rodiklius, paskui atimk 3.",
+      "solution": "Skliaustuose rodiklis yra 5 + 2 = 7. Dalydami gauname 7 − 3 = 4."
     },
     {
       "expression": "8⁸ · 8¹ = 8^□. Įrašyk rodiklį.",
@@ -274,16 +274,16 @@
       "solution": "10 + (3) = 13."
     },
     {
-      "expression": "8¹¹ : 8^□ = 8¹⁰. Koks trūkstamas rodiklis?",
-      "answer": "1",
-      "hint": "Dalydamas vienodus pagrindus atimk antrojo laipsnio rodiklį.",
-      "solution": "Reikia, kad 11 − (1) = 10."
-    },
-    {
       "expression": "9⁸ · 9² = 9^□. Įrašyk rodiklį.",
       "answer": "10",
       "hint": "Daugindamas vienodus pagrindus sudėk rodiklius.",
       "solution": "8 + (2) = 10."
+    },
+    {
+      "expression": "6¹³ : 6^□ = 6⁷. Įrašyk rodiklį.",
+      "answer": "6",
+      "hint": "Dalijant laipsnius rodikliai atimami.",
+      "solution": "Ką reikia atimti iš 13, kad liktų 7? Skirtumas yra 13 − 7 = 6."
     },
     {
       "expression": "Ar 10⁹ : 10³ = 10⁶? (Taip arba ne)",
@@ -292,16 +292,16 @@
       "solution": "Kairės pusės rodiklis yra 9 − (3) = 6. Palygink jį su 6."
     },
     {
-      "expression": "8¹⁰ · 8¹ = 8^□. Įrašyk rodiklį.",
-      "answer": "11",
-      "hint": "Daugindamas vienodus pagrindus sudėk rodiklius.",
-      "solution": "10 + (1) = 11."
+      "expression": "6^□ · 6² = 6⁸. Įrašyk rodiklį.",
+      "answer": "6",
+      "hint": "Ką reikia pridėti prie 2?",
+      "solution": "Rodiklių suma turi būti 8. Trūkstamas rodiklis yra 8 − 2 = 6."
     },
     {
-      "expression": "9¹¹ : 9^□ = 9⁹. Koks trūkstamas rodiklis?",
-      "answer": "2",
-      "hint": "Dalydamas vienodus pagrindus atimk antrojo laipsnio rodiklį.",
-      "solution": "Reikia, kad 11 − (2) = 9."
+      "expression": "Apskaičiuok 2⁸ : 2².",
+      "answer": "64",
+      "hint": "Atimk rodiklius ir apskaičiuok gautą laipsnį.",
+      "solution": "8 − 2 = 6, todėl gauni 2⁶ = 64."
     },
     {
       "expression": "(10⁸ · 10³) · 10² = 10^□. Įrašyk rodiklį.",
@@ -310,10 +310,10 @@
       "solution": "Skliaustuose rodiklis 11. Tada 11 + 2 = 13."
     },
     {
-      "expression": "(8⁹ : 8¹) : 8³ = 8^□. Įrašyk rodiklį.",
+      "expression": "(6⁶ · 6²) : 6³ = 6^□. Įrašyk rodiklį.",
       "answer": "5",
-      "hint": "Dalydamas vienodus pagrindus atimk antrojo laipsnio rodiklį.",
-      "solution": "Skliaustuose rodiklis 8. Tada 8 − 3 = 5."
+      "hint": "Sudėk skliaustuose esančius rodiklius, paskui atimk 3.",
+      "solution": "Skliaustuose rodiklis yra 6 + 2 = 8. Dalydami gauname 8 − 3 = 5."
     }
   ]
 }

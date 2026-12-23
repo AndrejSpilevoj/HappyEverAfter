@@ -244,7 +244,7 @@ export default function duomenys(lesson: number) {
       ];
     }
     if (lesson === 7) {
-      const low = h - b, high = h + a + 4, med = h + n;
+      const low = h - a, high = h + a + 4, med = h + n;
       const chart = `Ūgių diagramoje „ūsų“ galai ties ${low} ir ${high} cm, stačiakampio kraštai ties ${h} ir ${h + a} cm, vidinė linija ties ${med} cm. `;
       const heights = boxPlot([low, h, med, h + a, high], 'cm');
       return [
@@ -257,27 +257,27 @@ export default function duomenys(lesson: number) {
         q(`Bėgimo laikų diagramoje stačiakampis tęsiasi nuo ${c} iki ${c + 4} s. Jo vidinė linija yra ties ${c + 1} s. Koks pirmasis kvartilis sekundėmis?`, c,
           'Pirmasis kvartilis žymi stačiakampio pradžią. Palygink jo kraštų reikšmes.',
           `Vidinė linija rodo medianą. Pirmajam kvartiliui reikia kairiojo krašto. Iš ${c} s ir ${c + 4} s renkiesi trumpesnį laiką. Q₁ =`, 's'),
-        q(`Pažymių diagramos „ūsų“ galai yra ties ${i} ir 10. Stačiakampio kraštai žymi ${n} ir ${a}, mediana lygi ${n + 1}. Koks trečiasis kvartilis?`, a,
+        q(`Pažymių diagramos „ūsų“ galai yra ties ${i} ir ${a+1}. Stačiakampio kraštai žymi ${n} ir ${a}, mediana lygi ${n + 1}. Koks trečiasis kvartilis?`, a,
           'Eik nuo medianos į dešinę. Sustok ties stačiakampio kraštu, dar prieš „ūso“ galą.',
-          `Dešinysis „ūsas“ baigiasi ties 10. Trečiąjį kvartilį rodo vieta, kur tas „ūsas“ prasideda. Tai didesnė iš dviejų stačiakampio kraštų reikšmių. Q₃ =`, '', boxPlot([i,n,n + 1,a,10], '')),
+          `Dešinysis „ūsas“ baigiasi ties ${a+1}. Trečiąjį kvartilį rodo vieta, kur tas „ūsas“ prasideda. Tai didesnė iš dviejų stačiakampio kraštų reikšmių. Q₃ =`, '', boxPlot([i,n,n + 1,a,a+1], '')),
         q(`Žingsnių skaičiaus diagramoje kairysis „ūsas“ baigiasi ties ${i * 1000}, o dešinysis – ties ${b * 1000}. Koks imties plotis žingsniais?`, (b - i) * 1000,
           'Visos imties plotis apima ir stačiakampį, ir abu „ūsus“. Rask atstumą tarp išorinių galų.',
           `Mažiausias žingsnių skaičius yra ${i * 1000}, didžiausias – ${b * 1000}. Jų skirtumas rodo visos imties plotį. ${b * 1000} − ${i * 1000} =`, 'žingsnių'),
         q(chart + 'Koks kvartilinis plotis centimetrais?', a,
           'Čia reikia tik stačiakampio pločio. „Ūsų“ ilgių nepridėk.',
           `Kairysis kraštas žymi Q₁ = ${h} cm, o dešinysis Q₃ = ${h + a} cm. Jų skirtumas yra kvartilinis plotis. ${h + a} − ${h} =`, 'cm', heights),
-        q(`Šuolių į tolį diagramos stačiakampis tęsiasi nuo ${h + 100} iki ${h + 160} cm. Trumpiausias šuolis yra ${low + 100} cm. Kiek centimetrų atitinka kairysis „ūsas“?`, b,
+        q(`Šuolių į tolį diagramos stačiakampis tęsiasi nuo ${h + 100} iki ${h + 160} cm. Trumpiausias šuolis yra ${low + 100} cm. Kiek centimetrų atitinka kairysis „ūsas“?`, a,
           'Kairysis „ūsas“ jungia mažiausią šuolio ilgį ir pirmąjį kvartilį.',
           `„Ūsas“ prasideda ties ${low + 100} cm ir siekia kairįjį stačiakampio kraštą ties ${h + 100} cm. Jo ilgis lygus šių žymų skirtumui. ${h + 100} − ${low + 100} =`, 'cm'),
-        q(chart + 'Kiek centimetrų kairysis „ūsas“ ilgesnis už dešinįjį?', b - 4,
+        q(chart + 'Kiek centimetrų kairysis „ūsas“ ilgesnis už dešinįjį?', a - 4,
           'Kiekvieno „ūso“ ilgį matuok nuo jo galo iki artimesnio stačiakampio krašto.',
-          `Kairiojo „ūso“ ilgis yra ${h} − ${low} = ${b} cm. Dešiniojo ilgis yra ${high} − ${h + a} = 4 cm. Dabar palygink abu ilgius. ${b} − 4 =`, 'cm', heights),
+          `Kairiojo „ūso“ ilgis yra ${h} − ${low} = ${a} cm. Dešiniojo ilgis yra ${high} − ${h + a} = 4 cm. Dabar palygink abu ilgius. ${a} − 4 =`, 'cm', heights),
         q(`Pirmos komandos laikų stačiakampis tęsiasi nuo ${n} iki ${b} s. Antros – nuo ${a} iki ${a + 4} s. Kiek sekundžių pirmos komandos kvartilinis plotis didesnis?`, b - n - 4,
           'Atskirai apskaičiuok kiekvienos komandos stačiakampio plotį. Palygink gautus rezultatus.',
           `Pirmos komandos kvartilinis plotis yra ${b} − ${n} = ${b - n} s. Antros – ${a + 4} − ${a} = 4 s. Kvartilinių pločių skirtumas yra ${b - n} − 4 =`, 's'),
-        q(chart + 'Kiek centimetrų mažiausias ūgis yra žemiau apatinės išskirčių ribos?', b - 1.5 * a,
-          'Rask stačiakampio plotį. Iš pirmojo kvartilio atimk pusantro pločio ir gautą ribą palygink su kairiojo „ūso“ galu.',
-          `Stačiakampio plotis yra ${h + a} − ${h} = ${a} cm. Apatinė riba lygi ${h} − 1,5 · ${a} = ${fmt(h - 1.5 * a)} cm. Mažiausias ūgis yra ${low} cm. Jis žemiau ribos per ${fmt(h - 1.5 * a)} − ${low} =`, 'cm', heights),
+        q(chart + 'Kiek centimetrų visas imties plotis didesnis už kvartilinį plotį?', a+4,
+          'Pirmiausia rask atstumą tarp abiejų „ūsų“ galų. Iš jo atimk stačiakampio plotį.',
+          `Imties plotis yra ${high} − ${low} = ${high-low} cm. Kvartilinis plotis yra ${h+a} − ${h} = ${a} cm. Šių pločių skirtumas lygus ${high-low} − ${a} =`, 'cm', heights),
       ];
     }
     return [];

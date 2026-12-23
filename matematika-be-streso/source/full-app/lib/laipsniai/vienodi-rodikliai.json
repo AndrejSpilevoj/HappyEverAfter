@@ -22,22 +22,22 @@
       "solution": "6 : 3 = 2."
     },
     {
-      "expression": "2² · 4² = □². Įrašyk teigiamą pagrindą.",
-      "answer": "8",
-      "hint": "Sudaugink pagrindus ir palik tą patį rodiklį.",
-      "solution": "2 · 4 = 8."
+      "expression": "Ar 2² · 3² = 6²? Įrašyk „taip“ arba „ne“.",
+      "answer": "taip",
+      "hint": "Pagrindus sudaugink, o rodiklį palik.",
+      "solution": "Taip. 2 · 3 = 6, todėl sandauga lygi 6²."
     },
     {
-      "expression": "10³ : 5³ = □³. Įrašyk teigiamą pagrindą.",
+      "expression": "4² : 2² = □². Įrašyk teigiamą pagrindą.",
       "answer": "2",
-      "hint": "Padalyk pagrindus ir palik tą patį rodiklį.",
-      "solution": "10 : 5 = 2."
+      "hint": "Padalyk pagrindus.",
+      "solution": "4 : 2 = 2. Rodiklis 2 lieka tas pats."
     },
     {
-      "expression": "Apskaičiuok: 2² · 6².",
-      "answer": "144",
-      "hint": "Sudaugink pagrindus ir palik tą patį rodiklį.",
-      "solution": "2² · 6² = 12² = 144."
+      "expression": "Apskaičiuok 2² · 2².",
+      "answer": "16",
+      "hint": "Iš pradžių sudaugink pagrindus.",
+      "solution": "(2 · 2)² = 4² = 16."
     },
     {
       "expression": "Apskaičiuok: 14³ : 7³.",
@@ -46,10 +46,10 @@
       "solution": "14³ : 7³ = 2³ = 8."
     },
     {
-      "expression": "Apskaičiuok: 2² · 8².",
-      "answer": "256",
-      "hint": "Sudaugink pagrindus ir palik tą patį rodiklį.",
-      "solution": "2² · 8² = 16² = 256."
+      "expression": "6² : □² = 3². Įrašyk teigiamą daliklį.",
+      "answer": "2",
+      "hint": "Iš kokio skaičiaus reikia padalyti pirmąjį pagrindą?",
+      "solution": "6 : 3 = 2. Patikriname – 6 : 2 = 3."
     },
     {
       "expression": "18³ : □³ = 9³. Įrašyk teigiamą daliklį.",
@@ -58,16 +58,16 @@
       "solution": "Ieškome skaičiaus, kuriam 18 : □ = 9. Daliklis 18 : 9 = 2."
     },
     {
-      "expression": "□² · 10² = 20². Įrašyk teigiamą pagrindą.",
+      "expression": "□² · 2² = 4². Įrašyk teigiamą pagrindą.",
       "answer": "2",
       "hint": "Rask trūkstamą sandaugos daugiklį.",
-      "solution": "□ · 10 = 20. Trūkstamas pagrindas 20 : 10 = 2."
+      "solution": "Pagrindų sandauga lygi 4, todėl trūksta 4 : 2 = 2."
     },
     {
-      "expression": "22³ : □³ = 11³. Įrašyk teigiamą daliklį.",
-      "answer": "2",
-      "hint": "Koks skaičius turi dalyti pirmąjį pagrindą?",
-      "solution": "Ieškome skaičiaus, kuriam 22 : □ = 11. Daliklis 22 : 11 = 2."
+      "expression": "Apskaičiuok (2² · 4²) : 2².",
+      "answer": "16",
+      "hint": "Atlik veiksmus su pagrindais, tada pakelk kvadratu.",
+      "solution": "2 · 4 : 2 = 4. Dabar 4² = 16."
     },
     {
       "expression": "3² · 2² = □². Įrašyk teigiamą pagrindą.",
@@ -82,22 +82,22 @@
       "solution": "9 : 3 = 3."
     },
     {
-      "expression": "3² · 4² = □². Įrašyk teigiamą pagrindą.",
-      "answer": "12",
-      "hint": "Sudaugink pagrindus ir palik tą patį rodiklį.",
-      "solution": "3 · 4 = 12."
+      "expression": "Ar 3² · 3² = 10²? Įrašyk „taip“ arba „ne“.",
+      "answer": "ne",
+      "hint": "Pagrindus sudaugink, o rodiklį palik.",
+      "solution": "Ne. 3 · 3 = 9, todėl sandauga lygi 9²."
     },
     {
-      "expression": "15³ : 5³ = □³. Įrašyk teigiamą pagrindą.",
+      "expression": "6² : 2² = □². Įrašyk teigiamą pagrindą.",
       "answer": "3",
-      "hint": "Padalyk pagrindus ir palik tą patį rodiklį.",
-      "solution": "15 : 5 = 3."
+      "hint": "Padalyk pagrindus.",
+      "solution": "6 : 2 = 3. Rodiklis 2 lieka tas pats."
     },
     {
-      "expression": "Apskaičiuok: 3² · 6².",
-      "answer": "324",
-      "hint": "Sudaugink pagrindus ir palik tą patį rodiklį.",
-      "solution": "3² · 6² = 18² = 324."
+      "expression": "Apskaičiuok 3² · 2².",
+      "answer": "36",
+      "hint": "Iš pradžių sudaugink pagrindus.",
+      "solution": "(3 · 2)² = 6² = 36."
     },
     {
       "expression": "Apskaičiuok: 21³ : 7³.",
@@ -106,10 +106,10 @@
       "solution": "21³ : 7³ = 3³ = 27."
     },
     {
-      "expression": "Apskaičiuok: 3² · 8².",
-      "answer": "576",
-      "hint": "Sudaugink pagrindus ir palik tą patį rodiklį.",
-      "solution": "3² · 8² = 24² = 576."
+      "expression": "12² : □² = 4². Įrašyk teigiamą daliklį.",
+      "answer": "3",
+      "hint": "Iš kokio skaičiaus reikia padalyti pirmąjį pagrindą?",
+      "solution": "12 : 4 = 3. Patikriname – 12 : 3 = 4."
     },
     {
       "expression": "27³ : □³ = 9³. Įrašyk teigiamą daliklį.",
@@ -118,16 +118,16 @@
       "solution": "Ieškome skaičiaus, kuriam 27 : □ = 9. Daliklis 27 : 9 = 3."
     },
     {
-      "expression": "□² · 10² = 30². Įrašyk teigiamą pagrindą.",
+      "expression": "□² · 2² = 6². Įrašyk teigiamą pagrindą.",
       "answer": "3",
       "hint": "Rask trūkstamą sandaugos daugiklį.",
-      "solution": "□ · 10 = 30. Trūkstamas pagrindas 30 : 10 = 3."
+      "solution": "Pagrindų sandauga lygi 6, todėl trūksta 6 : 2 = 3."
     },
     {
-      "expression": "33³ : □³ = 11³. Įrašyk teigiamą daliklį.",
-      "answer": "3",
-      "hint": "Koks skaičius turi dalyti pirmąjį pagrindą?",
-      "solution": "Ieškome skaičiaus, kuriam 33 : □ = 11. Daliklis 33 : 11 = 3."
+      "expression": "Apskaičiuok (3² · 4²) : 2².",
+      "answer": "36",
+      "hint": "Atlik veiksmus su pagrindais, tada pakelk kvadratu.",
+      "solution": "3 · 4 : 2 = 6. Dabar 6² = 36."
     },
     {
       "expression": "4² · 2² = □². Įrašyk teigiamą pagrindą.",
@@ -142,22 +142,22 @@
       "solution": "12 : 3 = 4."
     },
     {
-      "expression": "4² · 4² = □². Įrašyk teigiamą pagrindą.",
-      "answer": "16",
-      "hint": "Sudaugink pagrindus ir palik tą patį rodiklį.",
-      "solution": "4 · 4 = 16."
+      "expression": "Ar 4² · 3² = 12²? Įrašyk „taip“ arba „ne“.",
+      "answer": "taip",
+      "hint": "Pagrindus sudaugink, o rodiklį palik.",
+      "solution": "Taip. 4 · 3 = 12, todėl sandauga lygi 12²."
     },
     {
-      "expression": "20³ : 5³ = □³. Įrašyk teigiamą pagrindą.",
+      "expression": "8² : 2² = □². Įrašyk teigiamą pagrindą.",
       "answer": "4",
-      "hint": "Padalyk pagrindus ir palik tą patį rodiklį.",
-      "solution": "20 : 5 = 4."
+      "hint": "Padalyk pagrindus.",
+      "solution": "8 : 2 = 4. Rodiklis 2 lieka tas pats."
     },
     {
-      "expression": "Apskaičiuok: 4² · 6².",
-      "answer": "576",
-      "hint": "Sudaugink pagrindus ir palik tą patį rodiklį.",
-      "solution": "4² · 6² = 24² = 576."
+      "expression": "Apskaičiuok 4² · 2².",
+      "answer": "64",
+      "hint": "Iš pradžių sudaugink pagrindus.",
+      "solution": "(4 · 2)² = 8² = 64."
     },
     {
       "expression": "Apskaičiuok: 28³ : 7³.",
@@ -166,10 +166,10 @@
       "solution": "28³ : 7³ = 4³ = 64."
     },
     {
-      "expression": "Apskaičiuok: 4² · 8².",
-      "answer": "1024",
-      "hint": "Sudaugink pagrindus ir palik tą patį rodiklį.",
-      "solution": "4² · 8² = 32² = 1024."
+      "expression": "20² : □² = 5². Įrašyk teigiamą daliklį.",
+      "answer": "4",
+      "hint": "Iš kokio skaičiaus reikia padalyti pirmąjį pagrindą?",
+      "solution": "20 : 5 = 4. Patikriname – 20 : 4 = 5."
     },
     {
       "expression": "36³ : □³ = 9³. Įrašyk teigiamą daliklį.",
@@ -178,16 +178,16 @@
       "solution": "Ieškome skaičiaus, kuriam 36 : □ = 9. Daliklis 36 : 9 = 4."
     },
     {
-      "expression": "□² · 10² = 40². Įrašyk teigiamą pagrindą.",
+      "expression": "□² · 2² = 8². Įrašyk teigiamą pagrindą.",
       "answer": "4",
       "hint": "Rask trūkstamą sandaugos daugiklį.",
-      "solution": "□ · 10 = 40. Trūkstamas pagrindas 40 : 10 = 4."
+      "solution": "Pagrindų sandauga lygi 8, todėl trūksta 8 : 2 = 4."
     },
     {
-      "expression": "44³ : □³ = 11³. Įrašyk teigiamą daliklį.",
-      "answer": "4",
-      "hint": "Koks skaičius turi dalyti pirmąjį pagrindą?",
-      "solution": "Ieškome skaičiaus, kuriam 44 : □ = 11. Daliklis 44 : 11 = 4."
+      "expression": "Apskaičiuok (4² · 4²) : 2².",
+      "answer": "64",
+      "hint": "Atlik veiksmus su pagrindais, tada pakelk kvadratu.",
+      "solution": "4 · 4 : 2 = 8. Dabar 8² = 64."
     },
     {
       "expression": "5² · 2² = □². Įrašyk teigiamą pagrindą.",
@@ -202,22 +202,22 @@
       "solution": "15 : 3 = 5."
     },
     {
-      "expression": "5² · 4² = □². Įrašyk teigiamą pagrindą.",
-      "answer": "20",
-      "hint": "Sudaugink pagrindus ir palik tą patį rodiklį.",
-      "solution": "5 · 4 = 20."
+      "expression": "Ar 5² · 3² = 16²? Įrašyk „taip“ arba „ne“.",
+      "answer": "ne",
+      "hint": "Pagrindus sudaugink, o rodiklį palik.",
+      "solution": "Ne. 5 · 3 = 15, todėl sandauga lygi 15²."
     },
     {
-      "expression": "25³ : 5³ = □³. Įrašyk teigiamą pagrindą.",
+      "expression": "10² : 2² = □². Įrašyk teigiamą pagrindą.",
       "answer": "5",
-      "hint": "Padalyk pagrindus ir palik tą patį rodiklį.",
-      "solution": "25 : 5 = 5."
+      "hint": "Padalyk pagrindus.",
+      "solution": "10 : 2 = 5. Rodiklis 2 lieka tas pats."
     },
     {
-      "expression": "Apskaičiuok: 5² · 6².",
-      "answer": "900",
-      "hint": "Sudaugink pagrindus ir palik tą patį rodiklį.",
-      "solution": "5² · 6² = 30² = 900."
+      "expression": "Apskaičiuok 5² · 2².",
+      "answer": "100",
+      "hint": "Iš pradžių sudaugink pagrindus.",
+      "solution": "(5 · 2)² = 10² = 100."
     },
     {
       "expression": "Apskaičiuok: 35³ : 7³.",
@@ -226,10 +226,10 @@
       "solution": "35³ : 7³ = 5³ = 125."
     },
     {
-      "expression": "Apskaičiuok: 5² · 8².",
-      "answer": "1600",
-      "hint": "Sudaugink pagrindus ir palik tą patį rodiklį.",
-      "solution": "5² · 8² = 40² = 1600."
+      "expression": "30² : □² = 6². Įrašyk teigiamą daliklį.",
+      "answer": "5",
+      "hint": "Iš kokio skaičiaus reikia padalyti pirmąjį pagrindą?",
+      "solution": "30 : 6 = 5. Patikriname – 30 : 5 = 6."
     },
     {
       "expression": "45³ : □³ = 9³. Įrašyk teigiamą daliklį.",
@@ -238,16 +238,16 @@
       "solution": "Ieškome skaičiaus, kuriam 45 : □ = 9. Daliklis 45 : 9 = 5."
     },
     {
-      "expression": "□² · 10² = 50². Įrašyk teigiamą pagrindą.",
+      "expression": "□² · 2² = 10². Įrašyk teigiamą pagrindą.",
       "answer": "5",
       "hint": "Rask trūkstamą sandaugos daugiklį.",
-      "solution": "□ · 10 = 50. Trūkstamas pagrindas 50 : 10 = 5."
+      "solution": "Pagrindų sandauga lygi 10, todėl trūksta 10 : 2 = 5."
     },
     {
-      "expression": "55³ : □³ = 11³. Įrašyk teigiamą daliklį.",
-      "answer": "5",
-      "hint": "Koks skaičius turi dalyti pirmąjį pagrindą?",
-      "solution": "Ieškome skaičiaus, kuriam 55 : □ = 11. Daliklis 55 : 11 = 5."
+      "expression": "Apskaičiuok (5² · 4²) : 2².",
+      "answer": "100",
+      "hint": "Atlik veiksmus su pagrindais, tada pakelk kvadratu.",
+      "solution": "5 · 4 : 2 = 10. Dabar 10² = 100."
     },
     {
       "expression": "6² · 2² = □². Įrašyk teigiamą pagrindą.",
@@ -262,22 +262,22 @@
       "solution": "18 : 3 = 6."
     },
     {
-      "expression": "6² · 4² = □². Įrašyk teigiamą pagrindą.",
-      "answer": "24",
-      "hint": "Sudaugink pagrindus ir palik tą patį rodiklį.",
-      "solution": "6 · 4 = 24."
+      "expression": "Ar 6² · 3² = 18²? Įrašyk „taip“ arba „ne“.",
+      "answer": "taip",
+      "hint": "Pagrindus sudaugink, o rodiklį palik.",
+      "solution": "Taip. 6 · 3 = 18, todėl sandauga lygi 18²."
     },
     {
-      "expression": "30³ : 5³ = □³. Įrašyk teigiamą pagrindą.",
+      "expression": "12² : 2² = □². Įrašyk teigiamą pagrindą.",
       "answer": "6",
-      "hint": "Padalyk pagrindus ir palik tą patį rodiklį.",
-      "solution": "30 : 5 = 6."
+      "hint": "Padalyk pagrindus.",
+      "solution": "12 : 2 = 6. Rodiklis 2 lieka tas pats."
     },
     {
-      "expression": "Apskaičiuok: 6² · 6².",
-      "answer": "1296",
-      "hint": "Sudaugink pagrindus ir palik tą patį rodiklį.",
-      "solution": "6² · 6² = 36² = 1296."
+      "expression": "Apskaičiuok 6² · 2².",
+      "answer": "144",
+      "hint": "Iš pradžių sudaugink pagrindus.",
+      "solution": "(6 · 2)² = 12² = 144."
     },
     {
       "expression": "Apskaičiuok: 42³ : 7³.",
@@ -286,10 +286,10 @@
       "solution": "42³ : 7³ = 6³ = 216."
     },
     {
-      "expression": "Apskaičiuok: 6² · 8².",
-      "answer": "2304",
-      "hint": "Sudaugink pagrindus ir palik tą patį rodiklį.",
-      "solution": "6² · 8² = 48² = 2304."
+      "expression": "42² : □² = 7². Įrašyk teigiamą daliklį.",
+      "answer": "6",
+      "hint": "Iš kokio skaičiaus reikia padalyti pirmąjį pagrindą?",
+      "solution": "42 : 7 = 6. Patikriname – 42 : 6 = 7."
     },
     {
       "expression": "54³ : □³ = 9³. Įrašyk teigiamą daliklį.",
@@ -298,16 +298,16 @@
       "solution": "Ieškome skaičiaus, kuriam 54 : □ = 9. Daliklis 54 : 9 = 6."
     },
     {
-      "expression": "□² · 10² = 60². Įrašyk teigiamą pagrindą.",
+      "expression": "□² · 2² = 12². Įrašyk teigiamą pagrindą.",
       "answer": "6",
       "hint": "Rask trūkstamą sandaugos daugiklį.",
-      "solution": "□ · 10 = 60. Trūkstamas pagrindas 60 : 10 = 6."
+      "solution": "Pagrindų sandauga lygi 12, todėl trūksta 12 : 2 = 6."
     },
     {
-      "expression": "66³ : □³ = 11³. Įrašyk teigiamą daliklį.",
-      "answer": "6",
-      "hint": "Koks skaičius turi dalyti pirmąjį pagrindą?",
-      "solution": "Ieškome skaičiaus, kuriam 66 : □ = 11. Daliklis 66 : 11 = 6."
+      "expression": "Apskaičiuok (6² · 4²) : 2².",
+      "answer": "144",
+      "hint": "Atlik veiksmus su pagrindais, tada pakelk kvadratu.",
+      "solution": "6 · 4 : 2 = 12. Dabar 12² = 144."
     }
   ]
 }

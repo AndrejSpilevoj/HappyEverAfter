@@ -440,12 +440,74 @@ for (const lesson of lessonTopics.flatMap(topic => topic.lessons)) {
   preview.questions.map(item => item.difficulty).sort((a,b) => a-b),slug);
  for(const item of preview.questions){
   const illustrated = grade8PartTwoPaths.has(lesson.path) && item.figure;
-  assert.deepEqual(Object.keys(item).sort(),illustrated
-   ? ['difficulty','expression','figure','id'] : ['difficulty','expression','id'],slug);
+  const expected = ['difficulty','expression','id'];
+  if (illustrated) expected.push('figure');
+  if (item.pad) {
+   expected.push('pad');
+   assert.deepEqual(Object.keys(item.pad).sort(), ['keys','mode','note']);
+   assert.ok(item.pad.keys.length >= 2);
+  }
+  assert.deepEqual(Object.keys(item).sort(),expected.sort(),slug);
   if(illustrated) assert.deepEqual(Object.keys(item.figure).sort(),['alt','svg'],slug);
  }
 }
 assert.equal(sqlite.prepare("SELECT COUNT(*) AS count FROM app_settings WHERE key LIKE 'lesson_question_bank:%'").get().count,0);
+
+// Exercise the same defaults and checker used by every teacher and student round.
+const { readBank, checkAnswer, questionFields, samplePreview, sampleQuestions } = await import('../lib/lesson-question-bank.ts');
+const {answerTools} = await import('../lib/answer-tools.ts');
+let audited=0, freeSamples=0;
+for (const lesson of lessonTopics.flatMap(topic=>topic.lessons)) {
+ const slug = lesson.path.split('/').at(-1);
+ const bank = await readBank(globalThis.__checkWorkerEnv.DB,slug);
+ const ids = new Map(bank.questions.map(q=>[q.id,q]));
+ const prompts = new Map(bank.questions.map(q=>[q.expression,q]));
+ assert.equal(prompts.size,bank.questions.length,slug);
+ const seen = new Map();
+ for(let turn=0;turn<5;turn++) {
+  const round = sampleQuestions(slug,bank,seen);
+  assert.equal(round.length,10,slug);
+  assert.equal(new Set(round.map(q=>q.expression)).size,10,slug);
+  for(const [i,item] of round.entries()) {
+   assert.ok(!i || item.difficulty>=round[i-1].difficulty,slug);
+   if(bank.questions.length===50) assert.ok(!seen.has(item.id),slug);
+   const full = ids.get(item.id);
+   assert.deepEqual(item.pad,answerTools(full.answer),slug);
+   assert.ok(!('answer' in item || 'hint' in item || 'solution' in item));
+   seen.set(item.id,turn);
+  }
+ }
+ assert.equal(seen.size,bank.questions.length,slug);
+ for(const q of bank.questions) {
+  assert.ok(questionFields(q,slug),slug+' '+q.expression);
+  const typed = q.answer.replaceAll('−','-').replaceAll('≤','<=').replaceAll('≥','>=').replaceAll(',','.');
+  assert.match(typed,/^[ -~]+$/,slug+' '+typed);
+  assert.equal(checkAnswer(typed,q.answer,slug==='saknys'),true,slug+' '+typed);
+  assert.notEqual(checkAnswer('999999999',q.answer,slug==='saknys'),true,slug);
+  audited++;
+ }
+ if(!lesson.free) {
+  const samples = samplePreview(slug);
+  assert.equal(new Set(samples.map(q=>q.expression)).size,5,slug);
+  let previousLevel = 0;
+  for(const sample of samples) {
+   const q = prompts.get(sample.expression);
+   assert.ok(q && q.difficulty>=previousLevel && q.answer===sample.answer && q.solution===sample.solution,slug);
+   previousLevel=q.difficulty;
+   freeSamples++;
+  }
+ }
+}
+assert.equal(checkAnswer(' x < = 5 ', 'x ≤ 5'),true);
+assert.equal(checkAnswer('5 >= x', 'x ≤ 5'),true);
+assert.equal(checkAnswer('x < 5', 'x ≤ 5'),false);
+assert.equal(checkAnswer('x ≤', 'x ≤ 5'),null);
+assert.equal(checkAnswer('[-2; 4)', '[−2; 4)'),true);
+assert.equal(checkAnswer('[-2; 4]', '[-2; 4)'),false);
+assert.equal(checkAnswer('1 / 2', '0,5'),true);
+assert.equal(checkAnswer('1/0', '0,5'),null);
+console.log('PASS:',allSlugs.size,'banks,',audited,'keyboard answers, five rotations and',freeSamples,'ordered public sample tasks.');
+
 const before = await startTest();
 const selected = seeded.questions.find(question => question.id === before.questions[0].id);
 const check = {id:selected.id,revision:before.revision};
@@ -601,3 +663,33 @@ assert.match(xml, /https:\/\/matematikabestreso\.lt\/pamokos\/skaiciu-aibes/);
 assert.match(xml, /https:\/\/matematikabestreso\.lt\/saknu-tema/);
 assert.doesNotMatch(xml, /kubine-saknis|procentai-tema|\/api\/|\/bandymai\//);
 console.log('PASS: consent withdrawal, private analytics, page deduplication, URL allowlist and published sitemap.');
+
+
+// Exercise the public route with only the two designated test lessons enabled.
+const restorePublished = sqlite.prepare('SELECT path FROM lesson_publication WHERE active=1').all();
+sqlite.exec('UPDATE lesson_publication SET active=0');
+const publishForQuiz = sqlite.prepare('INSERT OR REPLACE INTO lesson_publication(path,active) VALUES(?,1)');
+const basicInequality = 'nelygybes-7';
+publishForQuiz.run('/api/laipsniu-pamoka/'+basicInequality);
+const homeBank = await readBank(globalThis.__checkWorkerEnv.DB,basicInequality);
+const opener = await data('home-quiz');
+assert.equal(opener.lesson,basicInequality);
+assert.deepEqual(opener.pad.keys,['x <','x ≤','x >','x ≥']);
+assert.ok(!('answer' in opener || 'solution' in opener));
+assert.equal(homeBank.questions.find(q=>q.id===opener.id).difficulty,1);
+const homeItem = homeBank.questions.find(q=>q.answer==='x ≤ 5' && q.difficulty===1);
+const gradeHome = (answer,id=homeItem.id,status=200) => data('home-quiz','POST',
+ {lesson:basicInequality,id,revision:homeBank.revision,answer},{},status);
+assert.equal((await gradeHome('x<=5')).correct,true);
+assert.equal((await gradeHome('x ≤ 5')).correct,true);
+assert.ok((await gradeHome('x <=')).message);
+assert.equal((await gradeHome('x<5')).solution,homeItem.solution);
+await gradeHome('x<5',homeBank.questions.at(-1).id,409);
+const previous = encodeURIComponent(basicInequality+'/'+opener.id);
+const finalHome = await data('home-quiz?previous='+previous+'&level=10');
+assert.equal(homeBank.questions.find(q=>q.id===finalHome.id).difficulty,3);
+publishForQuiz.run('/bandymai/kvadratine-saknis');
+assert.equal((await data('home-quiz?previous='+previous+'&level=2')).lesson,'kvadratine-saknis');
+sqlite.exec('UPDATE lesson_publication SET active=0');
+for (const row of restorePublished) publishForQuiz.run(row.path);
+console.log('PASS: public quiz stays introductory, changes lessons and accepts typed signs.');

@@ -1,7 +1,7 @@
 import { rightTriangle, type QuizFigure } from './figures';
 
 // Five variants of each of ten skills per lesson. The bank samples by index % 10.
-const triples = [[3,4,5], [5,12,13], [6,8,10], [8,15,17], [7,24,25]];
+const triples = [[3,4,5], [5,12,13], [6,8,10], [8,15,17], [12,16,20]];
 const fmt = (n: number) => String(n).replace('.', ',').replace('-', '−');
 const q = (expression: string, value: number, hint: string, solution: string, figure?: QuizFigure) =>
   ({expression, answer: fmt(value), hint, solution, ...(figure ? {figure} : {})});
@@ -23,7 +23,7 @@ function compare(a: number, b: number, c: number) {
 export default function planeQuestions(lesson: number) {
   return triples.flatMap(([a,b,c], i) => {
     const n = i + 1;
-    const x = 3*n, y = 4*n, z = 5*n;
+    const [x,y,z] = [[3,4,5],[6,8,10],[5,12,13],[9,12,15],[8,15,17]][i];
     const [u,v,w] = triples[(i+2)%5];
     const [j,k,l] = triples[(i+1)%5];
     const t = 2*n+2;
@@ -40,9 +40,9 @@ export default function planeQuestions(lesson: number) {
         `Abiejų statinių ilgių kvadratų suma turi būti ${w}². Kurį kvadratą jau žinai?`,
         `Nežinomą statinį pažymėk b. Kadangi ${u}² + b² = ${w}², tai b² = ${w*w} − ${u*u} = ${v*v}. Vadinasi, b = √${v*v} = ${v} m.`,
         rightTriangle(v, u, ['?', `${u} m`, `${w} m`])),
-      q(`Trikampyje ABC kampas B statusis, AC = ${2*c} cm, BC = ${2*b} cm. Koks AB ilgis centimetrais?`, 2*a,
-        `Surask kraštinę prieš kampą B. Ar ${2*c} cm yra įžambinės, ar statinio ilgis?`,
-        `Prieš statųjį kampą B yra įžambinė AC. Iš jos ilgio kvadrato atimk statinio BC ilgio kvadratą. Taip gausi AB². Todėl AB = ${leg(2*c,2*b)} cm.`),
+      q(`Trikampyje ABC kampas B statusis, AC = ${c} cm, BC = ${b} cm. Koks AB ilgis centimetrais?`, a,
+        `Surask kraštinę prieš kampą B. Ar ${c} cm yra įžambinės, ar statinio ilgis?`,
+        `Prieš statųjį kampą B yra įžambinė AC. Iš jos ilgio kvadrato atimk statinio BC ilgio kvadratą. Taip gausi AB². Todėl AB = ${leg(c,b)} cm.`),
       q(`Stačiakampio nuotraukos kraštinės yra ${j} cm ir ${k} cm ilgio. Koks nuotraukos įstrižainės ilgis centimetrais?`, l,
         `Nubrėžk įstrižainę. Kokį kampą sudaro ${j} cm ir ${k} cm ilgio kraštinės?`,
         `Gretimos nuotraukos kraštinės yra stačiojo trikampio statiniai, o įstrižainė yra įžambinė. Sudėk statinių ilgių kvadratus ir ištrauk šaknį. Įstrižainės ilgis d = ${hyp(j,k)} cm.`),
@@ -60,13 +60,17 @@ export default function planeQuestions(lesson: number) {
         `Statinių ilgių sandauga lygi dvigubam plotui. Pirmiausia padalyk 2 · ${x*y/2} iš ${x}.`,
         `Trikampio plotas lygus pusei statinių ilgių sandaugos. Kito statinio ilgis yra 2 · ${x*y/2} / ${x} = ${y} cm. Dabar taikyk Pitagoro teoremą. Įžambinės ilgis c = ${hyp(x,y)} cm.`,
         rightTriangle(y, x, ['', `${x} cm`, '?'])),
-      q(`Rombo įstrižainės yra ${2*x} cm ir ${2*y} cm ilgio. Koks jo perimetras centimetrais?`, 4*z,
-        `Rombo įstrižainės statmenos ir dalija viena kitą pusiau. Rask po pusę iš ${2*x} cm ir ${2*y} cm.`,
-        `Įstrižainių pusės sudaro statųjį kampą. Statinių ilgiai yra ${2*x} / 2 = ${x} cm ir ${2*y} / 2 = ${y} cm. Rombo kraštinė yra įžambinė, tad jos ilgis ${hyp(x,y)} cm. Visos kraštinės lygios, todėl P = 4 · ${z} = ${4*z} cm.`),
+      q(`Stačiakampės aikštelės ilgis ${y} m, plotis ${x} m. Kiek metrų sutrumpėtų kelias, jei vietoj dviejų kraštinių eitum tiesiai įstrižaine?`, x+y-z,
+        `Rask įstrižainės ilgį. Palygink jį su kraštinių ilgių suma.`,
+        `Einant palei kraštines kelias yra ${x} + ${y} = ${x+y} m. Pagal Pitagoro teoremą įstrižainė lygi ${hyp(x,y)} m. Skirtumas ${x+y} − ${z} = ${x+y-z} m.`),
     ];
 
     if (lesson === 2) {
       const d = c + (i%2 ? 0 : 1);
+      const short = u + (i === 0 || i === 3 ? 1 : 0);
+      const perimeter = short + v + w;
+      const longest = [2,1,3,1,2][i];
+      const edges = [[c,a,b],[a,c,b],[a,b,c]][longest-1];
       const e = w + (i%2 ? 1 : 0);
       const f = l + (i===1 || i===2 ? 1 : 0);
       const yesNo = 'Jei taip, įrašyk 1, jei ne, įrašyk 0.';
@@ -89,21 +93,21 @@ export default function planeQuestions(lesson: number) {
         q(`Trikampio trumpiausia kraštinė yra ${u} cm, ilgiausia ${w} cm. Kokio ilgio centimetrais turi būti trečioji kraštinė, kad trikampis būtų statusis?`, v,
           `Jei ${w} cm ilgio kraštinė yra įžambinė, tai kurio statinio ilgį žinai?`,
           `Kad trikampis būtų statusis, turi galioti ${u}² + b² = ${w}². Taigi b² = ${w*w} − ${u*u} = ${v*v}. Trečiosios kraštinės ilgis b = √${v*v} = ${v} cm.`),
-        q(`Trikampio kraštinės yra ${c} cm, ${a} cm ir ${b} cm ilgio. Kiek laipsnių turi didžiausias kampas?`, 90,
-          `Patikrink, ar ${a} cm ir ${b} cm ilgio kraštinės statmenos. Prieš kurią kraštinę yra didžiausias kampas?`,
-          `Palygink ilgių kvadratus. ${compare(a,b,c)} Pagal atvirkštinę Pitagoro teoremą trikampis statusis. Didžiausias kampas yra prieš ${c} cm ilgio kraštinę ir lygus 90°.`),
-        q(`Ar trikampis, kurio kraštinių ilgiai yra ${fmt(j/2)} cm, ${fmt(k/2)} cm ir ${fmt(f/2)} cm, yra statusis? ${yesNo}`, Number(f===l),
-          `Apskaičiuok ${fmt(j/2)}² ir ${fmt(k/2)}² atskirai. Ar jų suma lygi ${fmt(f/2)}²?`,
-          `Tikrink, ar dviejų trumpesnių kraštinių ilgių kvadratų suma lygi ilgiausios kraštinės ilgio kvadratui. ${compare(j/2,k/2,f/2)} ${result(f===l)}`),
+        q(`Trikampio ABC kraštinės AB = ${edges[0]} cm, BC = ${edges[1]} cm ir AC = ${edges[2]} cm. Kuris kampas statusis? 1) C, 2) A, 3) B. Įrašyk numerį.`, longest,
+          `Palygink dviejų trumpesnių kraštinių ilgių kvadratų sumą su ilgiausios kraštinės ilgio kvadratu. Kuris kampas yra prieš ilgiausią kraštinę?`,
+          `${compare(a,b,c)} Pagal atvirkštinę Pitagoro teoremą trikampis statusis. Prieš ilgiausią kraštinę ${['AB','BC','AC'][longest-1]} yra kampas ${'CAB'[longest-1]}. Įrašyk ${longest}.`),
+        q(`Medinio rėmo kampo kraštinėse nuo viršūnės pažymėti du taškai. Vienas yra už ${j} cm, kitas už ${k} cm. Taškus skiria ${f} cm. Ar kampas statusis? ${yesNo}`, Number(f===l),
+          `Sujunk taškus. Gautame trikampyje prieš tikrinamą kampą yra ${f} cm ilgio kraštinė.`,
+          `Palygink kraštinių ilgių kvadratus. ${compare(j,k,f)} ${result(f===l)}`),
         q(`Trikampio kraštinių ilgiai yra ${z} cm, ${y} cm ir ${x} cm. Koks jo plotas kvadratiniais centimetrais?`, x*y/2,
           `Palygink ${z}² su ${x}² + ${y}². Jei trikampis statusis, vienas statinis yra pagrindas, kitas – aukštinė.`,
           `${compare(x,y,z)} Rezultatai sutampa, taigi trikampis statusis. Statiniai statmeni, todėl plotas lygus pusei jų ilgių sandaugos. S = ${x} · ${y} / 2 = ${x*y/2} cm².`),
-        q(`Trikampio perimetras ${u+v+w} cm, dvi jo kraštinės yra ${v} cm ir ${w} cm ilgio. Koks trikampio plotas kvadratiniais centimetrais?`, u*v/2,
-          `Iš ${u+v+w} cm atimk abiejų žinomų kraštinių ilgius. Tada patikrink, ar trikampis statusis.`,
-          `Trečiosios kraštinės ilgis yra ${u+v+w} − ${v} − ${w} = ${u} cm. ${compare(u,v,w)} Vadinasi, trikampis statusis. Sudaugink statinių ilgius ir padalyk iš dviejų. S = ${u} · ${v} / 2 = ${u*v/2} cm².`),
-        q(`Trikampio kraštinių ilgiai yra ${y} cm, ${z} cm ir ${x} cm. Koks aukštinės į ilgiausią kraštinę ilgis centimetrais?`, x*y/z,
-          `Patikrink, ar trikampis statusis. Rask jo plotą, o tada pagrindu laikyk ${z} cm ilgio kraštinę.`,
-          `${compare(x,y,z)} Taigi trikampis statusis. Iš statinių rask plotą. S = ${x} · ${y} / 2 = ${x*y/2} cm². Jei pagrindas yra ilgiausia kraštinė, tas pats plotas lygus ${z} · h / 2. Todėl h = 2 · ${x*y/2} / ${z} = ${fmt(x*y/z)} cm.`),
+        q(`Trikampio perimetras ${perimeter} cm, dvi jo kraštinės yra ${v} cm ir ${w} cm ilgio. Ar šis trikampis statusis? ${yesNo}`, Number(short===u),
+          `Iš ${perimeter} cm atimk abiejų žinomų kraštinių ilgius. Tada patikrink, ar trikampis statusis.`,
+          `Trečiosios kraštinės ilgis yra ${perimeter} − ${v} − ${w} = ${short} cm. ${compare(short,v,w)} ${result(short===u)}`),
+        q(`Kurio trikampio vienas kampas statusis? 1) ${a}, ${b}, ${d}. 2) ${u}, ${v}, ${e}. Įrašyk numerį.`, d===c ? 1 : 2,
+          `Abiem atvejais patikrink, ar ilgiausios kraštinės ilgio kvadratas lygus kitų dviejų ilgių kvadratų sumai.`,
+          `Pirmasis trikampis. ${compare(a,b,d)} Antrasis trikampis. ${compare(u,v,e)} Lygybė galioja tik vienu atveju, todėl įrašyk ${d===c ? 1 : 2}.`),
       ];
     }
 
@@ -160,9 +164,10 @@ export default function planeQuestions(lesson: number) {
         q(`Stačiojo trikampio įžambinė yra ${k} cm ilgio, o vienas smailusis kampas lygus 60°. Koks trumpesnio statinio ilgis centimetrais?`, k/2,
           `Rask kitą smailųjį kampą. Pusę ${k} cm užrašyk dešimtaine trupmena.`,
           `Smailiųjų kampų suma yra 90°, tad kitas kampas lygus 90° − 60° = 30°. Prieš jį yra trumpesnis statinis. Jo ilgis lygus pusei įžambinės ilgio, taigi ${k} / 2 = ${fmt(k/2)} cm.`),
-        q(`Stačiojo trikampio įžambinė yra ${2*c} cm ilgio, o vienas statinis ${c} cm ilgio. Kiek laipsnių turi kampas prieš šį statinį?`, 30,
-          `Pusę įžambinės ilgio ${2*c} cm palygink su duotu statinio ilgiu.`,
-          `Pusė įžambinės ilgio yra ${2*c} / 2 = ${c} cm. Duotasis statinis būtent tokio ilgio. Pagal atvirkštinę teoremą prieš jį esantis kampas lygus 30°.`),
+        q(`Stačiojo trikampio įžambinė yra ${2*c} cm ilgio, o trumpesnis statinis ${c} cm ilgio. Kiek laipsnių turi kampas prieš ${i%2 ? 'ilgesnį' : 'trumpesnį'} statinį?`, i%2 ? 60 : 30,
+          `Palygink trumpesniojo statinio ilgį su puse įžambinės. Abu smailieji kampai kartu sudaro 90°.`,
+          `Pusė įžambinės ilgio yra ${2*c} / 2 = ${c} cm. Prieš tokio ilgio statinį yra 30° kampas. ${i%2 ? 'Prieš ilgesnį statinį yra kitas kampas. Jo dydis 90° − 30° = 60°.' : 'Klausiama apie trumpesnį statinį, todėl įrašyk 30.'}`,
+          rightTriangle(c*Math.sqrt(3), c, ['', `${c} cm`, `${2*c} cm`])),
         q(`Trikampyje KMN kampas K statusis, ∠M = 60°, KM = ${v} cm. Koks MN ilgis centimetrais?`, 2*v,
           `Rask kampą N. Būtent prieš jį yra ${v} cm ilgio statinis KM.`,
           `Stačiojo trikampio smailiųjų kampų suma lygi 90°, todėl ∠N = 90° − 60° = 30°. Statinis KM yra prieš šį kampą, tad įžambinė MN dvigubai ilgesnė. MN = 2 · ${v} = ${2*v} cm.`),
@@ -244,9 +249,9 @@ export default function planeQuestions(lesson: number) {
         q(`Trikampio ABC vidurio linija MN lygiagreti kraštinei BC. Duoti taškai M(−${n}; 2) ir N(${m}; 2). Koks BC ilgis koordinačių vienetais?`, 2*(n+m),
           `Taškai vienodame aukštyje. Rask atstumą tarp −${n} ir ${m}, tada pagalvok, kuri atkarpa ilgesnė.`,
           `Antrosios koordinatės sutampa, todėl MN = |${m} − (−${n})| = ${n+m} vnt. Vidurio linija sudaro pusę jai lygiagrečios kraštinės, todėl BC = 2 · ${n+m} = ${2*(n+m)} vnt.`),
-        q(`Stačiojo trikampio statiniai yra ${2*x} cm ir ${2*y} cm ilgio. Koks įžambinei lygiagrečios vidurio linijos ilgis centimetrais?`, z,
-          `Pritaikyk Pitagoro teoremą statiniams, kurių ilgiai ${2*x} cm ir ${2*y} cm. Kurią gauto ilgio dalį imsi?`,
-          `Pirmiausia rask įžambinę. Pagal Pitagoro teoremą jos ilgis c = ${hyp(2*x,2*y)} cm. Įžambinei lygiagrečios vidurio linijos ilgis lygus pusei c, taigi ${2*z} / 2 = ${z} cm.`),
+        q(`Stačiojo trikampio statiniai yra ${x} cm ir ${y} cm ilgio. Koks įžambinei lygiagrečios vidurio linijos ilgis centimetrais?`, z/2,
+          `Pritaikyk Pitagoro teoremą statiniams, kurių ilgiai ${x} cm ir ${y} cm. Kurią gauto ilgio dalį imsi?`,
+          `Pirmiausia rask įžambinę. Pagal Pitagoro teoremą jos ilgis c = ${hyp(x,y)} cm. Įžambinei lygiagrečios vidurio linijos ilgis lygus pusei c, taigi ${z} / 2 = ${fmt(z/2)} cm.`),
         q(`Trikampio plotas yra ${4*v} cm². Koks trikampio, kurio kraštinės yra visos trys vidurio linijos, plotas kvadratiniais centimetrais?`, v,
           `Nubrėžk visas tris vidurio linijas. Į kiek vienodų trikampių jos padalija ${4*v} cm² plotą?`,
           `Kiekviena vidurio linija lygi pusei atitinkamos kraštinės. Todėl visi keturi maži trikampiai turi tokius pačius kraštinių ilgius ir vienodus plotus. Viduriniam trikampiui tenka ketvirtadalis viso ploto. S = ${4*v} / 4 = ${v} cm².`),

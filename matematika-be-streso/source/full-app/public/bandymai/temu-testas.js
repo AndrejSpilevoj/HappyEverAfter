@@ -1,7 +1,7 @@
 (() => {
 'use strict';
 const {lesson, workedQuiz} = document.querySelector('script[data-lesson]').dataset;
-const explainOnMistake = workedQuiz === 'true';
+const explainOnMistake = workedQuiz !== 'false';
 const endpoint = '/api/lesson-test/' + encodeURIComponent(lesson) + '/';
 const rotationKey = 'quiz-bank-rotation:' + lesson;
 let revision, preview = false, pending = false, lastAnswer;
@@ -61,9 +61,25 @@ function keepQuestion(){
  card.append(line('h2',el('heading').textContent),expression,...Array.from(el('attempts').children),line('p',el('feedback').textContent));
  el('history').append(card);
 }
+const keyboard = document.createElement('div');
+keyboard.className = 'quiz-keys';
+el('form').after(keyboard);
+function showKeys(question) {
+ keyboard.replaceChildren();
+ keyboard.hidden = !question.pad;
+ if (!question.pad) return;
+ import('/quiz-keys.js?v=1').then(({attachKeys}) => {
+  if (questions[index] !== question || keyboard.hidden) return;
+  keyboard.replaceChildren();
+  attachKeys(keyboard,el('answer'),question.pad);
+ }).catch(() => {
+  if (questions[index] === question) keyboard.textContent = question.pad.note;
+ });
+}
 function show(retry = false){
  const q=questions[index];
  lastAnswer = undefined;
+ showKeys(q);
  el('heading').textContent='Užduotis '+(index+1)+' iš '+questions.length;
  el('expression').replaceChildren(...promptLine(q).childNodes);
  if (!retry) el('attempts').replaceChildren();
@@ -81,8 +97,9 @@ function begin(items){
  questions=items;index=0;missed=[];el('quiz').hidden=false;el('start').hidden=true;
  el('exercise').hidden=false;el('again').hidden=true;el('retry').hidden=true;show();
 }
-function finishQuestion(){el('answer').disabled=true;el('check').hidden=true;el('solution').hidden=true;el('next').hidden=false;el('next').focus();}
+function finishQuestion(){keyboard.hidden=true;el('answer').disabled=true;el('check').hidden=true;el('solution').hidden=true;el('next').hidden=false;el('next').focus();}
 function celebrateAnswer() {
+ keyboard.hidden=true;
  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   advance();
   return;
