@@ -1,0 +1,678 @@
+{
+  "kubine-saknis": {
+    "tiers": [
+      {
+        "count": 3,
+        "questions": [
+          {
+            "expression": "∛0 = □",
+            "answer": "0",
+            "hint": "Ieškok skaičiaus, kurį tris kartus sudauginęs iš savęs gautum pošaknį.",
+            "solution": "0³ = 0."
+          },
+          {
+            "expression": "∛1 = □",
+            "answer": "1",
+            "hint": "Ieškok skaičiaus, kurį tris kartus sudauginęs iš savęs gautum pošaknį.",
+            "solution": "1³ = 1."
+          },
+          {
+            "expression": "∛8 = □",
+            "answer": "2",
+            "hint": "Ieškok skaičiaus, kurį tris kartus sudauginęs iš savęs gautum pošaknį.",
+            "solution": "2³ = 8."
+          },
+          {
+            "expression": "∛27 = □",
+            "answer": "3",
+            "hint": "Ieškok skaičiaus, kurį tris kartus sudauginęs iš savęs gautum pošaknį.",
+            "solution": "3³ = 27."
+          }
+        ]
+      },
+      {
+        "count": 3,
+        "questions": [
+          {
+            "expression": "∛(−8) = □",
+            "answer": "−2",
+            "hint": "Ieškok neigiamo skaičiaus, kurio kubas lygus pošakniui.",
+            "solution": "(−2)³ = −8."
+          },
+          {
+            "expression": "∛(−27) = □",
+            "answer": "−3",
+            "hint": "Ieškok neigiamo skaičiaus, kurio kubas lygus pošakniui.",
+            "solution": "(−3)³ = −27."
+          },
+          {
+            "expression": "∛(−64) = □",
+            "answer": "−4",
+            "hint": "Ieškok neigiamo skaičiaus, kurio kubas lygus pošakniui.",
+            "solution": "(−4)³ = −64."
+          },
+          {
+            "expression": "∛(−125) = □",
+            "answer": "−5",
+            "hint": "Ieškok neigiamo skaičiaus, kurio kubas lygus pošakniui.",
+            "solution": "(−5)³ = −125."
+          },
+          {
+            "expression": "∛64 = □",
+            "answer": "4",
+            "hint": "Ieškok skaičiaus, kurį tris kartus sudauginęs iš savęs gautum pošaknį.",
+            "solution": "4³ = 64."
+          },
+          {
+            "expression": "∛125 = □",
+            "answer": "5",
+            "hint": "Ieškok skaičiaus, kurį tris kartus sudauginęs iš savęs gautum pošaknį.",
+            "solution": "5³ = 125."
+          }
+        ]
+      },
+      {
+        "count": 2,
+        "questions": [
+          {
+            "expression": "∛(1/8) = □",
+            "answer": "1/2",
+            "hint": "Skaitiklio kubinė šaknis yra 1. Ištrauk kubinę šaknį iš vardiklio.",
+            "solution": "1³ = 1, o 2³ = 8. Todėl gauname 1/2."
+          },
+          {
+            "expression": "∛(1/27) = □",
+            "answer": "1/3",
+            "hint": "Skaitiklio kubinė šaknis yra 1. Ištrauk kubinę šaknį iš vardiklio.",
+            "solution": "1³ = 1, o 3³ = 27. Todėl gauname 1/3."
+          },
+          {
+            "expression": "∛(1/64) = □",
+            "answer": "1/4",
+            "hint": "Skaitiklio kubinė šaknis yra 1. Ištrauk kubinę šaknį iš vardiklio.",
+            "solution": "1³ = 1, o 4³ = 64. Todėl gauname 1/4."
+          }
+        ]
+      },
+      {
+        "count": 1,
+        "questions": [
+          {
+            "expression": "Kubo tūris 8 cm³. Koks jo briaunos ilgis centimetrais?",
+            "answer": "2",
+            "hint": "Ištrauk kubinę šaknį iš tūrio.",
+            "solution": "2 · 2 · 2 = 8, todėl briauna yra 2 cm."
+          },
+          {
+            "expression": "Kubo tūris 27 cm³. Koks jo briaunos ilgis centimetrais?",
+            "answer": "3",
+            "hint": "Ištrauk kubinę šaknį iš tūrio.",
+            "solution": "3 · 3 · 3 = 27, todėl briauna yra 3 cm."
+          },
+          {
+            "expression": "Kubo tūris 64 cm³. Koks jo briaunos ilgis centimetrais?",
+            "answer": "4",
+            "hint": "Ištrauk kubinę šaknį iš tūrio.",
+            "solution": "4 · 4 · 4 = 64, todėl briauna yra 4 cm."
+          },
+          {
+            "expression": "Kubo tūris 125 cm³. Koks jo briaunos ilgis centimetrais?",
+            "answer": "5",
+            "hint": "Ištrauk kubinę šaknį iš tūrio.",
+            "solution": "5 · 5 · 5 = 125, todėl briauna yra 5 cm."
+          }
+        ]
+      },
+      {
+        "count": 1,
+        "questions": [
+          {
+            "expression": "Kubo tūris 8 cm³. Koks jo paviršiaus plotas kvadratiniais centimetrais?",
+            "answer": "24",
+            "hint": "Rask briauną, apskaičiuok vienos kvadratinės sienos plotą ir padaugink iš šešių.",
+            "solution": "Briauna yra 2 cm, nes 2³ = 8. Vienos sienos plotas 2 · 2 = 4 cm², o visų šešių sienų plotas 6 · 4 = 24 cm²."
+          },
+          {
+            "expression": "Kubo tūris 27 cm³. Koks jo paviršiaus plotas kvadratiniais centimetrais?",
+            "answer": "54",
+            "hint": "Rask briauną, apskaičiuok vienos kvadratinės sienos plotą ir padaugink iš šešių.",
+            "solution": "Briauna yra 3 cm, nes 3³ = 27. Vienos sienos plotas 3 · 3 = 9 cm², o visų šešių sienų plotas 6 · 9 = 54 cm²."
+          },
+          {
+            "expression": "Kubo tūris 64 cm³. Koks jo paviršiaus plotas kvadratiniais centimetrais?",
+            "answer": "96",
+            "hint": "Rask briauną, apskaičiuok vienos kvadratinės sienos plotą ir padaugink iš šešių.",
+            "solution": "Briauna yra 4 cm, nes 4³ = 64. Vienos sienos plotas 4 · 4 = 16 cm², o visų šešių sienų plotas 6 · 16 = 96 cm²."
+          },
+          {
+            "expression": "Kubo tūris 125 cm³. Koks jo paviršiaus plotas kvadratiniais centimetrais?",
+            "answer": "150",
+            "hint": "Rask briauną, apskaičiuok vienos kvadratinės sienos plotą ir padaugink iš šešių.",
+            "solution": "Briauna yra 5 cm, nes 5³ = 125. Vienos sienos plotas 5 · 5 = 25 cm², o visų šešių sienų plotas 6 · 25 = 150 cm²."
+          }
+        ]
+      }
+    ]
+  },
+  "kvadratine-saknis": {
+    "tiers": [
+      {
+        "count": 3,
+        "questions": [
+          {
+            "expression": "√0 = □",
+            "answer": "0",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√0 = 0, nes 0 · 0 = 0."
+          },
+          {
+            "expression": "√1 = □",
+            "answer": "1",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√1 = 1, nes 1 · 1 = 1."
+          },
+          {
+            "expression": "√4 = □",
+            "answer": "2",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√4 = 2, nes 2 · 2 = 4."
+          },
+          {
+            "expression": "√9 = □",
+            "answer": "3",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√9 = 3, nes 3 · 3 = 9."
+          },
+          {
+            "expression": "√16 = □",
+            "answer": "4",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√16 = 4, nes 4 · 4 = 16."
+          },
+          {
+            "expression": "√25 = □",
+            "answer": "5",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√25 = 5, nes 5 · 5 = 25."
+          },
+          {
+            "expression": "√36 = □",
+            "answer": "6",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√36 = 6, nes 6 · 6 = 36."
+          }
+        ]
+      },
+      {
+        "count": 3,
+        "questions": [
+          {
+            "expression": "√49 = □",
+            "answer": "7",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√49 = 7, nes 7 · 7 = 49."
+          },
+          {
+            "expression": "√64 = □",
+            "answer": "8",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√64 = 8, nes 8 · 8 = 64."
+          },
+          {
+            "expression": "√81 = □",
+            "answer": "9",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√81 = 9, nes 9 · 9 = 81."
+          },
+          {
+            "expression": "√100 = □",
+            "answer": "10",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√100 = 10, nes 10 · 10 = 100."
+          },
+          {
+            "expression": "√121 = □",
+            "answer": "11",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√121 = 11, nes 11 · 11 = 121."
+          },
+          {
+            "expression": "√144 = □",
+            "answer": "12",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√144 = 12, nes 12 · 12 = 144."
+          },
+          {
+            "expression": "√169 = □",
+            "answer": "13",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√169 = 13, nes 13 · 13 = 169."
+          },
+          {
+            "expression": "√196 = □",
+            "answer": "14",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√196 = 14, nes 14 · 14 = 196."
+          },
+          {
+            "expression": "√225 = □",
+            "answer": "15",
+            "hint": "Rask neneigiamą skaičių, kurio kvadratas lygus pošakniui.",
+            "solution": "√225 = 15, nes 15 · 15 = 225."
+          }
+        ]
+      },
+      {
+        "count": 2,
+        "questions": [
+          {
+            "expression": "√□ = 4",
+            "answer": "16",
+            "hint": "Kad rastum pošaknį, pakelk šaknies reikšmę kvadratu.",
+            "solution": "4 · 4 = 16, todėl √16 = 4."
+          },
+          {
+            "expression": "√□ = 6",
+            "answer": "36",
+            "hint": "Kad rastum pošaknį, pakelk šaknies reikšmę kvadratu.",
+            "solution": "6 · 6 = 36, todėl √36 = 6."
+          },
+          {
+            "expression": "√□ = 8",
+            "answer": "64",
+            "hint": "Kad rastum pošaknį, pakelk šaknies reikšmę kvadratu.",
+            "solution": "8 · 8 = 64, todėl √64 = 8."
+          },
+          {
+            "expression": "√□ = 10",
+            "answer": "100",
+            "hint": "Kad rastum pošaknį, pakelk šaknies reikšmę kvadratu.",
+            "solution": "10 · 10 = 100, todėl √100 = 10."
+          },
+          {
+            "expression": "√□ = 12",
+            "answer": "144",
+            "hint": "Kad rastum pošaknį, pakelk šaknies reikšmę kvadratu.",
+            "solution": "12 · 12 = 144, todėl √144 = 12."
+          },
+          {
+            "expression": "√□ = 15",
+            "answer": "225",
+            "hint": "Kad rastum pošaknį, pakelk šaknies reikšmę kvadratu.",
+            "solution": "15 · 15 = 225, todėl √225 = 15."
+          }
+        ]
+      },
+      {
+        "count": 2,
+        "questions": [
+          {
+            "expression": "Kvadrato plotas 25 cm². Koks jo perimetras centimetrais?",
+            "answer": "20",
+            "hint": "Ištrauk kvadratinę šaknį iš ploto. Gautą kraštinės ilgį padaugink iš keturių.",
+            "solution": "Kraštinė yra √25 = 5 cm. Perimetras yra 4 · 5 = 20 cm."
+          },
+          {
+            "expression": "Kvadrato plotas 49 cm². Koks jo perimetras centimetrais?",
+            "answer": "28",
+            "hint": "Ištrauk kvadratinę šaknį iš ploto. Gautą kraštinės ilgį padaugink iš keturių.",
+            "solution": "Kraštinė yra √49 = 7 cm. Perimetras yra 4 · 7 = 28 cm."
+          },
+          {
+            "expression": "Kvadrato plotas 64 cm². Koks jo perimetras centimetrais?",
+            "answer": "32",
+            "hint": "Ištrauk kvadratinę šaknį iš ploto. Gautą kraštinės ilgį padaugink iš keturių.",
+            "solution": "Kraštinė yra √64 = 8 cm. Perimetras yra 4 · 8 = 32 cm."
+          },
+          {
+            "expression": "Kvadrato plotas 100 cm². Koks jo perimetras centimetrais?",
+            "answer": "40",
+            "hint": "Ištrauk kvadratinę šaknį iš ploto. Gautą kraštinės ilgį padaugink iš keturių.",
+            "solution": "Kraštinė yra √100 = 10 cm. Perimetras yra 4 · 10 = 40 cm."
+          },
+          {
+            "expression": "Kvadrato plotas 121 cm². Koks jo perimetras centimetrais?",
+            "answer": "44",
+            "hint": "Ištrauk kvadratinę šaknį iš ploto. Gautą kraštinės ilgį padaugink iš keturių.",
+            "solution": "Kraštinė yra √121 = 11 cm. Perimetras yra 4 · 11 = 44 cm."
+          },
+          {
+            "expression": "Kvadrato plotas 144 cm². Koks jo perimetras centimetrais?",
+            "answer": "48",
+            "hint": "Ištrauk kvadratinę šaknį iš ploto. Gautą kraštinės ilgį padaugink iš keturių.",
+            "solution": "Kraštinė yra √144 = 12 cm. Perimetras yra 4 · 12 = 48 cm."
+          }
+        ]
+      }
+    ]
+  },
+  "saknys": {
+    "tiers": [
+      {
+        "count": 2,
+        "questions": [
+          {
+            "expression": "2√2 + √2 = □√2",
+            "answer": "3",
+            "hint": "Pošakniai vienodi. Sudėk skaičius prieš šaknies ženklą.",
+            "solution": "2 + 1 = 3. Taigi □ = 3."
+          },
+          {
+            "expression": "3√3 + 2√3 = □√3",
+            "answer": "5",
+            "hint": "Pošakniai vienodi. Sudėk skaičius prieš šaknies ženklą.",
+            "solution": "3 + 2 = 5. Taigi □ = 5."
+          },
+          {
+            "expression": "4√5 + 3√5 = □√5",
+            "answer": "7",
+            "hint": "Pošakniai vienodi. Sudėk skaičius prieš šaknies ženklą.",
+            "solution": "4 + 3 = 7. Taigi □ = 7."
+          },
+          {
+            "expression": "5√6 + 4√6 = □√6",
+            "answer": "9",
+            "hint": "Pošakniai vienodi. Sudėk skaičius prieš šaknies ženklą.",
+            "solution": "5 + 4 = 9. Taigi □ = 9."
+          },
+          {
+            "expression": "6√7 + √7 = □√7",
+            "answer": "7",
+            "hint": "Pošakniai vienodi. Sudėk skaičius prieš šaknies ženklą.",
+            "solution": "6 + 1 = 7. Taigi □ = 7."
+          },
+          {
+            "expression": "7√10 + 2√10 = □√10",
+            "answer": "9",
+            "hint": "Pošakniai vienodi. Sudėk skaičius prieš šaknies ženklą.",
+            "solution": "7 + 2 = 9. Taigi □ = 9."
+          },
+          {
+            "expression": "8√11 + 3√11 = □√11",
+            "answer": "11",
+            "hint": "Pošakniai vienodi. Sudėk skaičius prieš šaknies ženklą.",
+            "solution": "8 + 3 = 11. Taigi □ = 11."
+          },
+          {
+            "expression": "9√13 + 4√13 = □√13",
+            "answer": "13",
+            "hint": "Pošakniai vienodi. Sudėk skaičius prieš šaknies ženklą.",
+            "solution": "9 + 4 = 13. Taigi □ = 13."
+          },
+          {
+            "expression": "10√15 + √15 = □√15",
+            "answer": "11",
+            "hint": "Pošakniai vienodi. Sudėk skaičius prieš šaknies ženklą.",
+            "solution": "10 + 1 = 11. Taigi □ = 11."
+          },
+          {
+            "expression": "11√17 + 2√17 = □√17",
+            "answer": "13",
+            "hint": "Pošakniai vienodi. Sudėk skaičius prieš šaknies ženklą.",
+            "solution": "11 + 2 = 13. Taigi □ = 13."
+          }
+        ]
+      },
+      {
+        "count": 2,
+        "questions": [
+          {
+            "expression": "∛2 − 3∛2 = □∛2",
+            "answer": "-2",
+            "hint": "Pradėk nuo pirmojo skaičiaus. Jei atimi didesnį skaičių, atsakymas bus neigiamas.",
+            "solution": "1 − 3 = -2. Taigi □ = -2."
+          },
+          {
+            "expression": "2∛3 − 4∛3 = □∛3",
+            "answer": "-2",
+            "hint": "Pradėk nuo pirmojo skaičiaus. Jei atimi didesnį skaičių, atsakymas bus neigiamas.",
+            "solution": "2 − 4 = -2. Taigi □ = -2."
+          },
+          {
+            "expression": "3∛5 − 5∛5 = □∛5",
+            "answer": "-2",
+            "hint": "Pradėk nuo pirmojo skaičiaus. Jei atimi didesnį skaičių, atsakymas bus neigiamas.",
+            "solution": "3 − 5 = -2. Taigi □ = -2."
+          },
+          {
+            "expression": "4∛6 − 6∛6 = □∛6",
+            "answer": "-2",
+            "hint": "Pradėk nuo pirmojo skaičiaus. Jei atimi didesnį skaičių, atsakymas bus neigiamas.",
+            "solution": "4 − 6 = -2. Taigi □ = -2."
+          },
+          {
+            "expression": "∛7 − 7∛7 = □∛7",
+            "answer": "-6",
+            "hint": "Pradėk nuo pirmojo skaičiaus. Jei atimi didesnį skaičių, atsakymas bus neigiamas.",
+            "solution": "1 − 7 = -6. Taigi □ = -6."
+          },
+          {
+            "expression": "2∛10 − 8∛10 = □∛10",
+            "answer": "-6",
+            "hint": "Pradėk nuo pirmojo skaičiaus. Jei atimi didesnį skaičių, atsakymas bus neigiamas.",
+            "solution": "2 − 8 = -6. Taigi □ = -6."
+          },
+          {
+            "expression": "3∛11 − 9∛11 = □∛11",
+            "answer": "-6",
+            "hint": "Pradėk nuo pirmojo skaičiaus. Jei atimi didesnį skaičių, atsakymas bus neigiamas.",
+            "solution": "3 − 9 = -6. Taigi □ = -6."
+          },
+          {
+            "expression": "4∛13 − 10∛13 = □∛13",
+            "answer": "-6",
+            "hint": "Pradėk nuo pirmojo skaičiaus. Jei atimi didesnį skaičių, atsakymas bus neigiamas.",
+            "solution": "4 − 10 = -6. Taigi □ = -6."
+          },
+          {
+            "expression": "∛15 − 11∛15 = □∛15",
+            "answer": "-10",
+            "hint": "Pradėk nuo pirmojo skaičiaus. Jei atimi didesnį skaičių, atsakymas bus neigiamas.",
+            "solution": "1 − 11 = -10. Taigi □ = -10."
+          },
+          {
+            "expression": "2∛17 − 12∛17 = □∛17",
+            "answer": "-10",
+            "hint": "Pradėk nuo pirmojo skaičiaus. Jei atimi didesnį skaičių, atsakymas bus neigiamas.",
+            "solution": "2 − 12 = -10. Taigi □ = -10."
+          }
+        ]
+      },
+      {
+        "count": 2,
+        "questions": [
+          {
+            "expression": "□√2 + √2 = 4√2",
+            "answer": "3",
+            "hint": "Žinai sumą. Iš skaičiaus prieš šaknį dešinėje atimk skaičių prieš šaknį kairėje.",
+            "solution": "Ieškome skaičiaus, kurį reikia įrašyti į langelį: 4 − 1 = 3. Taigi □ = 3."
+          },
+          {
+            "expression": "□√3 + 2√3 = 6√3",
+            "answer": "4",
+            "hint": "Žinai sumą. Iš skaičiaus prieš šaknį dešinėje atimk skaičių prieš šaknį kairėje.",
+            "solution": "Ieškome skaičiaus, kurį reikia įrašyti į langelį: 6 − 2 = 4. Taigi □ = 4."
+          },
+          {
+            "expression": "□√5 + 3√5 = 8√5",
+            "answer": "5",
+            "hint": "Žinai sumą. Iš skaičiaus prieš šaknį dešinėje atimk skaičių prieš šaknį kairėje.",
+            "solution": "Ieškome skaičiaus, kurį reikia įrašyti į langelį: 8 − 3 = 5. Taigi □ = 5."
+          },
+          {
+            "expression": "□√6 + 4√6 = 7√6",
+            "answer": "3",
+            "hint": "Žinai sumą. Iš skaičiaus prieš šaknį dešinėje atimk skaičių prieš šaknį kairėje.",
+            "solution": "Ieškome skaičiaus, kurį reikia įrašyti į langelį: 7 − 4 = 3. Taigi □ = 3."
+          },
+          {
+            "expression": "□√7 + √7 = 9√7",
+            "answer": "8",
+            "hint": "Žinai sumą. Iš skaičiaus prieš šaknį dešinėje atimk skaičių prieš šaknį kairėje.",
+            "solution": "Ieškome skaičiaus, kurį reikia įrašyti į langelį: 9 − 1 = 8. Taigi □ = 8."
+          },
+          {
+            "expression": "□√10 + 2√10 = 11√10",
+            "answer": "9",
+            "hint": "Žinai sumą. Iš skaičiaus prieš šaknį dešinėje atimk skaičių prieš šaknį kairėje.",
+            "solution": "Ieškome skaičiaus, kurį reikia įrašyti į langelį: 11 − 2 = 9. Taigi □ = 9."
+          },
+          {
+            "expression": "□√11 + 3√11 = 10√11",
+            "answer": "7",
+            "hint": "Žinai sumą. Iš skaičiaus prieš šaknį dešinėje atimk skaičių prieš šaknį kairėje.",
+            "solution": "Ieškome skaičiaus, kurį reikia įrašyti į langelį: 10 − 3 = 7. Taigi □ = 7."
+          },
+          {
+            "expression": "□√13 + 4√13 = 12√13",
+            "answer": "8",
+            "hint": "Žinai sumą. Iš skaičiaus prieš šaknį dešinėje atimk skaičių prieš šaknį kairėje.",
+            "solution": "Ieškome skaičiaus, kurį reikia įrašyti į langelį: 12 − 4 = 8. Taigi □ = 8."
+          },
+          {
+            "expression": "□√15 + √15 = 14√15",
+            "answer": "13",
+            "hint": "Žinai sumą. Iš skaičiaus prieš šaknį dešinėje atimk skaičių prieš šaknį kairėje.",
+            "solution": "Ieškome skaičiaus, kurį reikia įrašyti į langelį: 14 − 1 = 13. Taigi □ = 13."
+          },
+          {
+            "expression": "□√17 + 2√17 = 13√17",
+            "answer": "11",
+            "hint": "Žinai sumą. Iš skaičiaus prieš šaknį dešinėje atimk skaičių prieš šaknį kairėje.",
+            "solution": "Ieškome skaičiaus, kurį reikia įrašyti į langelį: 13 − 2 = 11. Taigi □ = 11."
+          }
+        ]
+      },
+      {
+        "count": 2,
+        "questions": [
+          {
+            "expression": "−2√2 − (−√2) = □√2",
+            "answer": "-1",
+            "hint": "Pažiūrėk į minusą prieš skliaustus ir minusą jų viduje. Pavyzdžiui, 6 − (−2) = 6 + 2.",
+            "solution": "−2 − (−1) = −2 + 1 = -1. Taigi □ = -1."
+          },
+          {
+            "expression": "−3√3 − (−2√3) = □√3",
+            "answer": "-1",
+            "hint": "Pažiūrėk į minusą prieš skliaustus ir minusą jų viduje. Pavyzdžiui, 6 − (−2) = 6 + 2.",
+            "solution": "−3 − (−2) = −3 + 2 = -1. Taigi □ = -1."
+          },
+          {
+            "expression": "−4√5 − (−3√5) = □√5",
+            "answer": "-1",
+            "hint": "Pažiūrėk į minusą prieš skliaustus ir minusą jų viduje. Pavyzdžiui, 6 − (−2) = 6 + 2.",
+            "solution": "−4 − (−3) = −4 + 3 = -1. Taigi □ = -1."
+          },
+          {
+            "expression": "−5√6 − (−4√6) = □√6",
+            "answer": "-1",
+            "hint": "Pažiūrėk į minusą prieš skliaustus ir minusą jų viduje. Pavyzdžiui, 6 − (−2) = 6 + 2.",
+            "solution": "−5 − (−4) = −5 + 4 = -1. Taigi □ = -1."
+          },
+          {
+            "expression": "−6√7 − (−√7) = □√7",
+            "answer": "-5",
+            "hint": "Pažiūrėk į minusą prieš skliaustus ir minusą jų viduje. Pavyzdžiui, 6 − (−2) = 6 + 2.",
+            "solution": "−6 − (−1) = −6 + 1 = -5. Taigi □ = -5."
+          },
+          {
+            "expression": "−7√10 − (−2√10) = □√10",
+            "answer": "-5",
+            "hint": "Pažiūrėk į minusą prieš skliaustus ir minusą jų viduje. Pavyzdžiui, 6 − (−2) = 6 + 2.",
+            "solution": "−7 − (−2) = −7 + 2 = -5. Taigi □ = -5."
+          },
+          {
+            "expression": "−8√11 − (−3√11) = □√11",
+            "answer": "-5",
+            "hint": "Pažiūrėk į minusą prieš skliaustus ir minusą jų viduje. Pavyzdžiui, 6 − (−2) = 6 + 2.",
+            "solution": "−8 − (−3) = −8 + 3 = -5. Taigi □ = -5."
+          },
+          {
+            "expression": "−9√13 − (−4√13) = □√13",
+            "answer": "-5",
+            "hint": "Pažiūrėk į minusą prieš skliaustus ir minusą jų viduje. Pavyzdžiui, 6 − (−2) = 6 + 2.",
+            "solution": "−9 − (−4) = −9 + 4 = -5. Taigi □ = -5."
+          },
+          {
+            "expression": "−10√15 − (−√15) = □√15",
+            "answer": "-9",
+            "hint": "Pažiūrėk į minusą prieš skliaustus ir minusą jų viduje. Pavyzdžiui, 6 − (−2) = 6 + 2.",
+            "solution": "−10 − (−1) = −10 + 1 = -9. Taigi □ = -9."
+          },
+          {
+            "expression": "−11√17 − (−2√17) = □√17",
+            "answer": "-9",
+            "hint": "Pažiūrėk į minusą prieš skliaustus ir minusą jų viduje. Pavyzdžiui, 6 − (−2) = 6 + 2.",
+            "solution": "−11 − (−2) = −11 + 2 = -9. Taigi □ = -9."
+          }
+        ]
+      },
+      {
+        "count": 2,
+        "questions": [
+          {
+            "expression": "2∛2 − (2∛2 − ∛2) = □∛2",
+            "answer": "1",
+            "hint": "Pirmiausia rask skliaustuose užrašytų skaičių skirtumą.",
+            "solution": "2 − (2 − 1) = 1. Taigi □ = 1."
+          },
+          {
+            "expression": "3∛3 − (3∛3 − 2∛3) = □∛3",
+            "answer": "2",
+            "hint": "Pirmiausia rask skliaustuose užrašytų skaičių skirtumą.",
+            "solution": "3 − (3 − 2) = 2. Taigi □ = 2."
+          },
+          {
+            "expression": "4∛5 − (4∛5 − 3∛5) = □∛5",
+            "answer": "3",
+            "hint": "Pirmiausia rask skliaustuose užrašytų skaičių skirtumą.",
+            "solution": "4 − (4 − 3) = 3. Taigi □ = 3."
+          },
+          {
+            "expression": "2∛6 − (5∛6 − 4∛6) = □∛6",
+            "answer": "1",
+            "hint": "Pirmiausia rask skliaustuose užrašytų skaičių skirtumą.",
+            "solution": "2 − (5 − 4) = 1. Taigi □ = 1."
+          },
+          {
+            "expression": "3∛7 − (6∛7 − ∛7) = □∛7",
+            "answer": "-2",
+            "hint": "Pirmiausia rask skliaustuose užrašytų skaičių skirtumą.",
+            "solution": "3 − (6 − 1) = -2. Taigi □ = -2."
+          },
+          {
+            "expression": "4∛10 − (7∛10 − 2∛10) = □∛10",
+            "answer": "-1",
+            "hint": "Pirmiausia rask skliaustuose užrašytų skaičių skirtumą.",
+            "solution": "4 − (7 − 2) = -1. Taigi □ = -1."
+          },
+          {
+            "expression": "2∛11 − (8∛11 − 3∛11) = □∛11",
+            "answer": "-3",
+            "hint": "Pirmiausia rask skliaustuose užrašytų skaičių skirtumą.",
+            "solution": "2 − (8 − 3) = -3. Taigi □ = -3."
+          },
+          {
+            "expression": "3∛13 − (9∛13 − 4∛13) = □∛13",
+            "answer": "-2",
+            "hint": "Pirmiausia rask skliaustuose užrašytų skaičių skirtumą.",
+            "solution": "3 − (9 − 4) = -2. Taigi □ = -2."
+          },
+          {
+            "expression": "4∛15 − (10∛15 − ∛15) = □∛15",
+            "answer": "-5",
+            "hint": "Pirmiausia rask skliaustuose užrašytų skaičių skirtumą.",
+            "solution": "4 − (10 − 1) = -5. Taigi □ = -5."
+          },
+          {
+            "expression": "2∛17 − (11∛17 − 2∛17) = □∛17",
+            "answer": "-7",
+            "hint": "Pirmiausia rask skliaustuose užrašytų skaičių skirtumą.",
+            "solution": "2 − (11 − 2) = -7. Taigi □ = -7."
+          }
+        ]
+      }
+    ]
+  }
+}

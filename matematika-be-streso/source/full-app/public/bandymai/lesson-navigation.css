@@ -1,0 +1,79 @@
+@import url("/site-logo.css");
+.lesson-site-header{margin:0;background:#ffffffed;border-bottom:1px solid #d8e5ef}.lesson-site-header nav{max-width:1160px;margin:auto;padding:16px;display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px}.lesson-brand{margin-right:auto}.lesson-site-header a:focus-visible{outline:3px solid #5285a7;outline-offset:4px}
+
+.lesson-edit-controls{margin:.2rem 0 .7rem}.lesson-edit-controls button{font-size:1rem;padding:.25em .65em;margin-right:.45rem}.lesson-rich-input{box-sizing:border-box;width:100%;display:block;margin:.4rem 0;font:inherit;padding:.65rem;border:1px solid #9cb8cc;border-radius:8px}[data-lesson-text]{white-space:pre-wrap}[data-lesson-text][hidden]{display:none}
+
+.lesson-images:empty{display:none}
+.lesson-images figure{margin:.5rem 0 1rem}
+.lesson-images img{display:block;max-width:100%;height:auto;border-radius:8px}
+.lesson-images button{margin-top:.4rem}
+.lesson-edit-controls label{display:block;margin:.5rem 0}
+.lesson-edit-controls label input{display:block;max-width:100%;font:inherit}
+.lesson-images [role="status"]:empty,.lesson-edit-controls [role="status"]:empty{display:none}
+
+.lesson-rich-input{min-height:6em;white-space:pre-wrap;overflow-wrap:anywhere}
+.lesson-format-toolbar{display:flex;flex-wrap:wrap;gap:.25rem}
+.lesson-format-toolbar button{min-width:2.6rem;min-height:2.4rem;margin:0}
+.lesson-image-width{display:block;margin:.45rem 0 .2rem}
+.lesson-image-width input{display:block;width:min(100%,16rem);padding:0}
+.lesson-upload-preview{display:block;height:auto;margin:.45rem 0;border-radius:8px}
+.lesson-upload-preview[hidden]{display:none}
+
+.lesson-original-replacement{display:block;max-width:100%;height:auto;border-radius:8px;margin:.5rem 0 1rem}
+
+[data-lesson-text][data-text-size="standard"],.lesson-rich-input[data-text-size="standard"]{font-size:1em}
+[data-lesson-text][data-text-size="larger"],.lesson-rich-input[data-text-size="larger"]{font-size:1.12em}
+.lesson-edit-controls select{font:inherit;margin:.25rem .4rem}
+
+.lesson-video{margin:.65rem 0 1rem}
+.lesson-video iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:12px}
+.lesson-video input{box-sizing:border-box;width:min(100%,36rem);font:inherit;margin:.25rem .4rem .25rem 0}
+
+#lesson-test-status:empty { margin: 0; }
+
+.lesson-question-bank .bank-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.lesson-question-bank ol {
+  margin-block: .75rem 0;
+  padding-inline-start: 1.5rem;
+}
+.lesson-question-bank li {
+  border-top: 1px solid #d8e5ef;
+  padding-block: .75rem;
+  overflow-wrap: anywhere;
+}
+.lesson-question-bank li p,
+.lesson-question-bank h3 {
+  margin: 0 0 .4rem;
+}
+.lesson-question-bank form {
+  display: grid;
+  gap: .75rem;
+  margin: 1rem 0;
+}
+.lesson-question-bank form label {
+  display: block;
+}
+.lesson-question-bank textarea,
+.lesson-question-bank input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  padding: .5rem;
+  border: 1px solid #809ab0;
+  border-radius: .4rem;
+  color: inherit;
+  background: white;
+  font: inherit;
+}
+.lesson-question-bank textarea {
+  min-height: 3.5rem;
+  resize: vertical;
+}
+.lesson-question-bank .bank-shortage {
+  color: #85440f;
+  font-weight: 600;
+}

@@ -1,0 +1,98 @@
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#30251d;--paper:#f8efdf;--card:#fffbf3;--line:#d6c3aa;--rust:#803d29;--teal:#235c54;--cream:#f1e4d1}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);background:var(--paper);font:18px/1.45 system-ui,sans-serif}
+#draft-app{max-width:2100px;margin:auto}
+button,a,input,textarea{font:inherit;color:inherit}
+button,a{display:inline-flex;justify-content:center;align-items:center;font-weight:550;min-height:42px;padding:7px 13px;border-radius:6px;border:1px solid var(--line);background:var(--card);cursor:pointer;text-decoration:none}
+button:disabled{opacity:.5;cursor:default}
+button:not(:disabled):hover,a:hover{background:#efdec5;color:#582d1d}
+:focus-visible{outline:3px solid #287168;outline-offset:2px}
+.primary,.primary:not(:disabled):hover{background:var(--rust);color:white;border-color:var(--rust)}
+.primary:not(:disabled):hover{background:#68301e}
+header,.line,.controls,footer,#tools,#extra,#refButtons,.switch{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+header{padding:9px clamp(15px,2vw,40px);border-bottom:1px solid var(--line);background:#faf1e2;gap:12px}
+#brand{object-fit:contain;object-position:left center;max-height:68px;width:auto;max-width:224px}
+#brandTitle{font:24px Georgia,serif;border-left:1px solid var(--line);padding-left:20px;margin-left:10px}
+#brandTitle span{color:var(--rust)}
+.grow{flex:1}
+#notice,#missing{padding:15px 25px;background:#efe1c9;border-left:4px solid var(--rust)}
+main{display:flex;align-items:flex-start}
+nav{flex:0 0 clamp(250px,21vw,360px);height:calc(100dvh - 90px);min-height:460px;display:flex;flex-direction:column;border-right:1px solid var(--line)}
+.search{padding:22px 18px 12px}
+#find{width:100%;padding:10px 12px;background:var(--card);border-radius:5px;border:1px solid #bba78e}
+#count,#note,#status{font-size:16px;color:#625444}
+#count{margin-top:10px}
+#rows{overflow:auto;overscroll-behavior:contain;padding:0 12px 30px}
+#rows h2{color:var(--rust);font:600 19px/1.18 Georgia,serif;margin:20px 10px 8px;padding:12px 0 0;border-top:1px solid var(--line)}
+#rows h2:first-child{border:0;margin-top:0}
+#rows button{width:100%;border:0;background:transparent;display:grid;grid-template-columns:42px 1fr;gap:5px;align-items:baseline;text-align:left;padding:9px;font-weight:450;line-height:1.32;overflow-wrap:anywhere}
+#rows span{color:#775740;font-size:16px;font-variant-numeric:tabular-nums}
+#rows button:hover{background:#efe2ce}
+#rows [aria-current=page],#rows [aria-current=page]:hover{background:#e8d7c0;color:#57291b;box-shadow:inset 4px 0 var(--rust);font-weight:620}
+.lesson{flex:1;min-width:0;padding:16px clamp(16px,2vw,40px) 8px}
+#topic{color:var(--rust);font-weight:600}
+.tag{color:var(--teal);background:#e3ede3;border:1px solid #b0c9bd;border-radius:20px;padding:4px 11px;font-size:16px;margin-left:5px}
+#prev,#next{font-size:23px;line-height:1;min-width:44px}
+h1{font:500 clamp(31px,2.7vw,50px)/1.14 Georgia,serif;letter-spacing:-.03em;margin:8px 0 18px;max-width:45em}
+.controls{margin:0 0 14px}
+.switch{border-radius:7px;background:#ede0ca;gap:0;padding:3px}
+.switch button,#refButtons button{border:1px solid transparent;background:transparent;padding:6px 11px}
+.switch button[aria-pressed=true],#refButtons button[aria-pressed=true]{background:var(--card);color:var(--rust);border-color:#d6bfa3;box-shadow:0 1px 3px #44220010}
+#panes{display:flex;align-items:stretch;gap:16px;min-height:475px;height:calc(100dvh - 318px)}
+article,aside{display:flex;flex-direction:column;min-width:0;flex:1;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:var(--card);box-shadow:0 3px 12px #39250005}
+article{flex:1.2}
+#tools,#extra{gap:5px;padding:11px 12px;border-bottom:1px solid var(--line);background:#fbf4e7}
+#tools button,#extra button{font:21px/1.1 Georgia,serif;min-width:38px;min-height:37px;padding:4px 8px}
+#tools button:last-child{font:550 16px system-ui,sans-serif;color:var(--rust)}
+#extra{overflow:auto;max-height:135px}
+#writing,.reference{display:block;width:100%;white-space:pre-wrap;overflow-wrap:anywhere;color:#292219;font:20px/1.57 Georgia,"Times New Roman",serif;padding:20px clamp(16px,1.65vw,34px);font-variant-numeric:lining-nums}
+#writing{flex:1;min-height:120px;border:0;resize:none;background:#fffef9;caret-color:var(--rust)}
+#writing:focus{outline:none;box-shadow:inset 0 0 0 2px var(--teal)}
+footer{padding:10px 14px;border-top:1px solid var(--line);background:#fbf5eb}
+#status{color:var(--teal);flex-shrink:1}
+.refHead{padding:14px 14px 10px;background:#efe6d6;border-bottom:1px solid var(--line)}
+#ref{font-size:17px;font-weight:600;margin:0 4px 7px;line-height:1.3}
+#refButtons{gap:3px}
+#refButtons button{min-height:35px;font-size:16px;padding:5px 8px}
+#refButtons button:last-child:not([data-index]){margin-left:auto;background:var(--card);border-color:var(--line)}
+#original{overflow:auto;flex:1;background:#fcf8f0}
+#original img{display:block;width:100%;max-width:none;cursor:zoom-in}
+#original img.zoom{width:195%;min-width:780px;cursor:zoom-out}
+.reference{font-size:19px;color:#473728}
+#note{margin:10px 0 5px}
+#correction{margin:0 0 12px;padding:10px 14px;border-left:4px solid var(--rust);background:#f2dfc2}
+@media (max-width:1190px){
+  #brandTitle{font-size:20px}#brand{max-width:190px}
+  .lesson{padding:13px 15px}#panes{gap:10px}
+  #tools button,#extra button{min-width:35px}
+  #refButtons button{padding:4px 6px}
+}
+@media (max-width:1050px){
+  #brandTitle{display:none}
+  #panes{flex-direction:column;height:auto}
+  article,aside{flex:none;height:clamp(525px,68vh,880px)}
+  nav{position:sticky;top:0}
+}
+@media (max-width:900px){
+  header{gap:8px}main{display:block}
+  nav{position:static;height:48vh;min-height:290px;border-right:0;border-bottom:1px solid var(--line)}
+  #brand{max-width:155px}
+}
+@media (max-width:590px){
+  header{padding:10px 12px}
+  #brand{height:44px;max-width:138px}
+  header .grow{display:none}
+  header button,header a{font-size:16px;min-height:40px;padding:6px 9px}
+  .line{gap:5px}.line .tag{font-size:14px;margin:0}
+  .line strong{font-size:17px;max-width:100%}
+  h1{font-size:30px}
+  .switch{display:flex;width:100%}.switch button{flex:1;font-size:17px}
+  .lesson{padding:14px 10px}
+  article{height:78vh;min-height:525px}
+  #writing,.reference{padding:16px 14px;font-size:19px}
+  #tools,#extra{padding:9px;gap:4px}
+  #tools button,#extra button{min-height:39px;min-width:39px}
+  #status{font-size:15px}
+  footer{padding:8px}
+}
