@@ -129,3 +129,9 @@ Paths are relative to the app directory:
 - Start every lesson test with direct examples. Progress to small applications using the same skill and manageable arithmetic. Vary the method and the context as well as the numbers. Keep the 10-question rotation, worked solutions and retries.
 - Use ordinary keyboard answers. Never require ≤, ≥, <= or >= in a quiz answer. These signs may appear in prompts with numeric or interval answers. Offer tap controls for <, > and intervals. Accept decimal commas and points. Keep the homepage within the first three difficulty levels of published lessons.
 - Take the five public examples from the same graded practice as the full test. Keep teacher overrides private. Check the home quiz, free samples and full rounds when changing answer handling.
+
+## Private study
+
+- Keep the Grade 9 chapter, exercises, diagrams, answers and reader addresses in private storage only. Never commit imports or personal data. Grade 9 has no public catalogue, sitemap, payment or quiz entries.
+- Only the owner can import or manage readers at /api/mokausi. Separate verified Google study sessions allow reading published and hidden lessons and attempting tests. They do not grant editing, publication, textbook references, student records, submissions or teacher access.
+- Follow the book’s lesson boundaries, exercise numbering and order. Support paper practice, with an independent answer reveal and retry for each exercise or part. Run the draft checks and the Google integration checks after access changes.

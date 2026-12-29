@@ -1,3 +1,5 @@
+import { isReader, endStudy } from './study-access';
+import { studyRoute } from './private-study';
 import { answerTools } from './answer-tools';
 import { issueTeacherLessonCode } from './teacher-lesson-codes';
 import { renderLessonCodeRegister } from './lesson-code-register';
@@ -178,13 +180,19 @@ function editableLessonPath(lesson: string) {
 
 // Keep teacher drafts in their own namespace. The canonical slug is still
 // used for access, topic links, payments and the question bank.
+// Only include a private transcription in a lesson view for the owner
+// or a verified study reader. Draft references and all writes stay teacher-only.
+async function studyMaterial(req:Request) {
+ const user=await actor(req);
+ return user ? user.role==='teacher' : isReader(db(),req);
+}
 async function editableContent(req: Request, key: string) {
  const inline = key?.startsWith('inline7-');
  const slug = inline ? key.slice('inline7-'.length) : key;
  const path = editableLessonPath(slug);
  if(!path || !Object.hasOwn(lessonTextBlocks,slug))fail('Pamoka nerasta.',404);
  if(!inline)return {path,count:lessonTextBlocks[slug]};
- const edition = await lessonEdition(db(),path,(await actor(req))?.role==='teacher');
+ const edition = await lessonEdition(db(),path,await studyMaterial(req));
  if(!edition)fail('Pamoka nerasta.',404);
  return {path,count:edition.sections.length*2};
 }
@@ -269,7 +277,7 @@ async function originalImages(lesson: string) {
 }
 
 export async function lessonAccessStatus(req: Request, path: string) {
- if ((await actor(req))?.role === 'teacher' || (await purchasedLessonPaths(req, db())).includes(path)) return 200;
+ if (await studyMaterial(req) || (await purchasedLessonPaths(req, db())).includes(path)) return 200;
  const active = await activeLessonPaths(db());
  if (!active.has(path)) return 404;
  return lessonByPath.get(path)?.free ? 200 : 403;
@@ -314,9 +322,11 @@ export async function lessonSitemap() {
 }
 
 export async function lessonCatalog(req: Request, route: string) {
- const isTeacher = (await actor(req))?.role === 'teacher';
+ const user = await actor(req);
+ const isTeacher = user?.role === 'teacher';
+ const reader = !user && await isReader(db(),req);
  const [active, purchased] = await Promise.all([activeLessonPaths(db()), purchasedLessonPaths(req, db())]);
- return renderCatalog(route, isTeacher, active, new Set(purchased));
+ return renderCatalog(route, isTeacher, active, new Set(purchased), reader);
 }
 
 export async function api(req:Request,path:string[]):Promise<Response>{
@@ -329,6 +339,11 @@ export async function api(req:Request,path:string[]):Promise<Response>{
  if(!['GET','HEAD'].includes(method)){
   if(req.headers.get('origin')!==url.origin || req.headers.get('sec-fetch-site')==='cross-site')fail('Neteisinga užklausos kilmė.',403);
   if(Number(req.headers.get('content-length')||0)>27*1024*1024)fail('Failai per dideli.',413);
+ }
+ if(path[0]==='mokausi'){
+  const user=await actor(req);
+  if(user?.role==='student')return json({error:'Pirmiausia atsijunk nuo mokinio paskyros.'},403);
+  return await studyRoute(db(),req,path,user?.role==='teacher');
  }
  if(path[0]==='grade7-drafts' || path[0]==='grade8-drafts'){
   teacher(await actor(req));
@@ -427,13 +442,16 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   }
   if(!student)fail('Patikrink prisijungimo duomenis.',401);
   const t=token();await db().batch([db().prepare('DELETE FROM sessions WHERE expires<?').bind(stamp),db().prepare('INSERT INTO sessions(hash,student_id,expires) VALUES(?,?,?)').bind(await hash(t),student.id,stamp+90*86400000)]);
-  return json({ok:true},200,{'Set-Cookie':`math_session=${t}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=7776000`});
+  const loginResponse=json({ok:true},200,{'Set-Cookie':`math_session=${t}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=7776000`});
+  await endStudy(db(),req,loginResponse.headers);
+  return loginResponse;
  }
  if(key==='logout'&&method==='POST'){
   const teacherCookie=e.DEPLOYMENT_TARGET==='cloudflare'?await googleLogout(req,e):null;
   const t=req.headers.get('cookie')?.match(/(?:^|;\s*)math_session=([a-f0-9]{48})(?:;|$)/)?.[1];if(t)await db().prepare('DELETE FROM sessions WHERE hash=?').bind(await hash(t)).run();
   const result=json({ok:true},200,{'Set-Cookie':'math_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0'});
   if(teacherCookie)result.headers.append('Set-Cookie',teacherCookie);
+  await endStudy(db(),req,result.headers);
   return result;
  }
  if(path[0]==='lesson-question-bank' || path[0]==='lesson-test'){
@@ -676,10 +694,11 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   const slug=path[1];
   if(!Object.hasOwn(powersLessons,slug))fail('Pamoka nerasta.',404);
   const edition = draftSlug('/api/'+key)
-   ? await lessonEdition(db(),'/api/'+key,(await actor(req))?.role==='teacher') : undefined;
+   ? await lessonEdition(db(),'/api/'+key,await studyMaterial(req)) : undefined;
   if(!edition && grade8PartTwoPaths.has('/api/'+key)){
-   if((await actor(req))?.role!=='teacher')fail('Pamoka nerasta.',404);
-   return await draftRoute(db(),req,['grade8-drafts',slug,'editor']);
+   if((await actor(req))?.role==='teacher')return await draftRoute(db(),req,['grade8-drafts',slug,'editor']);
+   // An unfilled topic can still have a complete practice bank.
+   if(!await studyMaterial(req))fail('Pamoka nerasta.',404);
   }
   const originals = edition?.sections.some(section => section.figures.some(Boolean))
    ? await originalImages('inline7-'+slug) : undefined;

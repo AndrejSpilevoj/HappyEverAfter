@@ -1,0 +1,66 @@
+:root{color-scheme:light;--ink:#193450;--blue:#135997;--line:#cbdfee;--soft:#eff7ff;--muted:#435f7a}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 85% 0,#daedff,transparent 58%) no-repeat 0 0/100% 720px,#f2f7fc;font:20px/1.6 system-ui,-apple-system,sans-serif}
+header{background:#ffffffdc;border-bottom:1px solid var(--line)}
+nav,main{width:min(870px,92%);margin:auto}
+nav{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap;font-size:18px;padding:8px 0}
+.logo{margin-right:auto;display:block}
+.logo img{height:94px;max-width:100%;display:block;object-fit:contain}
+main{padding:30px 0 80px;overflow-wrap:anywhere}
+a{color:var(--blue);text-decoration:none;font-weight:650}
+a:hover{text-decoration:underline;text-underline-offset:4px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #166eb7;outline-offset:3px}
+h1,h2{line-height:1.2;letter-spacing:-.025em;text-wrap:pretty}
+h1{font-size:clamp(1.85rem,5.5vw,2.7rem);margin:.2em 0 .58em}
+h2{font-size:clamp(1.32rem,3vw,1.56rem);margin:0 0 .55em}
+.label{font-size:18px;color:var(--blue);font-weight:680;line-height:1.38;margin:1.1em 0 .35em}
+article .label{margin-top:0}
+p,td,th{white-space:pre-line}
+p{margin:.65em 0}
+p:first-child{margin-top:0}
+p:last-child{margin-bottom:0}
+.note,small,form p{color:var(--muted);font-size:18px}
+.note{margin-bottom:1.45em}
+ol,.theory,article,.admin{border:1px solid var(--line);border-radius:18px;background:#ffffffed;box-shadow:0 6px 22px #14476806;margin:0 0 18px;padding:clamp(16px,3vw,28px)}
+.theory{border-left:5px solid #79add7}
+.section-title{margin:36px 0 16px}
+ol{list-style:none;padding:0;overflow:hidden}
+li+li{border-top:1px solid var(--line)}
+li a{display:grid;grid-template-columns:2.1em 1fr auto;align-items:center;gap:6px 12px;color:var(--ink);line-height:1.4;padding:18px 22px}
+li a:hover{background:var(--soft);text-decoration:none}
+li a span{color:var(--blue);font-weight:560;font-size:18px;font-variant-numeric:tabular-nums}
+li a small{font-weight:500;white-space:nowrap}
+button,.primary{display:inline-block;font:600 18px/1.35 system-ui;color:var(--blue);background:var(--soft);border:1px solid #b2d1ed;border-radius:12px;cursor:pointer;padding:11px 17px;max-width:100%}
+button:disabled{opacity:.6}
+button:hover{background:#deefff}
+button.check{margin-top:5px}
+button.check[aria-expanded=true]{background:white}
+.primary,form button{background:var(--blue);color:white}
+.primary:hover,form button:hover{background:#124a7b;text-decoration:none}
+.answer{border-left:3px solid #247a70;background:#edf9f7;padding:15px 20px;margin-top:16px;border-radius:0 12px 12px 0}
+.answer>p{font-weight:650;color:#135b54}
+summary{font-size:18px;font-weight:650;color:var(--blue);cursor:pointer;padding-block:6px}
+figure{margin:20px 0}
+figure img{display:block;width:auto;max-width:min(100%,520px);max-height:400px;margin:auto}
+.system{display:inline-grid;position:relative;vertical-align:middle;line-height:1.42;gap:2px;max-width:100%;padding:4px 0 4px 1.05em;margin:.18em .15em .18em 0;font:1.07em/1.42 Georgia,"Times New Roman",serif;font-variant-numeric:lining-nums}
+.system:before{content:"{";position:absolute;left:-.06em;top:50%;transform:translateY(-54%) scaleX(.7);transform-origin:left center;font:3.05em/1 Georgia,serif;color:#345a7c}
+.scroll{overflow-x:auto;margin:20px 0}
+table{width:100%;border-collapse:collapse;font-size:18px}
+td,th{padding:.52em .7em;border:1px solid #bcd3e6;text-align:left;overflow-wrap:normal}
+th{background:var(--soft)}
+.step{width:100%;justify-content:space-between;margin-top:22px}
+.login{text-align:center;padding-block:40px}
+.login a{display:block;margin:20px auto 0;width:fit-content;font-size:18px}
+form{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
+input,textarea{display:block;font:inherit;width:100%;margin:12px 0;border:1px solid #a7bfd3;border-radius:10px;padding:12px;background:white}
+@media(max-width:600px){
+ body{font-size:19px}nav{gap:8px 15px;justify-content:center}header .logo{width:100%;margin:0}header img{margin:auto;height:80px!important}main{padding-top:18px}li a{grid-template-columns:1.6em 1fr;padding:15px 14px}li a small{grid-column:2;font-size:17px}
+ .step{gap:16px;justify-content:space-around} .system{font-size:1.02em} .answer{padding:12px}
+}
+@media print{
+ @page{size:A4;margin:16mm}
+ body{background:white;color:black;font-size:12pt}header,button,.step,.note,.answer,.admin,main>a{display:none!important}
+ main{width:100%;padding:0}main:before{content:"Matematika be streso     ·     matematikabestreso.lt";font-weight:700}
+ article,.theory{break-inside:avoid;box-shadow:none;padding:7pt 0;border:none;border-bottom:1px solid #aaa;border-radius:0;margin:0}
+ h1,h2,.section-title{break-after:avoid}.label{font-size:12pt;color:black}figure img{max-height:52mm}
+}

@@ -1,4 +1,5 @@
 // Server-only Google OAuth and private Drive storage. Never return provider tokens or URLs.
+import { startStudy } from './study-access';
 export type GoogleEnv = {
  DB?: D1Database; GOOGLE_CLIENT_ID?: string; GOOGLE_CLIENT_SECRET?: string;
  TEACHER_EMAIL?: string; PUBLIC_ORIGIN?: string; DEPLOYMENT_TARGET?: string;
@@ -40,6 +41,11 @@ export async function unseal(e: GoogleEnv,value: string) {
 }
 let certCache: {expires:number;keys:(JsonWebKey & {kid?:string})[]}|undefined;
 export async function verifyGoogleIdToken(jwt: string,e: GoogleEnv,nonce: string) {
+ const p=await verifiedAccount(jwt,e,nonce);
+ if(p.email.toLowerCase()!==owner(e))throw new Error('Owner identity required');
+ return p;
+}
+async function verifiedAccount(jwt: string,e: GoogleEnv,nonce: string) {
  const parts=jwt.split('.');if(parts.length!==3)throw new Error('Invalid Google identity');
  const header=JSON.parse(new TextDecoder().decode(from64(parts[0])));
  if(header.alg!=='RS256'||typeof header.kid!=='string')throw new Error('Invalid Google signature');
@@ -54,7 +60,7 @@ export async function verifyGoogleIdToken(jwt: string,e: GoogleEnv,nonce: string
  if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,from64(parts[2]),enc.encode(parts[0]+'.'+parts[1])))throw new Error('Invalid Google signature');
  const p=JSON.parse(new TextDecoder().decode(from64(parts[1])));
  const now=Date.now()/1000;
- if(!['https://accounts.google.com','accounts.google.com'].includes(p.iss)||p.aud!==e.GOOGLE_CLIENT_ID||!Number.isFinite(p.exp)||p.exp<=now||!Number.isFinite(p.iat)||p.iat>now+60||p.nonce!==nonce||p.email_verified!==true||typeof p.sub!=='string'||!p.sub||typeof p.email!=='string'||p.email.toLowerCase()!==owner(e))throw new Error('Owner identity required');
+ if(!['https://accounts.google.com','accounts.google.com'].includes(p.iss)||p.aud!==e.GOOGLE_CLIENT_ID||!Number.isFinite(p.exp)||p.exp<=now||!Number.isFinite(p.iat)||p.iat>now+60||p.nonce!==nonce||p.email_verified!==true||typeof p.sub!=='string'||!p.sub||typeof p.email!=='string')throw new Error('Verified identity required');
  return p as {sub:string;email:string};
 }
 export async function googleTeacher(req: Request,e: GoogleEnv) {
@@ -176,13 +182,14 @@ export async function gmailSend(e: GoogleEnv,n: {id:string;recipient:string;subj
 }
 
 export async function googleRoute(req: Request,path: string,e: GoogleEnv):Promise<Response|null>{
- if(!['google/start','google/email/start','google/reset/start','google/callback'].includes(path))return null;
+ if(!['google/start','google/email/start','google/reset/start','google/study/start','google/callback'].includes(path))return null;
  if(req.method!=='GET')return response('Method not allowed',405);
  if(!config(e))return response('Google prisijungimas dar nesukonfigūruotas.',503);
  const url=new URL(req.url);
  if(url.origin!==origin(e,req))return response('Neteisingas svetainės adresas.',403);
  const callback=origin(e,req)+'/api/google/callback';
- if(path==='google/start'||path==='google/email/start'||path==='google/reset/start'){
+ const study=path==='google/study/start';
+ if(study||path==='google/start'||path==='google/email/start'||path==='google/reset/start'){
   const mail=path==='google/email/start',reset=path==='google/reset/start';
   if(mail&&!await googleTeacher(req,e))return response('Reikia mokytojo prisijungimo.',403);
   const ip=await digest('google:'+ (req.headers.get('cf-connecting-ip')||'local'));
@@ -190,11 +197,17 @@ export async function googleRoute(req: Request,path: string,e: GoogleEnv):Promis
   const attempt=await db(e).prepare('INSERT INTO auth_attempts(key,count,reset) VALUES(?,1,?) ON CONFLICT(key) DO UPDATE SET count=CASE WHEN reset<? THEN 1 ELSE count+1 END,reset=CASE WHEN reset<? THEN excluded.reset ELSE reset END RETURNING count').bind(ip,stamp+900000,stamp,stamp).first<{count:number}>();
   if((attempt?.count||0)>20)return response('Pabandyk po 15 minučių.',429);
   await db(e).batch([db(e).prepare('DELETE FROM oauth_states WHERE expires<?').bind(stamp),db(e).prepare('DELETE FROM teacher_sessions WHERE expires<?').bind(stamp)]);
-  const state=random(),verifier=random(),nonce=(reset?'reset:':mail?'mail:':'')+random();
+  const state=random(),verifier=random(),nonce=(study?'study:':reset?'reset:':mail?'mail:':'')+random();
   await db(e).prepare('INSERT INTO oauth_states(hash,verifier,nonce,expires) VALUES(?,?,?,?)').bind(await digest(state),verifier,nonce,stamp+600000).run();
   const params=new URLSearchParams({client_id:e.GOOGLE_CLIENT_ID!,redirect_uri:callback,response_type:'code',scope:reset?'openid email':'openid email '+(mail?GMAIL_SCOPE:DRIVE_SCOPE),access_type:'offline',state,nonce,code_challenge:await digest(verifier),code_challenge_method:'S256',login_hint:owner(e)});
+  if(study){
+   params.set('scope','openid email');
+   params.set('access_type','online');
+   params.delete('login_hint');
+   params.set('prompt','select_account');
+  }
   if(reset){params.set('prompt','select_account');params.set('max_age','0');}
-  if(!reset&&(mail||url.searchParams.get('reconnect')==='1'||!await settings(e,'google_drive')))params.set('prompt','consent');
+  if(!study&&!reset&&(mail||url.searchParams.get('reconnect')==='1'||!await settings(e,'google_drive')))params.set('prompt','consent');
   return new Response(null,{status:302,headers:{Location:'https://accounts.google.com/o/oauth2/v2/auth?'+params,'Set-Cookie':cookieValue('__Host-math_oauth',state,600),'Cache-Control':'no-store','Referrer-Policy':'no-referrer'}});
  }
  const state=url.searchParams.get('state'),browserState=cookie(req,'__Host-math_oauth');
@@ -213,6 +226,20 @@ export async function googleRoute(req: Request,path: string,e: GoogleEnv):Promis
   }
   const tokens=await exchange.json() as {id_token:string;access_token:string;refresh_token?:string;scope:string};
   stage='identity';
+  // Only the stored, single-use state selects this flow. Never enter any
+  // owner, password-reset, Drive or Gmail code with a study identity.
+  if(attempt.nonce.startsWith('study:')){
+   const reader=await verifiedAccount(tokens.id_token,e,attempt.nonce);
+   const grant=await startStudy(db(e),reader.email);
+   if(!grant)return response('Ši paskyra neturi prieigos. Grįžk ir pasirink kitą „Google“ paskyrą.',403);
+   const headers=new Headers({Location:origin(e,req)+'/api/mokausi','Cache-Control':'private, no-store','Referrer-Policy':'no-referrer'});
+   headers.append('Set-Cookie',grant);
+   headers.append('Set-Cookie',cookieValue('__Host-math_oauth','',0));
+   // Do not carry teacher or student privileges into a study login on a shared device.
+   headers.append('Set-Cookie',cookieValue('__Host-math_teacher','',0));
+   headers.append('Set-Cookie',cookieValue('math_session','',0));
+   return new Response(null,{status:303,headers});
+  }
   const identity=await verifyGoogleIdToken(tokens.id_token,e,attempt.nonce);
   if(attempt.nonce.startsWith('reset:')){
    const session=random(),sessionHash=await digest(session),stamp=Date.now();
@@ -260,6 +287,7 @@ export async function googleRoute(req: Request,path: string,e: GoogleEnv):Promis
   headers.append('Set-Cookie',cookieValue('__Host-math_oauth','',0));
   return new Response(null,{status:303,headers});
  }catch{
+  if(attempt.nonce.startsWith('study:'))return response('Nepavyko prisijungti prie pamokų. Grįžk ir bandyk dar kartą.',403);
   // Report only a fixed setup stage; provider bodies and credentials stay private.
   console.error('Google setup failed at',stage);
   return response('Nepavyko prisijungti. Pasirink mokytojo Google paskyrą ir suteik leidimą svetainės failams. Jei reikia, prijunk Google Drive iš naujo. ['+stage+']',403);

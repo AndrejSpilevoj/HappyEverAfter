@@ -8,7 +8,7 @@ class Statement{
  constructor(query,args=[]){this.query=query;this.args=args;}
  bind(...args){return new Statement(this.query,args);}
  async first(){return sql.prepare(this.query).get(...this.args)||null;}
- async run(){return sql.prepare(this.query).run(...this.args);}
+ async run(){const meta=sql.prepare(this.query).run(...this.args);return {...meta,meta};}
  async all(){return {results:sql.prepare(this.query).all(...this.args)};}
 }
 const env={GOOGLE_CLIENT_ID:'client-test',GOOGLE_CLIENT_SECRET:'test-only-not-a-real-credential',DEPLOYMENT_TARGET:'cloudflare',PUBLIC_ORIGIN:'https://math.test',DB:{prepare:s=>new Statement(s),batch:async rows=>{sql.exec('BEGIN');try{const r=[];for(const x of rows)r.push(await x.run());sql.exec('COMMIT');return r;}catch(e){sql.exec('ROLLBACK');throw e;}}}};
@@ -194,6 +194,85 @@ assert.equal(sql.prepare("SELECT COUNT(*) AS n FROM notifications WHERE status='
 gmailNetworkFailure=false;sentCount=gmailMessages.length;
 await apiCall('notifications/retry','POST',{}, {cookie:teacherCookie});
 assert.equal(gmailMessages.length,sentCount,'Unknown delivery is not automatically duplicated');
+
+// A private reader must never become an owner or gain access to another pupil.
+{
+ const {lessonCatalog,lessonAccessStatus}=await import('../lib/server.ts');
+ const teacher={cookie:teacherCookie};
+ const readers='learner.one@gmail.com\nlearner.two@gmail.com';
+ const mockLesson={title:'Synthetic study lesson',pages:'1',blocks:[
+   {number:'1',text:'[[x=1|y=2]]',answer:'Hidden <x>',solution:'Explain'},
+ ]};
+ const packet={version:'',lessons:[mockLesson]};
+ const access={generation:'',readers};
+ const get=(route,cookie)=>apiCall(route,'GET',undefined,{cookie});
+ const put=(route,body,headers=teacher)=>apiCall(route,'PUT',body,headers);
+ assert.equal((await put('mokausi/prieiga',access,{})).status,403);
+ assert.equal((await put('mokausi/prieiga',access)).status,200);
+ assert.equal((await put('mokausi/pamokos',packet)).status,200);
+ assert.equal((await put('mokausi/pamokos',packet)).status,409);
+ assert.equal((await get('mokausi/1',studentA)).status,403);
+ assert.equal((await get('mokausi/1','')).status,404);
+ assert.doesNotMatch(await (await get('mokausi','')).text(),/Synthetic|learner\.one|9 klasė/);
+ const login=async (email,status,verified=true)=>{
+   const path='google/study/start';
+   const auth=await g.googleRoute(req(path),path,env);
+   const url=new URL(auth.headers.get('location'));
+   assert.equal(url.searchParams.get('scope'),'openid email');
+   assert.equal(url.searchParams.get('access_type'),'online');
+   assert.equal(url.searchParams.has('login_hint'),false);
+   nonce=url.searchParams.get('nonce');
+   identityOverrides={email,email_verified:verified};
+   const cookie=auth.headers.get('set-cookie').split(';')[0];
+   const cb=req('google/callback?state='+url.searchParams.get('state')+'&code=test',cookie);
+   const response=await g.googleRoute(cb,'google/callback',env);
+   assert.equal(response.status,status);
+   assert.equal((await g.googleRoute(cb,'google/callback',env)).status,400);
+   return response.headers.getSetCookie().find(s=>s.startsWith('__Host-math_study='))?.split(';')[0];
+ };
+ await login('learner.one@gmail.com',403,false);
+ await login('other@gmail.com',403);
+ const r=await login('Learner.One@gmail.com',303);
+ const r2=await login('learner.two@gmail.com',303);
+ assert.ok(r && r2);
+ assert.equal(await g.googleTeacher(req('me',r),env),null);
+ assert.equal((await (await get('me',r)).json()).user,null);
+ for(const route of ['tasks','students','grade7-drafts','grade8-drafts','lesson-question-bank/procentai-1','lesson-code-register']){
+   assert.ok([403,401].includes((await get(route,r)).status),route);
+ }
+ assert.equal((await put('mokausi/prieiga',access,{cookie:r})).status,403);
+ assert.equal((await put('mokausi/pamokos',packet,{cookie:r})).status,403);
+ assert.equal((await put('lesson-publication',{},{cookie:r})).status,403);
+ const draft='plokstumos-1';
+ const path='laipsniu-pamoka/'+draft;
+ const source={revision:0,source:'test',reference:'never share this',text:'Study content',images:[]};
+ assert.equal((await put('grade8-drafts/'+draft,source)).status,200);
+ assert.equal(await lessonAccessStatus(req('x',r),'/api/'+path),200);
+ assert.equal(await lessonAccessStatus(req('x',studentA),'/api/'+path),404);
+ assert.match(await (await get(path,r)).text(),/Study content/);
+ assert.equal((await get('grade8-drafts/'+draft+'/reference',r)).status,403);
+ assert.equal((await put('lesson-text/inline7-'+draft+'/1',{text:'blocked'},{cookie:r})).status,403);
+ assert.equal((await apiCall('lesson-test/'+draft+'/start','POST',{},{cookie:r})).status,200);
+ assert.match(await (await lessonCatalog(req('x',r),'catalog')).text(),/9 klasė/);
+ assert.doesNotMatch(await (await lessonCatalog(req('x'),'catalog')).text(),/9 klasė/);
+ const index=await (await get('mokausi',r)).text();
+ assert.match(index,/Synthetic/);
+ assert.doesNotMatch(index,/learner\.one|Tvarkyti/);
+ const lesson=await (await get('mokausi/1',r)).text();
+ assert.doesNotMatch(lesson,/Hidden|Explain/);
+ const version=lesson.match(/data-version="([^"]+)"/)[1];
+ const answerUrl='mokausi/1/atsakymas/1?v='+version;
+ const answer=await api(req(answerUrl,r),answerUrl.split('?')[0].split('/'));
+ assert.equal((await answer.json()).answer,'Hidden &lt;x&gt;');
+ assert.equal((await api(req(answerUrl),answerUrl.split('?')[0].split('/'))).status,404);
+ assert.equal((await apiCall('logout','POST',{},{cookie:r})).status,200);
+ assert.equal((await get('mokausi/1',r)).status,404);
+ assert.equal((await get('mokausi/1',r2)).status,200);
+ const generation=(await (await get('mokausi',teacherCookie)).text()).match(/data-generation="([^"]+)"/)[1];
+ assert.equal((await put('mokausi/prieiga',{generation,readers:''})).status,200);
+ assert.equal((await get('mokausi/1',r2)).status,404);
+ console.log('PASS: verified, revocable study readers, private answers, hidden practice and teacher-only administration');
+}
 
 await g.googleLogout(req('logout',teacherCookie),env);
 assert.equal(await g.googleTeacher(req('me',teacherCookie),env),null);
