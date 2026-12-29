@@ -147,7 +147,7 @@ export async function studyRoute(db:D1Database,req:Request,path:string[],teacher
         <p>Įvesk mokytojo duotą kodą, kad atvertum 9 klasės skyrių ir visas paskelbtas pamokas bei testus.</p>
         <form id="class-login" method="post"><label for="class-code">Kodas</label>
         <input id="class-code" required maxlength="64" autocapitalize="characters" spellcheck="false" autocomplete="off">
-        <button>Atverti pamokas</button><p id="class-error" role="alert"></p></form></section>`);
+        <button>Atidaryti pamokų sąrašą</button><p id="class-error" role="alert"></p></form></section>`);
     }
   }
   if(req.method==='PUT'){
