@@ -27,6 +27,7 @@ ol,.theory,article,.admin{border:1px solid var(--line);border-radius:18px;backgr
 ol{list-style:none;padding:0;overflow:hidden}
 li+li{border-top:1px solid var(--line)}
 li a{display:grid;grid-template-columns:2.1em 1fr auto;align-items:center;gap:6px 12px;color:var(--ink);line-height:1.4;padding:18px 22px}
+li a strong{font-weight:400}
 li a:hover{background:var(--soft);text-decoration:none}
 li a span{color:var(--blue);font-weight:560;font-size:18px;font-variant-numeric:tabular-nums}
 li a small{font-weight:500;white-space:nowrap}
