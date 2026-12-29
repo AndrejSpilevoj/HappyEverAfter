@@ -29,7 +29,7 @@ export function catalogRoute(pathname: string) {
   return topics.find(topic => path === '/' + topic.id + '-tema')?.id;
 }
 
-export function renderCatalog(route: string, teacher: boolean, active: Set<string>, purchased: Set<string>, reader=false) {
+export function renderCatalog(route: string, teacher: boolean, active: Set<string>, purchased: Set<string>, reader=false, inClass=false) {
   const visible = (path: string) => teacher || reader || active.has(path) || purchased.has(path);
   const listed = topics.filter(topic => topic.lessons.some(lesson => visible(lesson.path)));
   const topic = topics.find(topic => topic.id === route);
@@ -41,7 +41,7 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
     ? (topicDescriptions[topic.id] ?? `${topic.title} – ${topic.grade} klasės matematikos pamokos su pavyzdžiais ir testais.`)
     : 'Matematikos pamokos ir testai 6, 7 ir 8 klasėms. Pasirink klasę ir temą, kurią nori pasikartoti.';
   const canonical = siteOrigin + (topic ? `/${topic.id}-tema` : '/pamokos');
-  const publicPage = !reader && !teacher && (!topic || topic.lessons.some(lesson => active.has(lesson.path)));
+  const publicPage = !inClass && !reader && !teacher && (!topic || topic.lessons.some(lesson => active.has(lesson.path)));
   const grades = [...new Set(listed.map(topic => topic.grade))].sort();
   const count = (items: {path: string}[]) => items.filter(lesson => active.has(lesson.path)).length;
   const status = (items: {path: string}[]) => teacher
@@ -65,7 +65,7 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
             aria-describedby="${titleId}" aria-pressed="${published}">${published ? 'Paslėpti' : 'Paskelbti'}</button>`}
         </div></li>`;
     }
-    const action = reader || lesson.free || purchased.has(lesson.path)
+    const action = inClass || reader || lesson.free || purchased.has(lesson.path)
       ? `<a class="action free" href="${path}">Atidaryti pamoką</a>`
       : `<a class="action secondary" href="${path}">Peržiūrėti pamoką</a>`;
     return `<li><span>${lessonTitle}</span><span class="lesson-actions">${action}</span></li>`;
@@ -75,7 +75,7 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
       <p>${status(topic.lessons)}</p></div></div>
       <a class="action secondary" href="/${topic.id}-tema">Pamokų sąrašas</a></article>`;
   }).join('');
-  const showPurchase = !reader && !teacher && (topic ? [topic] : listed).some(group =>
+  const showPurchase = !inClass && !reader && !teacher && (topic ? [topic] : listed).some(group =>
     group.lessons.some(lesson => !lesson.free && active.has(lesson.path)));
   const purchase = showPurchase ? `<aside class="card offer inline-purchase" aria-labelledby="access-price-title">
     <h2 id="access-price-title">Prieigos kainos</h2>
@@ -87,7 +87,7 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
     ? `<a href="/pamokos#${topic.grade}-klase">← ${topic.grade} klasės temos</a><h1>${escape(title)}</h1>
        <div class="${teacher ? 'columns teacher-topic-columns' : columnClass || 'columns'}"><section class="card"><h2>Pamokos ir testai</h2>
        ${listLessons(topic)}</section>${purchase}</div>`
-    : `<section class="intro"><h1>${escape(title)}</h1>${teacher || reader ? '' : `<p>${escape(description)}</p>`}</section>
+    : `<section class="intro"><h1>${escape(title)}</h1>${teacher || reader || inClass ? '' : `<p>${escape(description)}</p>`}</section>
        <div class="${columnClass}"><div>
          <div class="grades" aria-label="Klasės">${grades.map(grade => `<a class="card" href="#${grade}-klase"><strong>${grade} klasė</strong></a>`).join('')}</div>
          ${grades.map(grade => `<section class="catalog-grade" id="${grade}-klase"><h2>${grade} klasės temos</h2><div class="topic-grid">${topicCards(grade)}</div></section>`).join('')}
@@ -99,14 +99,14 @@ export function renderCatalog(route: string, teacher: boolean, active: Set<strin
     <body><header class="catalog-header"><nav aria-label="Pagrindinė navigacija"><a href="/" class="brand"><img src="/logo.webp" alt="Matematika be streso"></a>
     <div class="catalog-menu">
       <a class="action secondary" href="/pamokos">Pamokos ir testai</a>
-      ${teacher || reader ? '<a class="action secondary" href="/api/mokausi">9 klasė</a>' : ''}
-      ${reader ? '<button class="action secondary" id="leave">Atsijungti</button><script defer src="/mokausi.js"></script>' : '<a class="action secondary" href="/prieiga#kodas">Įvesti kodą</a>'}
+      ${teacher || reader || inClass ? `<a class="action secondary" href="/api/mokausi${inClass?'/klase':''}">9 klasė</a>` : '' }
+      ${reader || inClass ? `<button class="action secondary" id="${inClass?'leave-class':'leave'}">Atsijungti</button><script defer src="/mokausi.js?v=class9-2"></script>` : '<a class="action secondary" href="/prieiga#kodas">Įvesti kodą</a>'}
       ${teacher ? '<a class="action secondary" href="/?area=teacher">Mokytojo erdvė</a>' : ''}
     </div></nav></header>
     <main>${teacher ? '<p id="publication-message" role="status"></p>' : ''}${body}</main>
     <div class="page-analytics-controls"></div>
     ${showPurchase ? '<script src="/pamoku-prieiga.js?v=chapter-prices" defer></script>' : ''}
     ${teacher ? '<script type="module" src="/lesson-publication.js"></script>' : ''}</body></html>`, {
-    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store', ...(reader||teacher?{'X-Robots-Tag':'noindex, nofollow'}:{}) },
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'private, no-store', ...(reader||teacher||inClass?{'X-Robots-Tag':'noindex, nofollow'}:{}) },
   });
 }

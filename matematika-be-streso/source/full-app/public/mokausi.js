@@ -1,6 +1,62 @@
 (() => {
   const root = '/api/mokausi';
   const byId = id => document.getElementById(id);
+  const classRoot = root + '/klase';
+  const classAction = async (path, method, data) => {
+    const response = await fetch(path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Bandyk dar kartą.');
+    return result;
+  };
+  byId('class-login')?.addEventListener('submit',async event => {
+    event.preventDefault();
+    const button = event.currentTarget.querySelector('button');
+    button.disabled = true;
+    try {
+      await classAction(classRoot,'POST',{code:byId('class-code').value});
+      location.replace(classRoot);
+    } catch (error) {
+      byId('class-error').textContent = error.message;
+      button.disabled = false;
+    }
+  });
+  const leaveClass = byId('leave-class');
+  if (leaveClass) {
+    leaveClass.addEventListener('click',async () => {
+      try {
+        await classAction(classRoot,'DELETE',{});
+        location.replace(classRoot);
+      } catch { alert('Nepavyko atsijungti. Bandyk dar kartą.'); }
+    });
+    const until = Number(leaveClass.dataset.until);
+    if (until) {
+      const remaining = until - Date.now();
+      if (remaining > 0 && remaining < 8 * 86400000) {
+        setTimeout(() => location.replace(classRoot),remaining + 1000);
+      }
+    }
+  }
+  byId('issue-class')?.addEventListener('click',async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    try {
+      const {code,until} = await classAction(root+'/klases-kodas','POST',{});
+      const output = document.createElement('output');
+      output.textContent = code;
+      byId('class-status').replaceChildren(output,'Galioja iki '+until+' (Lietuvos laiku). Nusikopijuokite kodą dabar. Vėliau jis nebebus rodomas.');
+      button.hidden = true;
+    } catch (error) {
+      byId('class-status').textContent = error.message;
+      button.disabled = false;
+    }
+  });
+  byId('revoke-class')?.addEventListener('click',async event => {
+    if (!confirm('Išjungti šį kodą ir visų juo prisijungusių mokinių prieigą?')) return;
+    try {
+      await classAction(root+'/klases-kodas','DELETE',{id:event.currentTarget.dataset.id});
+      location.reload();
+    } catch (error) { byId('class-status').textContent = error.message; }
+  });
   const close = button => {
     const box = byId(button.getAttribute('aria-controls'));
     box.replaceChildren();

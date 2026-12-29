@@ -1,3 +1,4 @@
+import { classExpiry, leaveClass } from './grade9-class';
 import { isReader, endStudy } from './study-access';
 import { studyRoute } from './private-study';
 import { answerTools } from './answer-tools';
@@ -280,7 +281,8 @@ export async function lessonAccessStatus(req: Request, path: string) {
  if (await studyMaterial(req) || (await purchasedLessonPaths(req, db())).includes(path)) return 200;
  const active = await activeLessonPaths(db());
  if (!active.has(path)) return 404;
- return lessonByPath.get(path)?.free ? 200 : 403;
+ // The class code unlocks an ordinary lesson only while it is published.
+ return lessonByPath.get(path)?.free || await classExpiry(db(),req) ? 200 : 403;
 }
 
 export async function lockedLesson(req: Request, path: string) {
@@ -326,7 +328,8 @@ export async function lessonCatalog(req: Request, route: string) {
  const isTeacher = user?.role === 'teacher';
  const reader = !user && await isReader(db(),req);
  const [active, purchased] = await Promise.all([activeLessonPaths(db()), purchasedLessonPaths(req, db())]);
- return renderCatalog(route, isTeacher, active, new Set(purchased), reader);
+ const inClass = !isTeacher && !reader && Boolean(await classExpiry(db(),req));
+ return renderCatalog(route, isTeacher, active, new Set(purchased), reader, inClass);
 }
 
 export async function api(req:Request,path:string[]):Promise<Response>{
@@ -342,7 +345,7 @@ export async function api(req:Request,path:string[]):Promise<Response>{
  }
  if(path[0]==='mokausi'){
   const user=await actor(req);
-  if(user?.role==='student')return json({error:'Pirmiausia atsijunk nuo mokinio paskyros.'},403);
+  if(user?.role==='student' && path[1]!=='klase')return json({error:'Pirmiausia atsijunk nuo mokinio paskyros.'},403);
   return await studyRoute(db(),req,path,user?.role==='teacher');
  }
  if(path[0]==='grade7-drafts' || path[0]==='grade8-drafts'){
@@ -413,7 +416,11 @@ export async function api(req:Request,path:string[]):Promise<Response>{
    lessons: topic.lessons.map(lesson => !lesson.free && active.has(lesson.path) ? lesson.title : null),
   })).filter(topic => topic.lessons.some(Boolean))});
  }
- if(key==='lesson-payments/access' && method==='GET')return json({paths:await purchasedLessonPaths(req,db())});
+ if(key==='lesson-payments/access' && method==='GET'){
+  const paths=await purchasedLessonPaths(req,db());
+  if(await classExpiry(db(),req))return json({paths:[...new Set([...paths,...await activeLessonPaths(db())])]});
+  return json({paths});
+ }
  if(key==='lesson-payments/status' && method==='GET')return json({sandbox:Boolean(e.LESSON_SANDBOX_ENABLED==='true' && e.STRIPE_TEST_SECRET_KEY && e.STRIPE_TEST_WEBHOOK_SECRET && await emailReady())});
  if(key==='lesson-payments/redeem' && method==='POST')return await redeemLessonCode(req,db(),deliver);
  if(key==='lesson-payments/checkout' && method==='POST') {
@@ -452,6 +459,7 @@ export async function api(req:Request,path:string[]):Promise<Response>{
   const result=json({ok:true},200,{'Set-Cookie':'math_session=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0'});
   if(teacherCookie)result.headers.append('Set-Cookie',teacherCookie);
   await endStudy(db(),req,result.headers);
+  if(req.headers.get('cookie')?.includes('__Host-math_class9='))result.headers.append('Set-Cookie',await leaveClass(db(),req));
   return result;
  }
  if(path[0]==='lesson-question-bank' || path[0]==='lesson-test'){

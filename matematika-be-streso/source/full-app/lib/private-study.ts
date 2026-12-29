@@ -1,3 +1,4 @@
+import { activeClass, issueClass, revokeClass, classExpiry, joinClass, leaveClass } from './grade9-class';
 import { changeGrants, grants, isReader } from './study-access';
 
 type Block = {
@@ -7,7 +8,11 @@ type Block = {
 type Lesson = {title:string; pages:string; blocks:Block[]};
 type Chapter = {version:string; lessons:Lesson[]};
 const storageKey = 'private_study_chapter_9';
-const root = '/api/mokausi';
+const studyRoot = '/api/mokausi';
+const classRoot = studyRoot + '/klase';
+const deadline = (stamp:number) => new Intl.DateTimeFormat('lt-LT',{
+  timeZone:'Europe/Vilnius',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',
+}).format(new Date(stamp));
 const headers = {
   'Cache-Control':'private, no-store', 'X-Robots-Tag':'noindex, nofollow, noarchive',
   'X-Content-Type-Options':'nosniff', 'Referrer-Policy':'no-referrer',
@@ -53,13 +58,13 @@ async function save(db:D1Database,req:Request) {
   return result ? Response.json({ok:true},{headers}) : error('Pamokos pasikeitė. Atnaujinkite puslapį.',409);
 }
 
-function page(title:string,html:string,reader=false) {
+function page(title:string,html:string,reader=false,expires?:number) {
   return new Response(`<!doctype html><html lang="lt"><head><meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${esc(title)} · Matematika be streso</title>
-  <link rel="stylesheet" href="/mokausi.css"><script defer src="/mokausi.js"></script></head>
+  <link rel="stylesheet" href="/mokausi.css?v=slim-2"><script defer src="/mokausi.js?v=class9-2"></script></head>
   <body><header><nav aria-label="Pagrindinė navigacija"><a href="/" class="logo"><img src="/logo.webp" alt="Matematika be streso"></a>
-  <a href="/pamokos">Pamokos ir testai</a>${reader?'<button id="leave">Atsijungti</button>':''}</nav></header>
+  <a href="/pamokos">Pamokos ir testai</a>${expires?`<button id="leave-class" data-until="${expires}">Atsijungti</button>`:reader?'<button id="leave">Atsijungti</button>':''}</nav></header>
   <main>${html}</main></body></html>`,{headers:{...headers,'Content-Type':'text/html; charset=utf-8'}});
 }
 
@@ -80,8 +85,16 @@ function draw(b:Block,i:number) {
 }
 
 async function adminPanel(db:D1Database,version:string) {
-  const access=await grants(db);
+  const [access,pass]=await Promise.all([grants(db),activeClass(db)]);
   return `<details class="admin"><summary>Tvarkyti privačias pamokas</summary>
+  <section class="class-admin">
+  <h2>Klasės kodas</h2>
+  <p>Vienas kodas visai klasei. Septynias dienas nuo sukūrimo mokiniai galės atverti visas paskelbtas pamokas, testus ir šį 9 klasės skyrių.</p>
+  <p><a href="${classRoot}">Klasės prisijungimo puslapis</a></p>
+  <div id="class-status" role="status">${pass?'Galioja iki '+deadline(pass.expires)+' (Lietuvos laiku).':''}</div>
+  ${pass?`<button id="revoke-class" data-id="${esc(pass.id)}">Atšaukti klasės kodą</button>`:
+    '<button id="issue-class">Sukurti 7 dienų kodą</button>'}
+  </section>
   <form id="readers" data-generation="${esc(access.generation)}">
   <label for="emails">„Gmail“ adresai, kuriems leidžiama mokytis</label>
   <textarea id="emails" rows="2" maxlength="1024" spellcheck="false">${esc(access.readers.join('\n'))}</textarea>
@@ -94,6 +107,49 @@ async function adminPanel(db:D1Database,version:string) {
 }
 
 export async function studyRoute(db:D1Database,req:Request,path:string[],teacher:boolean) {
+  const inClass=path[1]==='klase';
+  const root=inClass?classRoot:studyRoot;
+  let expires:number|undefined;
+  if(path.length===2 && path[1]==='klases-kodas'){
+    if(!teacher)return error('Reikia mokytojo prisijungimo.',403);
+    if(req.method==='POST'){
+      const pass=await issueClass(db);
+      return pass ? Response.json({code:pass.code,until:deadline(pass.expires)},{headers})
+        : error('Kodas jau sukurtas. Atnaujinkite puslapį.',409);
+    }
+    if(req.method==='DELETE'){
+      const data=await req.json().catch(()=>null) as {id?:unknown}|null;
+      if(typeof data?.id!=='string' || !await revokeClass(db,data.id))return error('Atnaujinkite puslapį.',409);
+      return Response.json({ok:true},{headers});
+    }
+    return missing();
+  }
+  if(inClass){
+    // Use this same limited view even when a teacher tests the link.
+    teacher=false;
+    path=[path[0],...path.slice(2)];
+    if(path.length===1 && req.method==='POST'){
+      if(Number(req.headers.get('content-length'))>1024)return error('Netinkamas kodas.',400);
+      const body=await req.json().catch(()=>null) as {code?:unknown}|null;
+      const result=await joinClass(db,req,body?.code);
+      if(!result.session)return error(result.status===429?'Per daug klaidingų bandymų. Palauk minutę.':'Kodas netinka arba jo galiojimas baigėsi.',result.status);
+      return Response.json({ok:true},{headers:{...headers,'Set-Cookie':result.session}});
+    }
+    if(path.length===1 && req.method==='DELETE'){
+      return Response.json({ok:true},{headers:{...headers,'Set-Cookie':await leaveClass(db,req)}});
+    }
+    if(req.method!=='GET')return missing();
+    expires=await classExpiry(db,req);
+    if(!expires){
+      if(path.length>1)return missing();
+      return page('Klasės kodas',`<section class="theory login">
+        <h1>Klasės kodas</h1>
+        <p>Įvesk mokytojo duotą kodą, kad atvertum 9 klasės skyrių ir visas paskelbtas pamokas bei testus.</p>
+        <form id="class-login" method="post"><label for="class-code">Kodas</label>
+        <input id="class-code" required maxlength="64" autocapitalize="characters" spellcheck="false" autocomplete="off">
+        <button>Atverti pamokas</button><p id="class-error" role="alert"></p></form></section>`);
+    }
+  }
   if(req.method==='PUT'){
     if(!teacher)return error('Reikia mokytojo prisijungimo.',403);
     if(path.length!==2)return missing();
@@ -107,22 +163,23 @@ export async function studyRoute(db:D1Database,req:Request,path:string[],teacher
     return missing();
   }
   if (req.method!=='GET')return missing();
-  if (!teacher && !await isReader(db,req)) {
+  if (!expires && !teacher && !await isReader(db,req)) {
     if(path.length!==1)return missing();
     return page('Prisijungti',`<section class="theory login"><h1>Privačios pamokos</h1>
     <p>Pasirink „Google“ paskyrą, kuriai mokytojas suteikė prieigą.</p>
     <a class="primary" href="/api/google/study/start">Prisijungti su „Google“</a>
+    <a href="${classRoot}">Turiu klasės kodą</a>
     <a href="/?area=teacher">Mokytojo prisijungimas</a></section>`);
   }
   const row=await db.prepare('SELECT value FROM app_settings WHERE key=?').bind(storageKey).first<{value:string}>();
   const {version,lessons}:Chapter=row?JSON.parse(row.value):{version:'',lessons:[]};
-  const base='<div class="label">9 klasė · Privačios pamokos</div>';
+  const base=expires?`<div class="label">9 klasė · Prieiga iki ${deadline(expires)} (Lietuvos laiku)</div>`:'<div class="label">9 klasė · Privačios pamokos</div>';
   if(path.length===1){
     const cards=lessons.map((l,i)=>`<li><a href="${root}/${i+1}"><span>${String(i+1).padStart(2,'0')}</span>
-      <strong>${esc(l.title)}</strong><small>${esc(l.pages)} p.</small></a></li>`).join('');
+      <span class="topic-title">${esc(l.title)}</span><small>${esc(l.pages)} p.</small></a></li>`).join('');
     return page('9 klasė',base+'<h1>Lygčių sistemos</h1>'+
       (cards?'<ol>'+cards+'</ol>':'<p>Pamokos ruošiamos.</p>')+
-      (teacher?await adminPanel(db,version):''),!teacher);
+      (teacher?await adminPanel(db,version):''),!teacher,expires);
   }
   if (!numeric(path[1]))return missing();
   const index=Number(path[1])-1, l=lessons[index];
@@ -140,5 +197,5 @@ export async function studyRoute(db:D1Database,req:Request,path:string[],teacher
     ${index+1<lessons.length?'<a href="'+root+'/'+(index+2)+'">Kita pamoka →</a>':''}</nav>`;
   return page(l.title,`<a href="${root}">← Lygčių sistemos</a><div class="label">9 klasė · ${esc(l.pages)} p. · ${index+1} iš ${lessons.length}</div>
     <h1>${esc(l.title)}</h1>${l.blocks.some(b=>b.number)?'<p class="note">Spręsk sąsiuvinyje. Po kiekvienos užduoties gali pasitikrinti atsakymą ir bandyti dar kartą.</p>':''}
-    <div data-version="${esc(version)}" id="lesson">${l.blocks.map(draw).join('')}</div>${nav}`,!teacher);
+    <div data-version="${esc(version)}" id="lesson">${l.blocks.map(draw).join('')}</div>${nav}`,!teacher,expires);
 }

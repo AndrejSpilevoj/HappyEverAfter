@@ -27,9 +27,9 @@ ol,.theory,article,.admin{border:1px solid var(--line);border-radius:18px;backgr
 ol{list-style:none;padding:0;overflow:hidden}
 li+li{border-top:1px solid var(--line)}
 li a{display:grid;grid-template-columns:2.1em 1fr auto;align-items:center;gap:6px 12px;color:var(--ink);line-height:1.4;padding:18px 22px}
-li a strong{font-weight:400}
+li a .topic-title{font:400 1em/1.4 system-ui,-apple-system,sans-serif;letter-spacing:-.015em;color:var(--ink)}
 li a:hover{background:var(--soft);text-decoration:none}
-li a span{color:var(--blue);font-weight:560;font-size:18px;font-variant-numeric:tabular-nums}
+li a span:first-child{color:var(--blue);font-weight:560;font-size:18px;font-variant-numeric:tabular-nums}
 li a small{font-weight:500;white-space:nowrap}
 button,.primary{display:inline-block;font:600 18px/1.35 system-ui;color:var(--blue);background:var(--soft);border:1px solid #b2d1ed;border-radius:12px;cursor:pointer;padding:11px 17px;max-width:100%}
 button:disabled{opacity:.6}
@@ -54,6 +54,11 @@ th{background:var(--soft)}
 .login a{display:block;margin:20px auto 0;width:fit-content;font-size:18px}
 form{margin-top:20px;padding-top:20px;border-top:1px solid var(--line)}
 input,textarea{display:block;font:inherit;width:100%;margin:12px 0;border:1px solid #a7bfd3;border-radius:10px;padding:12px;background:white}
+#class-login{max-width:370px;margin:22px auto 0}
+#class-code{text-align:center;letter-spacing:.07em;text-transform:uppercase;font-variant-numeric:tabular-nums}
+.class-admin{margin:18px 0}
+.class-admin p,#class-status{font-size:18px;margin:12px 0}
+#class-status output{display:block;color:var(--blue);font:600 1.4rem/1.6 ui-monospace,monospace;user-select:all}
 @media(max-width:600px){
  body{font-size:19px}nav{gap:8px 15px;justify-content:center}header .logo{width:100%;margin:0}header img{margin:auto;height:80px!important}main{padding-top:18px}li a{grid-template-columns:1.6em 1fr;padding:15px 14px}li a small{grid-column:2;font-size:17px}
  .step{gap:16px;justify-content:space-around} .system{font-size:1.02em} .answer{padding:12px}

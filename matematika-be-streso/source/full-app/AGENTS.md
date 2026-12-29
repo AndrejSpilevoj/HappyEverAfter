@@ -135,3 +135,5 @@ Paths are relative to the app directory:
 - Keep the Grade 9 chapter, exercises, diagrams, answers and reader addresses in private storage only. Never commit imports or personal data. Grade 9 has no public catalogue, sitemap, payment or quiz entries.
 - Only the owner can import or manage readers at /api/mokausi. Separate verified Google study sessions allow reading published and hidden lessons and attempting tests. They do not grant editing, publication, textbook references, student records, submissions or teacher access.
 - Follow the book’s lesson boundaries, exercise numbering and order. Support paper practice, with an independent answer reveal and retry for each exercise or part. Run the draft checks and the Google integration checks after access changes.
+- A teacher can issue a shared seven-day class code for /api/mokausi/klase. There is no student cap. All devices share one expiry. It opens the Grade 9 chapter and all currently published lessons and tests, with no other unpublished material or editing rights. Keep the two family accounts separate.
+- Keep Grade 9 lesson titles regular and slightly tighter than the body text.
